@@ -1,0 +1,97 @@
+id: sapxepten
+title: Sắp xếp theo tên
+summary: Tách tên là từ cuối cùng, sắp xếp theo khóa (tên, họ tên).
+topics: [xau, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: SAPXEPTEN.INP, output: SAPXEPTEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      Nguyen Van Nam
+      Tran Binh
+      Le Thi Lan
+      An
+      Pham Nam
+    out: |
+      An
+      Tran Binh
+      Le Thi Lan
+      Nguyen Van Nam
+      Pham Nam
+    note: "Hai bạn tên Nam: so cả họ tên, Nguyen Van Nam đứng trước Pham Nam."
+  - in: |
+      3
+      Tran Binh
+      Le An
+      Vo Binh
+    out: |
+      Le An
+      Tran Binh
+      Vo Binh
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-ca-ten.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba bạn: `Vo Thi Anh`, `Do Khoa`, `Ly Anh`. Ai đứng đầu danh sách sau khi sắp xếp? Ghi cả họ tên.
+    answer: "Ly Anh"
+    verify: { input: "3\nVo Thi Anh\nDo Khoa\nLy Anh\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mọi họ tên gồm đúng 2 từ.
+    samples: [2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--two"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc hai từ bằng `cin >> ho >> ten`."
+      - "Sắp xếp mảng `pair<string, string>` gồm (tên, họ tên): pair so sánh phần đầu trước, bằng nhau mới so phần sau."
+    solution:
+      file: sub1.cpp
+      text: |
+        Khóa sắp xếp là cặp (tên, họ tên): O(N log N).
+
+  - id: tach-ten
+    type: choice
+    title: Lấy từ cuối cùng
+    prompt: |
+      Họ tên có thể gồm 1 đến 5 từ. Cách gọn nhất để lấy tên (từ cuối)?
+    choices: ["`size_t sp = s.rfind(' ');` rồi lấy `s.substr(sp + 1)` (nếu không có dấu cách thì tên là cả xâu)", "`s.substr(s.find(' ') + 1)`", "Đọc bằng `cin >> ten`", "Lấy 5 ký tự cuối"]
+    answer: 0
+    explain: "`rfind` tìm dấu cách cuối cùng. `find` tìm dấu cách đầu tiên nên chỉ đúng khi họ tên có 2 từ. Khi không có dấu cách, `rfind` trả về `string::npos`; npos + 1 = 0 nên `substr(0)` vẫn cho đúng cả xâu, nhưng viết rõ trường hợp này sẽ dễ đọc hơn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** 1 đến 5 từ.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc cả dòng bằng `getline` (dòng đầu chứa N cũng đọc bằng getline rồi dùng `stoi`)."
+      - "Tách tên bằng `rfind(' ')`, sắp xếp cặp (tên, họ tên)."
+    solution:
+      file: full.cpp
+      text: |
+        `getline` + `rfind` + sắp xếp cặp: O(N log N · độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Sắp xếp theo "khóa" (key) là kỹ thuật dùng rất nhiều. Nếu đề đổi thành sắp theo tên, rồi theo họ (từ đầu tiên), rồi theo tên đệm, bạn sẽ dựng khóa thế nào?

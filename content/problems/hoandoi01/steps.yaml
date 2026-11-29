@@ -1,0 +1,88 @@
+id: hoandoi01
+title: Xếp xen kẽ 0 1
+summary: Đổi chỗ kề nhau tương đương dịch từng chữ số 0 về vị trí đích; tổng khoảng cách là đáp án.
+topics: [xau, tham-lam]
+level: Chuẩn HSG
+files: { input: HOANDOI01.INP, output: HOANDOI01.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      0011
+    out: |
+      1
+  - in: |
+      11000
+    out: |
+      3
+    note: "Phải thành 01010: các chữ số 0 ở vị trí 2, 3, 4 về 0, 2, 4, tổng 2 + 1 + 0 = 3 bước."
+  - in: |
+      0001
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dem-lech.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `1100`. Cần ít nhất bao nhiêu bước?
+    answer: "1"
+    verify: { input: "1100\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** |S| ≤ 10, tức tối đa 2¹⁰ = 1024 xâu khác nhau.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Coi mỗi xâu là một đỉnh, mỗi phép đổi chỗ là một cạnh. BFS từ S, gặp xâu xen kẽ đầu tiên thì dừng."
+      - "`map<string, int>` lưu khoảng cách; không tới được xâu xen kẽ nào thì in −1."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS trên tối đa 1024 trạng thái.
+
+  - id: dich-chuyen
+    type: choice
+    title: Mỗi bước làm gì?
+    prompt: |
+      Mỗi bước đổi chỗ một cặp `01` hoặc `10` kề nhau. Đáp án đúng là gì?
+    choices: ["Tổng |p_k − đích_k|: chữ số 0 thứ k đi về vị trí đích thứ k của chữ số 0", "Số vị trí sai chia 2", "Số vị trí sai", "Số cặp 00 và 11 kề nhau"]
+    answer: 0
+    explain: "Mỗi bước dịch đúng một chữ số 0 đi một ô. Hai chữ số 0 không cần vượt qua nhau, nên chữ số 0 thứ k về vị trí đích thứ k. \"Số vị trí sai chia 2\" là đáp án khi được đổi chỗ HAI VỊ TRÍ BẤT KỲ. Chỉ xếp được khi số chữ số 0 bằng ⌈n/2⌉ hoặc ⌊n/2⌋ (khi n chẵn thì thử cả hai kiểu)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** |S| ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lưu vị trí các chữ số 0 vào mảng p. Kiểu bắt đầu bằng 0: đích là 0, 2, 4, …; bắt đầu bằng 1: đích là 1, 3, 5, …"
+      - "Mỗi kiểu chỉ dùng được khi số chữ số 0 đúng bằng số vị trí đích; lấy min các kiểu dùng được."
+      - "Đáp án tới khoảng 1,25·10¹¹: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        O(N): tổng khoảng cách cho tối đa hai kiểu xen kẽ.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải BFS ở subtask 1 cho bạn đáp án đúng để kiểm tra công thức. Bạn đã dùng cách "viết trâu để đối chiếu" như vậy ở những bài nào?

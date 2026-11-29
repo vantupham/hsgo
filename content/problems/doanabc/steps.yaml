@@ -1,0 +1,83 @@
+id: doanabc
+title: Đoạn chứa đủ a, b, c
+summary: Với mỗi điểm cuối, vị trí xuất hiện gần nhất của từng chữ cho biết ngay số điểm đầu hợp lệ.
+topics: [xau]
+level: Chuẩn HSG
+files: { input: DOANABC.INP, output: DOANABC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abcab
+    out: |
+      6
+    note: "Các đoạn: abc, abca, bca, abcab, bcab, cab."
+  - in: |
+      adbdc
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech-1.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `aabc`. Có bao nhiêu đoạn thỏa mãn?
+    answer: "2"
+    verify: { input: "aabc\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |S| ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi l, mở rộng r cho tới khi thấy đủ cả ba chữ."
+      - "Khi [l, r] đã đủ thì mọi [l, r'] với r' ≥ r cũng đủ: cộng n − r rồi chuyển sang l tiếp theo."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(N²) trong trường hợp xấu nhất.
+
+  - id: gan-nhat
+    type: choice
+    title: Cố định điểm cuối
+    prompt: |
+      Cố định điểm cuối r. Gọi last_a, last_b, last_c là vị trí (đánh số từ 0) gần nhất ≤ r của từng chữ. Có bao nhiêu điểm đầu l hợp lệ?
+    choices: ["min(last_a, last_b, last_c) + 1", "min(last_a, last_b, last_c)", "r − max(last_a, last_b, last_c)", "r + 1"]
+    answer: 0
+    explain: "[l, r] chứa chữ a khi và chỉ khi l ≤ last_a; tương tự với b, c. Vậy l chạy từ 0 đến min(...), tức min(...) + 1 giá trị. Chữ nào chưa xuất hiện (last = −1) thì không có l nào."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |S| ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Khởi tạo last = −1 cho cả ba chữ. Duyệt r, cập nhật last của s[r] nếu là a, b hoặc c."
+      - "Đáp án có thể tới khoảng 5·10¹¹: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Một lượt duyệt O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      "Cố định một đầu, đếm số cách chọn đầu kia" là cách đếm rất hiệu quả. Bạn có thể dùng nó để đếm số đoạn KHÔNG chứa đủ a, b, c không?

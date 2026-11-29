@@ -1,0 +1,87 @@
+id: giainenlong
+title: Giải nén lồng nhau
+summary: Đệ quy theo cấu trúc ngoặc; số lặp có thể nhiều chữ số.
+topics: [xau, de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: GIAINENLONG.INP, output: GIAINENLONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      ab3[c]d
+    out: |
+      abcccd
+  - in: |
+      2[a3[b]]c
+    out: |
+      abbbabbbc
+  - in: |
+      10[ab]
+    out: |
+      abababababababababab
+    note: "Số lặp 10 có hai chữ số."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mot-chu-so.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Giải nén `3[x2[yz]]`.
+    answer: "xyzyzxyzyzxyzyz"
+    verify: { input: "3[x2[yz]]\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** bên trong mỗi cặp ngoặc chỉ có chữ cái.
+    samples: [1, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--flat"]
+    time_limit_ms: 1000
+    hints:
+      - "Gặp chữ cái: thêm vào kết quả. Gặp chữ số: đọc hết số k (có thể nhiều chữ số), bỏ '[', đọc các chữ cái tới ']' thành seg, thêm seg k lần."
+    solution:
+      file: sub1.cpp
+      text: |
+        Một lượt duyệt: O(độ dài kết quả).
+
+  - id: de-quy
+    type: choice
+    title: Khi có ngoặc lồng nhau
+    prompt: |
+      Phần X bên trong `k[X]` cũng là một xâu nén, có cấu trúc giống hệt cả xâu. Cách tự nhiên nhất để giải nén X?
+    choices: ["Gọi lại chính hàm giải nén (đệ quy) cho X, dừng khi gặp ']'", "Tìm ']' đầu tiên sau '['", "Xóa hết các ngoặc rồi giải nén", "Chỉ xử lý ngoặc trong cùng"]
+    answer: 0
+    explain: "Hàm `parse()` đọc một dãy phần tử cho tới khi hết xâu hoặc gặp ']'. Gặp `k[` thì gọi `parse()` cho phần bên trong rồi lặp kết quả k lần. Tìm ']' đầu tiên là sai khi có lồng nhau: trong 2[a3[b]] dấu ']' đầu tiên đóng ngoặc của 3[b]."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** lồng nhau, độ sâu tới 100.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Biến toàn cục: xâu s, vị trí p, xâu kết quả out. `parse()` chạy khi `p < s.size() && s[p] != ']'`."
+      - "Gặp k[: ghi st = out.size(), p++ bỏ '[', gọi parse(), p++ bỏ ']', rồi chép `out.substr(st)` thêm k − 1 lần."
+      - "Cách khác không đệ quy: dùng ngăn xếp lưu (st, k) khi gặp '['."
+    solution:
+      file: full.cpp
+      text: |
+        Đệ quy theo cấu trúc ngoặc: độ sâu đệ quy không quá 100.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hàm parse() tự gọi lại chính nó khi gặp cấu trúc lồng nhau — đây là dấu hiệu của bài đệ quy. Bạn hãy thử viết lại lời giải bằng ngăn xếp và so sánh độ dài hai cách.

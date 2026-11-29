@@ -1,0 +1,84 @@
+id: tudaonguoc
+title: Cặp từ đảo ngược
+summary: Đếm cặp bằng map khi duyệt một lượt, chú ý từ đối xứng và đáp án vượt int.
+topics: [xau]
+level: Nền tảng
+files: { input: TUDAONGUOC.INP, output: TUDAONGUOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      abc
+      cba
+      aba
+      aba
+      cba
+    out: |
+      3
+    note: "Các cặp: (1, 2), (1, 5), (3, 4). Một từ aba không tự ghép cặp với chính nó."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tu-ghep.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các từ: `ab`, `ba`, `ab`, `ba`. Có bao nhiêu cặp đảo ngược?
+    answer: "4"
+    verify: { input: "4\nab\nba\nab\nba\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tính sẵn từ đảo ngược của mỗi từ: `string(w.rbegin(), w.rend())`."
+      - "Xét mọi cặp i < j."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(N² · độ dài từ).
+
+  - id: mot-luot
+    type: choice
+    title: Đếm trong một lượt duyệt
+    prompt: |
+      Duyệt các từ từ trái sang, `cnt` đếm các từ đã gặp. Khi tới từ w, cần làm gì theo đúng thứ tự?
+    choices: ["Cộng cnt[reverse(w)] vào đáp án, rồi mới tăng cnt[w]", "Tăng cnt[w] rồi cộng cnt[reverse(w)]", "Chỉ tăng cnt[w], cuối cùng cộng cnt[w] · cnt[reverse(w)]", "Cộng cnt[w]"]
+    answer: 0
+    explain: "Mỗi cặp (i, j) được đếm đúng một lần, tại j. Nếu tăng cnt[w] trước thì từ đối xứng (như aba) tự ghép với chính nó. Phương án thứ ba đếm mỗi cặp hai lần (từ hai phía) và sai với từ đối xứng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`map<string, int> cnt` (hoặc `unordered_map`)."
+      - "Nếu mọi từ đều là `aba` thì có N(N − 1)/2 ≈ 2·10¹⁰ cặp: đáp án phải dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Một lượt duyệt với map: O(N log N · độ dài từ).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Kỹ thuật "đếm cặp khi duyệt, chỉ nhìn về phía trước" đã gặp ở bài Đếm cặp có tổng K. Bạn có nhận ra điểm chung giữa hai bài không?

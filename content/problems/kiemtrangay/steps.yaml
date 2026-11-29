@@ -1,0 +1,93 @@
+id: kiemtrangay
+title: Kiểm tra ngày
+summary: Kiểm tra định dạng xâu từng ký tự rồi kiểm tra giá trị ngày, tháng, năm nhuận.
+topics: [xau]
+level: Nền tảng
+files: { input: KIEMTRANGAY.INP, output: KIEMTRANGAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      29/02/2024
+      29/02/1900
+      31/04/2023
+      1/02/2023
+      15/08/2000
+      00/01/2020
+    out: |
+      2
+    note: "Hợp lệ: 29/02/2024 và 15/08/2000. Năm 1900 không nhuận, tháng 4 có 30 ngày, 1/02/2023 sai định dạng, ngày 00 không có."
+  - in: |
+      3
+      29/02/2000
+      29/02/2100
+      31/12/0000
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-nhuan.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Trong các xâu `31/06/2020`, `29/02/2400`, `28/2/2023`, `01/13/2020` có bao nhiêu ngày hợp lệ?
+    answer: "1"
+    verify: { input: "4\n31/06/2020\n29/02/2400\n28/2/2023\n01/13/2020\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mọi xâu đều đúng dạng dd/mm/yyyy, chỉ cần kiểm tra giá trị.
+    samples: [2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--format"]
+    time_limit_ms: 1000
+    hints:
+      - "Lấy ngày, tháng, năm bằng `stoi(s.substr(0, 2))`, `stoi(s.substr(3, 2))`, `stoi(s.substr(6, 4))`."
+      - "Mảng số ngày của 12 tháng; tháng 2 năm nhuận có 29 ngày."
+      - "Năm nhuận: `y % 400 == 0 || (y % 4 == 0 && y % 100 != 0)`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Kiểm tra giá trị; mỗi xâu O(1).
+
+  - id: dinh-dang
+    type: choice
+    title: Định dạng
+    prompt: |
+      Lời giải subtask 1 đọc ngày bằng `sscanf(s, "%d/%d/%d", &d, &m, &y)`. Xâu nào bị nó chấp nhận nhầm?
+    choices: ["1/2/2020 và 01/02/2020x", "01/02/2020", "abc", "01-02-2020"]
+    answer: 0
+    explain: "`%d` đọc bao nhiêu chữ số cũng được và sscanf bỏ qua phần thừa phía sau. Muốn chặt chẽ thì kiểm tra từng ký tự: độ dài đúng 10, vị trí 2 và 5 là '/', tám vị trí còn lại là chữ số."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** xâu tùy ý.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm `valid(s)`: kiểm tra định dạng trước, trả về false ngay nếu sai; chỉ khi đúng dạng mới đổi sang số."
+      - "`isdigit` cho từng vị trí 0, 1, 3, 4, 6, 7, 8, 9."
+    solution:
+      file: full.cpp
+      text: |
+        Kiểm tra định dạng từng ký tự rồi kiểm tra giá trị: O(độ dài) mỗi xâu.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài kiểm tra dữ liệu thường có rất nhiều trường hợp đặc biệt. Bạn đã liệt kê các trường hợp nào trước khi viết code? Có trường hợp nào bạn bỏ sót?

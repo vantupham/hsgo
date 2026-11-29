@@ -1,0 +1,83 @@
+id: chukyxau
+title: Chu kỳ của xâu
+summary: Nối chu kỳ với tiền tố trùng hậu tố, tính bằng hàm tiền tố (KMP).
+topics: [xau]
+level: Chuẩn HSG
+files: { input: CHUKYXAU.INP, output: CHUKYXAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abcabcab
+    out: |
+      3
+  - in: |
+      abcd
+    out: |
+      4
+    note: "Không có chu kỳ nào nhỏ hơn độ dài xâu."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chia-het.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Chu kỳ nhỏ nhất của `abaab` là bao nhiêu?
+    answer: "3"
+    verify: { input: "abaab\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |S| ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử p = 1, 2, …: kiểm tra `s[i] == s[i - p]` với mọi i ≥ p. p đầu tiên thỏa là đáp án."
+      - "p không cần chia hết |S|."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(N²) trong trường hợp xấu nhất.
+
+  - id: bien
+    type: choice
+    title: Chu kỳ và "biên"
+    prompt: |
+      p là chu kỳ của S khi và chỉ khi:
+    choices: ["Tiền tố dài |S| − p trùng hậu tố dài |S| − p", "p chia hết |S|", "S[0] = S[p]", "Tiền tố dài p trùng hậu tố dài p"]
+    answer: 0
+    explain: "S[i] = S[i − p] với mọi i ≥ p nghĩa là S[p..] trùng S[..|S| − p − 1]. Chu kỳ nhỏ nhất ứng với đoạn trùng (gọi là biên) dài nhất. Hàm tiền tố pi[i] trong KMP chính là độ dài biên dài nhất của S[0..i], nên đáp án là |S| − pi[|S| − 1]."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |S| ≤ 10⁶. Có test `aaa…ab` làm cách thử trực tiếp tốn O(N²).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "pi[0] = 0. Với i ≥ 1: k = pi[i − 1]; khi k > 0 và s[i] ≠ s[k] thì k = pi[k − 1]; nếu s[i] == s[k] thì k++; pi[i] = k."
+      - "Đáp án: `n - pi[n - 1]`."
+    solution:
+      file: full.cpp
+      text: |
+        Hàm tiền tố: O(N). Cách khác: băm xâu, kiểm tra mỗi p trong O(1).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề yêu cầu S phải là đúng k lần lặp lại (p chia hết |S|) thì đáp án thay đổi thế nào? Hãy thử với `abcab` và `abab`.
