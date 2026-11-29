@@ -27,6 +27,50 @@ if (fs.existsSync(manifestPath)) {
   if (old.version === pkg.version && old.format === FORMAT) manifest = old;
 }
 
+// ---------- 0. Vá lỗi ghi file chậm O(n²) của @yowasp/clang ----------
+// Hệ thống file ảo của yowasp (WriteStream.write) cấp phát lại và chép TOÀN BỘ file ở mỗi lần ghi thêm.
+// Clang ghi file .o có cả vùng mảng toàn cục (toàn số 0, định dạng object của wasm không có .bss), nên một
+// bài khai báo mảng 40 MB mất ~15 giây chỉ để ghi file .o, 120 MB mất gần 3 phút. Thay bằng bộ đệm tăng gấp đôi
+// (giống bản vá fd_write trong src/judge/run-worker.js). Vá cả bản trong node_modules (dùng khi kiểm tra bài)
+// lẫn bản chép sang public/clang (trình duyệt dùng); vá lại nhiều lần không sao.
+const YOWASP_SLOW = `  write(contents) {
+    const offset = Number(this.offset);
+    const newData = new Uint8Array(Math.max(this.file.data.length, offset + contents.length));
+    newData.set(this.file.data);
+    newData.subarray(offset).set(contents);
+    this.file.data = newData;
+    this.offset += BigInt(contents.length);
+  }`;
+const YOWASP_FAST = `  write(contents) {
+    /* HSGO: bộ đệm tăng gấp đôi thay cho chép lại cả file ở mỗi lần ghi */
+    const offset = Number(this.offset);
+    const end = offset + contents.length;
+    const f = this.file;
+    if (end > f.data.length) {
+      let buf = f._hsgoBuf;
+      if (!buf || buf.buffer !== f.data.buffer || f.data.byteOffset !== 0 || end > buf.length) {
+        const grown = new Uint8Array(Math.max(end, (buf && buf.buffer === f.data.buffer ? buf.length : 0) * 2, 1 << 16));
+        grown.set(f.data);
+        buf = grown;
+        f._hsgoBuf = grown;
+      } else {
+        buf.fill(0, f.data.length, end);
+      }
+      f.data = buf.subarray(0, end);
+    }
+    f.data.set(contents, offset);
+    this.offset += BigInt(contents.length);
+  }`;
+function patchYowasp(file) {
+  if (!fs.existsSync(file)) return;
+  const src = fs.readFileSync(file, 'utf8');
+  if (src.includes('HSGO: bộ đệm tăng gấp đôi')) return;
+  if (!src.includes(YOWASP_SLOW)) throw new Error(`[prepare-clang] không tìm thấy WriteStream.write cần vá trong ${file} (phiên bản yowasp mới?)`);
+  fs.writeFileSync(file, src.replace(YOWASP_SLOW, YOWASP_FAST));
+  console.log(`[prepare-clang] đã vá WriteStream.write: ${path.relative(process.cwd(), file)}`);
+}
+patchYowasp(path.join(genDir, 'bundle.js'));
+
 // ---------- 1. Clang ----------
 if (!manifest) {
   fs.rmSync(outDir, { recursive: true, force: true });
@@ -78,5 +122,6 @@ if (manifest.extras !== extrasHash) {
   console.log('[prepare-clang] đã dịch chương trình đo iostream.');
 }
 
+patchYowasp(path.join(outDir, 'bundle.js'));
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 console.log(`[prepare-clang] xong, Clang ${pkg.version}.`);
