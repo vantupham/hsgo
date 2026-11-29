@@ -1,0 +1,128 @@
+id: sudoku
+title: Kiểm tra Sudoku
+summary: Ba hàm kiểm tra hàng, cột, khối; công thức chỉ số khối là chỗ dễ sai nhất.
+topics: [chuong-trinh-con, mo-phong]
+level: Nền tảng
+files: { input: SUDOKU.INP, output: SUDOKU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      123456789
+      456789123
+      789123456
+      234567891
+      567891234
+      891234567
+      345678912
+      678912345
+      912345678
+      123456789
+      456789123
+      789123456
+      234567891
+      567891234
+      891234567
+      345678912
+      678912345
+      912345679
+    out: |
+      DUNG
+      SAI
+  - in: |
+      1
+      123456789
+      234567891
+      345678912
+      456789123
+      567891234
+      678912345
+      789123456
+      891234567
+      912345678
+    out: |
+      SAI
+    note: "Mọi hàng, mọi cột đều đủ 1..9, nhưng khối 3 × 3 đầu tiên chứa hai chữ số 3."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khoi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Đánh số các khối 3 × 3 từ 1 đến 9, từ trái sang phải rồi từ trên xuống dưới. Ô ở hàng 5, cột 8 (đánh số từ 1) thuộc khối số mấy?
+    answer: "6"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** chỉ cần kiểm tra các hàng. Viết hàm `bool kiemTraHang(...)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--rows"]
+    time_limit_ms: 1000
+    hints:
+      - "Một hàng đúng khi sắp xếp các chữ số của nó được đúng \"123456789\"."
+      - "Hoặc dùng mảng đánh dấu `seen[1..9]`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chỉ kiểm tra hàng.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** cần kiểm tra hàng và cột. Thêm hàm `kiemTraCot`.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--rowscols"]
+    time_limit_ms: 1000
+    hints:
+      - "Cột c gồm các ô b[0][c], b[1][c], …, b[8][c]."
+    solution:
+      file: sub2.cpp
+      text: |
+        Thêm một hàm, hai hàm cũ giữ nguyên.
+
+  - id: chi-so-khoi
+    type: choice
+    title: Ô (r, c) thuộc khối nào?
+    prompt: |
+      Đánh số hàng, cột, khối từ 0. Ô (r, c) thuộc khối:
+    choices: ["(r / 3) * 3 + c / 3", "r / 3 + c / 3", "(r * 3 + c) / 9", "r % 3 * 3 + c % 3"]
+    answer: 0
+    explain: "r / 3 là hàng khối (0..2), c / 3 là cột khối (0..2); ghép lại thành chỉ số 0..8 giống như chỉ số ô trong một bảng 3 × 3. Công thức r / 3 + c / 3 chỉ cho 5 giá trị nên gộp nhầm các khối với nhau; r % 3 * 3 + c % 3 là vị trí của ô TRONG khối."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** có bảng mà mọi hàng, cột đều đúng nhưng khối sai. Thêm hàm `kiemTraKhoi`.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng `seen[9]` theo khối; ô (r, c) cập nhật `seen[(r / 3) * 3 + c / 3]`."
+      - "Bảng đúng khi cả ba hàm đều trả về true."
+    solution:
+      file: full.cpp
+      text: |
+        Ba hàm kiểm tra, mỗi hàm 81 ô.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ví dụ 2 là bảng "đúng hàng, đúng cột nhưng sai khối". Nếu chỉ thử các ví dụ trong đề, bạn có nghĩ ra loại bảng này không? Bạn sẽ làm gì để có thói quen nghĩ ra những test như vậy?

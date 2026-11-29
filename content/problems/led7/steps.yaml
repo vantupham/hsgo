@@ -1,0 +1,119 @@
+id: led7
+title: Màn hình LED
+summary: Cắt từng khung bằng công thức vị trí cột, so với bảng mẫu bằng một hàm nhận dạng.
+topics: [chuong-trinh-con, xau]
+level: Nền tảng
+files: { input: LED7.INP, output: LED7.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1
+      #.#
+      #.#
+      ###
+      ..#
+      ..#
+    out: |
+      4
+  - in: |
+      3
+      ###.#.#.###
+      #.#.#.#...#
+      #.#.###.###
+      #.#...#.#..
+      ###...#.###
+    out: |
+      042
+  - in: |
+      2
+      ###.###
+      #.#.#..
+      #.#.###
+      #.#.#.#
+      ##..###
+    out: |
+      ?6
+    note: "Khung đầu tiên giống số 0 nhưng tắt mất đèn ở góc dưới bên phải."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-cot.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 2. Khung thứ hai (chữ số bên phải) bắt đầu ở cột thứ mấy nếu đánh số cột từ 0?
+    answer: "4"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** K = 1.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxK", "1"]
+    time_limit_ms: 1000
+    hints:
+      - "Ghép 5 dòng thành một xâu 15 ký tự; bảng mẫu cũng lưu mỗi chữ số thành xâu 15 ký tự."
+      - "So xâu với 10 mẫu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Bảng mẫu + so sánh xâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** K ≤ 10⁴, mọi chữ số đều đúng. Viết hàm `char nhanDang(int k)` cho khung thứ k.
+    samples: [1, 2]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--valid"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi chữ số chiếm 3 cột và một cột ngăn cách: khung thứ k (đánh số từ 0) bắt đầu ở cột 4k."
+      - "`dong[r].substr(4 * k, 3)` lấy dòng r của khung thứ k."
+    solution:
+      file: sub2.cpp
+      text: |
+        Hàm nhanDang dùng lại cho mọi khung: O(15 · 10 · K).
+
+  - id: hong
+    type: choice
+    title: Khung hỏng
+    prompt: |
+      Hàm nhanDang so khung với 10 mẫu mà không khớp mẫu nào. Nên trả về gì?
+    choices: ["'?' — đúng như đề yêu cầu, trả về ngay trong hàm", "Chữ số có nhiều ô giống nhất", "'8' vì số 8 sáng nhiều đèn nhất", "Bỏ qua khung đó"]
+    answer: 0
+    explain: "Đề bài quy định rõ: không giống chữ số nào thì ghi ?. Viết điều này ngay trong hàm nhanDang thì main không phải xử lý trường hợp đặc biệt."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** có thể có khung hỏng.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sau vòng lặp so 10 mẫu mà chưa trả về thì `return '?'`."
+    solution:
+      file: full.cpp
+      text: |
+        Thêm một dòng vào hàm nhanDang.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bảng mẫu 10 xâu là "dữ liệu", hàm nhanDang là "cách xử lý". Tách dữ liệu ra khỏi code giúp gì khi bạn phải sửa hình dạng một chữ số?

@@ -1,0 +1,94 @@
+id: solama
+title: Số La Mã
+summary: Hai hàm ngược nhau toRoman và fromRoman; dùng hàm này để kiểm tra hàm kia.
+topics: [chuong-trinh-con, xau]
+level: Nền tảng
+files: { input: SOLAMA.INP, output: SOLAMA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      1994
+      4
+    out: |
+      MCMXCIV
+      IV
+  - in: |
+      4
+      1994
+      4
+      MCMXCIV
+      XLII
+    out: |
+      MCMXCIV
+      IV
+      1994
+      42
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-iiii.cpp: { fail: [sub1] }
+  loi-cong.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      `MMXXIV` là số nào?
+    answer: "2024"
+    verify: { input: "1\nMMXXIV\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** chỉ có số thường. Viết hàm `string toRoman(int n)`.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--digits"]
+    time_limit_ms: 1000
+    hints:
+      - "Bảng 13 giá trị giảm dần: 1000 M, 900 CM, 500 D, 400 CD, 100 C, 90 XC, 50 L, 40 XL, 10 X, 9 IX, 5 V, 4 IV, 1 I."
+      - "Tham lam: khi n ≥ giá trị lớn nhất còn lại thì ghi ký hiệu đó và trừ đi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đưa sáu cặp trừ vào bảng, khỏi phải xử lý riêng.
+
+  - id: tru
+    type: choice
+    title: Khi nào trừ?
+    prompt: |
+      Đọc số La Mã từ trái sang phải. Giá trị của một ký hiệu bị TRỪ đi khi nào?
+    choices: ["Khi nó nhỏ hơn ký hiệu đứng ngay sau nó", "Khi nó là I", "Khi nó đứng đầu", "Khi nó lớn hơn ký hiệu đứng sau"]
+    answer: 0
+    explain: "Ví dụ trong MCMXCIV: C đứng trước M, X trước C, I trước V nên bị trừ: 1000 − 100 + 1000 − 10 + 100 − 1 + 5 = 1994."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** có cả số La Mã. Thêm hàm `int fromRoman(const string& s)`.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Phân biệt hai loại câu hỏi bằng ký tự đầu: chữ số hay chữ cái."
+      - "Hàm `giaTri(char c)` cho giá trị một ký hiệu; s[i] nhỏ hơn s[i + 1] thì trừ, ngược lại cộng."
+      - "Tự kiểm tra: với mọi n từ 1 đến 3999, `fromRoman(toRoman(n)) == n`."
+    solution:
+      file: full.cpp
+      text: |
+        Hai hàm ngược nhau; mỗi câu hỏi O(độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi có hai hàm ngược nhau, bạn có thể tự kiểm tra bằng một vòng lặp 1..3999 thay cho việc tính tay. Bạn còn gặp cặp hàm ngược nhau nào khác?

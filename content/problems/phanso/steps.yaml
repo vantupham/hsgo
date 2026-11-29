@@ -1,0 +1,96 @@
+id: phanso
+title: Phân số
+summary: Một hàm rút gọn dùng chung cho bốn phép toán; chú ý dấu âm và tràn số.
+topics: [chuong-trinh-con, so-hoc]
+level: Chuẩn HSG
+files: { input: PHANSO.INP, output: PHANSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      1 2 + 1 2
+      0 5 * 7 3
+      2 3 * 3 4
+    out: |
+      1/1
+      0/1
+      1/2
+  - in: |
+      3
+      1 2 - 3 4
+      1 3 - 1 3
+      1 2 / 3 4
+    out: |
+      -1/4
+      0/1
+      2/3
+    note: "1/2 − 3/4 = −1/4: dấu trừ nằm ở tử, mẫu luôn dương."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-rut-gon.cpp: { fail: [sub1] }
+  loi-mau-am.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Kết quả của `1 6 + 1 3` là gì?
+    answer: "1/2"
+    verify: { input: "1\n1 6 + 1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** chỉ có + và *. Viết hàm rút gọn một phân số.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--addmul"]
+    time_limit_ms: 1000
+    hints:
+      - "a/b + c/d = (a·d + c·b) / (b·d); a/b · c/d = (a·c) / (b·d)."
+      - "Rút gọn: chia tử và mẫu cho g = gcd(tử, mẫu). `gcd` có sẵn trong C++17 (`<numeric>`)."
+      - "Tử, mẫu tới 10⁹: tích tới 10¹⁸, phải dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi câu hỏi O(log) cho gcd.
+
+  - id: dau-am
+    type: choice
+    title: Dấu âm
+    prompt: |
+      Hàm tự viết `ucln(a, b) { while (b) { t = a % b; a = b; b = t; } return a; }` với a = −3, b = 6 trả về gì?
+    choices: ["−3, nên mẫu sau khi chia thành −2", "3", "1", "Lặp vô hạn"]
+    answer: 0
+    explain: "Trong C++, −3 % 6 = −3, nên kết quả mang dấu âm. Cách an toàn: đưa dấu về tử (mẫu luôn dương), rồi lấy gcd của |tử| và mẫu. `std::gcd` của C++17 luôn trả về số không âm."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** cả bốn phép toán. Viết các hàm cong, tru, nhan, chia, tất cả cùng gọi hàm rutGon.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "a/b − c/d = (a·d − c·b) / (b·d); (a/b) : (c/d) = (a·d) / (b·c)."
+      - "rutGon: nếu mẫu âm thì đổi dấu cả tử và mẫu; rồi chia cho gcd(|tử|, mẫu)."
+      - "gcd(0, mẫu) = mẫu, nên kết quả 0 tự thành 0/1."
+    solution:
+      file: full.cpp
+      text: |
+        Một struct PS và năm hàm nhỏ; mọi phép toán dùng chung rutGon.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Mọi phép toán đều gọi rutGon, nên chỉ cần sửa một chỗ khi phát hiện lỗi dấu âm. Bạn đã từng phải sửa cùng một lỗi ở nhiều chỗ chưa?

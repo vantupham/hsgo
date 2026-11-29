@@ -1,0 +1,87 @@
+id: sotiep
+title: Số tiếp theo cùng chữ số
+summary: Viết lời giải trâu tăng dần để đối chiếu, rồi cài thuật toán hoán vị kế tiếp O(N).
+topics: [chuong-trinh-con, xau]
+level: Chuẩn HSG
+files: { input: SOTIEP.INP, output: SOTIEP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      218765
+    out: |
+      251678
+  - in: |
+      4321
+    out: |
+      -1
+  - in: |
+      115
+    out: |
+      151
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dao-duoi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 534976. Kết quả là gì?
+    answer: "536479"
+    verify: { input: "534976\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Viết lời giải trâu: hàm `string boChuSo(long long x)` trả về các chữ số của x đã sắp xếp.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--small"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử x = N + 1, N + 2, …; dừng khi boChuSo(x) == boChuSo(N)."
+      - "Khi x có nhiều chữ số hơn N thì không còn hy vọng: in −1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tối đa khoảng 10⁷ lần thử, mỗi lần sắp xếp 7 chữ số.
+
+  - id: hoan-vi
+    type: choice
+    title: Hoán vị kế tiếp
+    prompt: |
+      Với 218765: đoạn đuôi dài nhất giảm dần là 8765, chữ số đứng trước nó là 1. Bước tiếp theo là gì?
+    choices: ["Đổi 1 với chữ số nhỏ nhất lớn hơn 1 trong đuôi (là 5), rồi sắp đuôi tăng dần: 251678", "Đổi 1 với 8: 281765", "Sắp cả số tăng dần: 125678", "Đổi hai chữ số cuối: 218756"]
+    answer: 0
+    explain: "Đuôi giảm dần nghĩa là không thể tăng chỉ bằng đuôi, phải tăng chữ số 1. Tăng ít nhất có thể: đổi nó với chữ số nhỏ nhất lớn hơn nó trong đuôi. Sau khi đổi, đuôi vẫn giảm dần nên chỉ cần đảo ngược để thành tăng dần (nhỏ nhất). Quên bước đảo sẽ ra 258761: lớn hơn N nhưng chưa nhỏ nhất."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N có tới 10⁵ chữ số: đọc bằng string.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tìm i lớn nhất có s[i] < s[i + 1]; không có thì in −1."
+      - "Tìm j lớn nhất có s[j] > s[i]; đổi chỗ; `reverse(s.begin() + i + 1, s.end())`."
+      - "`std::next_permutation` làm đúng việc này; hãy tự viết một lần để hiểu, rồi đối chiếu với lời giải trâu ở các số nhỏ."
+    solution:
+      file: full.cpp
+      text: |
+        Hoán vị kế tiếp O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn có lời giải trâu (đúng nhưng chậm) và lời giải nhanh. Hãy mô tả cách bạn sẽ viết một vòng lặp so hai lời giải với mọi N từ 1 đến 10⁵ để tìm lỗi.
