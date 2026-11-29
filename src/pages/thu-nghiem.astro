@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Lab from '../components/Lab.jsx';
+---
+<Base title="Thử nghiệm bộ chấm C++" wide>
+  <div class="mb-6 space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight">Thử nghiệm bộ chấm C++</h1>
+    <p class="max-w-3xl text-muted">
+      Trang của giai đoạn 0: kiểm tra việc biên dịch và chạy C++ ngay trên trình duyệt (Clang WebAssembly, C++17).
+      Chương trình đọc/ghi file như khi thi; file vào/ra là file ảo trong trình duyệt.
+    </p>
+  </div>
+  <Lab client:only="preact" />
+  <div class="card mt-6 p-5 text-sm leading-relaxed">
+    <h2 class="mb-2 font-semibold">Lưu ý khi viết C++ trên trình duyệt</h2>
+    <ul class="list-disc space-y-1 pl-5 text-muted">
+      <li>Dùng được <code class="font-mono">#include &lt;bits/stdc++.h&gt;</code>, STL, <code class="font-mono">freopen</code>, <code class="font-mono">scanf/printf</code>, <code class="font-mono">cin/cout</code>.</li>
+      <li><code class="font-mono">cin</code> chậm hơn <code class="font-mono">scanf</code> nhiều lần khi đọc hàng triệu số; với dữ liệu lớn nên dùng <code class="font-mono">scanf</code> hoặc đọc nhanh.</li>
+      <li>DFS đệ quy sâu quá khoảng 7.000 tầng sẽ tràn ngăn xếp (giới hạn của trình duyệt); hãy dùng DFS/BFS bằng ngăn xếp hoặc hàng đợi tự quản lý.</li>
+      <li>Không hỗ trợ exception: lệnh <code class="font-mono">throw</code> (kể cả <code class="font-mono">vector::at</code> ngoài phạm vi) sẽ báo lỗi chạy.</li>
+    </ul>
+  </div>
+</Base>

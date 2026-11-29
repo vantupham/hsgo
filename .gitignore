@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# Trinh bien dich Clang WebAssembly duoc sinh khi build (khong dua vao git)
+public/clang/
+# Tai lieu de thi cua So: KHONG BAO GIO dua len repo cong khai
+*.docx
+*.doc
+*.pdf
+private/

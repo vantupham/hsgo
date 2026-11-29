@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { TOPICS } from '../data/topics.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const steps = [
+  { t: 'Đọc hiểu', d: 'Tính tay một test nhỏ, trả lời câu hỏi về đề.' },
+  { t: 'Subtask nhỏ', d: 'Lời giải trâu đúng trước, lấy điểm chắc.' },
+  { t: 'Ước lượng', d: 'Độ phức tạp có đủ cho giới hạn tiếp theo?' },
+  { t: 'Tối ưu', d: 'Một ý tưởng mới cho mỗi bậc subtask.' },
+  { t: 'Phản tư', d: 'Ghi lại ý then chốt vào sổ tay.' },
+];
+---
+<Base title="Luyện thi HSG Tin học THPT">
+  <section class="grid items-center gap-10 py-6 lg:grid-cols-[1.2fr_1fr]">
+    <div class="space-y-5">
+      <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
+        <span class="h-1.5 w-1.5 rounded-full bg-warn"></span> Đang xây dựng · giai đoạn 0
+      </span>
+      <h1 class="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
+        Luyện thi HSG Tin học<br /><span class="text-accent">từng bước, từng subtask</span>
+      </h1>
+      <p class="max-w-xl text-lg text-muted">
+        Mỗi bài được chia thành các bậc nhỏ như cách đề thi chia subtask. Viết C++, chấm ngay trên trình duyệt, không cần cài đặt.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href={`${base}thu-nghiem/`} class="btn btn-primary">Thử bộ chấm C++</a>
+        <a href="#chu-de" class="btn btn-ghost">Xem 14 chủ đề</a>
+      </div>
+    </div>
+    <div class="card p-6">
+      <div class="mb-4 text-sm font-semibold text-muted">Một bài được chia thành các bậc</div>
+      <ol class="space-y-3">
+        {steps.map((s, i) => (
+          <li class="flex gap-3">
+            <span class={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${i < 2 ? 'bg-ok-soft text-ok' : i === 2 ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-muted'}`}>
+              {i < 2 ? '✓' : i + 1}
+            </span>
+            <div>
+              <div class="font-semibold">{s.t}</div>
+              <div class="text-sm text-muted">{s.d}</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="chu-de" class="scroll-mt-20 py-10">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">14 chủ đề</h2>
+        <p class="text-muted">Bám theo ma trận đề thi HSG cấp thành phố, mỗi chủ đề khoảng 30 bài.</p>
+      </div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {TOPICS.map((t) => (
+        <div class="card group p-5 transition-colors hover:border-accent">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-mono text-xs text-muted">Chủ đề {String(t.n).padStart(2, '0')}</span>
+            <span class="rounded-md bg-surface-2 px-2 py-0.5 text-xs text-muted">Sắp có</span>
+          </div>
+          <h3 class="font-semibold">{t.name}</h3>
+          <p class="mt-1 text-sm text-muted">{t.skills}</p>
+          <div class="mt-4 h-1.5 rounded-full bg-surface-2"><div class="h-full w-0 rounded-full bg-accent"></div></div>
+          <div class="mt-1 text-xs text-muted">0 / 30 bài</div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
