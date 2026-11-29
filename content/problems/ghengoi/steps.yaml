@@ -1,0 +1,99 @@
+id: ghengoi
+title: Ghế rạp phim
+summary: Mảng "con trỏ tới ghế trống kế tiếp" và kỹ thuật nén đường đi.
+topics: [mo-phong, ctdl-nang-cao]
+level: Chuẩn HSG
+files: { input: GHENGOI.INP, output: GHENGOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      2
+      2
+      5
+      4
+      4
+    out: |
+      2
+      3
+      5
+      4
+      6
+    note: "Người thứ 5 muốn ghế 4 nhưng ghế 4, 5 đã có người, nên ngồi ghế 6."
+  - in: |
+      3 2
+      2
+      1
+      2
+    out: |
+      2
+      1
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-nen.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      M = 3 ghế, 4 người lần lượt muốn ghế `1 1 1 1`. Người thứ 4 ngồi ghế nào? (nhập -1 nếu ra về)
+    answer: "-1"
+    verify: { input: "4 3\n1\n1\n1\n1\n", line: 4 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNM", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng đánh dấu ghế đã có người. Từ pᵢ đi sang phải tới ghế trống đầu tiên."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tìm lần lượt từng ghế từ pᵢ: tối đa M bước cho mỗi người, O(N·M).
+
+  - id: cham
+    type: choice
+    title: Vì sao chậm?
+    prompt: |
+      Với N = M = 10⁶ và ai cũng muốn ghế 1, cách tìm lần lượt cần khoảng bao nhiêu bước?
+    choices: ["10⁶", "2·10⁶", "5·10¹¹ (1 + 2 + … + N)", "10⁶ · log 10⁶"]
+    answer: 2
+    explain: "Người thứ i phải đi qua i − 1 ghế đã có người. Cần một cách \"nhảy\" thẳng qua cả đoạn ghế đã kín."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, M ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng `nxt[x]`: ghế x còn trống thì nxt[x] = x; ghế x đã có người thì nxt[x] trỏ tới một ghế số lớn hơn. Thêm ghế giả M + 1 nghĩa là \"hết ghế\"."
+      - "Tìm ghế trống từ p: đi theo nxt tới khi nxt[r] = r. Khi ghế r có người, đặt nxt[r] = r + 1."
+      - "Chỉ vậy vẫn chậm. Sau khi tìm được r, cho MỌI ghế đã đi qua trỏ thẳng tới r (nén đường đi). Viết bằng vòng lặp, không đệ quy."
+    solution:
+      file: full.cpp
+      text: |
+        Mảng con trỏ `nxt` kèm **nén đường đi**: sau mỗi lần tìm, các ghế đã đi qua trỏ thẳng tới ghế trống tìm được,
+        nên lần sau không phải đi lại đoạn đó. Tổng số bước gần như tuyến tính. Đây là ý tưởng của cấu trúc
+        "các tập rời nhau" (DSU) sẽ học ở chủ đề cấu trúc dữ liệu nâng cao.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nén đường đi giúp các lần tìm sau nhanh hơn như thế nào? Bạn có thể giải thích bằng một ví dụ nhỏ không?

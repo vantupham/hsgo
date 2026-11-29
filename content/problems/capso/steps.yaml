@@ -1,0 +1,83 @@
+id: capso
+title: Đếm cặp có tổng K
+summary: Mảng đếm tần suất thay cho hai vòng lặp, không ghép một phần tử với chính nó, và số cặp vượt int.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: CAPSO.INP, output: CAPSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 6
+      1 5 3 3 2 4
+    out: |
+      3
+    note: "Các cặp: (1, 5), (3, 3), (2, 4). Hai số 3 ở hai vị trí khác nhau tạo thành một cặp."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tu-ghep.cpp: { fail: [sub1] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, K = 4, dãy `2 2 2 2`. Có bao nhiêu cặp?
+    answer: "6"
+    verify: { input: "4 4\n2 2 2 2\n" }
+    hints:
+      - "Mọi cặp (i, j) với i < j đều có tổng 4. Có bao nhiêu cặp như vậy trong 4 phần tử?"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp i < j, đếm các cặp có tổng K."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²) ≈ 5·10⁵.
+
+  - id: dem
+    type: choice
+    title: Ghép với phần tử đứng trước
+    prompt: |
+      Duyệt dãy từ trái sang phải, giữ `cnt[v]` = số lần giá trị v đã xuất hiện **trước đó**. Khi gặp phần tử a, có bao nhiêu cặp mới (i < j) mà phần tử này là aⱼ?
+    choices: ["cnt[a]", "cnt[K − a]", "cnt[K − a] − 1", "cnt[K]"]
+    answer: 1
+    explain: "Mỗi phần tử đứng trước có giá trị K − a tạo một cặp với a. Phải cộng `cnt[K − a]` **trước** khi tăng `cnt[a]`, nếu không khi 2a = K sẽ ghép a với chính nó. Nhớ kiểm tra 0 ≤ K − a ≤ 10⁶."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng đếm 10⁶ + 1 phần tử."
+      - "Cộng `cnt[K − a]` (nếu K − a nằm trong [0, 10⁶]) rồi mới `cnt[a]++`."
+      - "Khi mọi số bằng K/2, số cặp là N(N−1)/2 ≈ 5·10¹¹: vượt int."
+    solution:
+      file: full.cpp
+      text: |
+        Một lần duyệt với mảng đếm: O(N + 10⁶). Kết quả dùng `long long`.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Kỹ thuật "ghép với các phần tử đứng trước" giúp tránh đếm trùng như thế nào?

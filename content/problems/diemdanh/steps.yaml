@@ -1,0 +1,86 @@
+id: diemdanh
+title: Điểm danh
+summary: Mảng đánh dấu thay cho tìm kiếm lặp lại, và cái bẫy "một người điểm danh nhiều lần".
+topics: [mo-phong]
+level: Nền tảng
+files: { input: DIEMDANH.INP, output: DIEMDANH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 7
+      2 5 2 1 5 5 3
+    out: |
+      2
+      4 6
+    note: "Bạn 2 và bạn 5 quẹt thẻ nhiều lần. Bạn 4 và bạn 6 vắng."
+  - in: |
+      3 3
+      3 1 2
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-n-tru-m.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, các lượt quẹt thẻ: `1 1 1 4`. Có bao nhiêu học sinh vắng?
+    answer: "3"
+    verify: { input: "5 4\n1 1 1 4\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNM", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi mã số từ 1 tới N, kiểm tra xem nó có trong danh sách quẹt thẻ không."
+      - "Số vắng không phải N − M: một bạn có thể quẹt nhiều lần."
+    solution:
+      file: sub1.cpp
+      text: |
+        Với mỗi học sinh, duyệt toàn bộ danh sách quẹt thẻ: O(N·M) ≈ 10⁶.
+
+  - id: danh-dau
+    type: choice
+    title: Mảng đánh dấu
+    prompt: |
+      Để biết nhanh "học sinh x đã quẹt thẻ chưa", ta dùng mảng `co` với `co[x] = 1` nếu x đã quẹt. Mỗi lần kiểm tra tốn bao nhiêu?
+    choices: ["O(1)", "O(log M)", "O(M)", "O(N)"]
+    answer: 0
+    explain: "Đánh dấu khi đọc dữ liệu (M thao tác), sau đó mỗi câu hỏi \"x có mặt không?\" chỉ là đọc một ô mảng. Tổng cộng O(N + M)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, M ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Khai báo mảng đánh dấu có N + 1 phần tử (dùng chỉ số 1..N)."
+      - "Duyệt x từ 1 tới N theo thứ tự tăng dần: danh sách vắng tự nhiên đã được sắp xếp."
+    solution:
+      file: full.cpp
+      text: |
+        Mảng đánh dấu: O(N + M). Duyệt mã số tăng dần nên không cần sắp xếp.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi nào giá trị cần tra có thể dùng trực tiếp làm chỉ số mảng? Khi nào thì không được?

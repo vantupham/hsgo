@@ -1,0 +1,83 @@
+id: truyentin
+title: Truyền tin
+summary: Đi theo mảng ánh xạ, đánh dấu thời điểm đầu tiên tới mỗi bạn để phát hiện chu trình và bỏ qua K tới 10¹⁸.
+topics: [mo-phong, do-thi]
+level: Chuẩn HSG
+files: { input: TRUYENTIN.INP, output: TRUYENTIN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 10 1
+      2 3 4 5 3
+    out: |
+      5
+    note: "Tin đi 1 → 2 → 3 → 4 → 5 → 3 → 4 → 5 → 3 → 4 → 5. Từ bạn 3, tin chạy vòng 3 → 4 → 5 → 3 …"
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với dữ liệu của ví dụ, nếu K = 1000 thì tin ở bạn nào?
+    answer: "5"
+    verify: { input: "5 1000 1\n2 3 4 5 3\n" }
+    hints:
+      - "Sau 2 lần chuyển tin tới bạn 3, rồi lặp lại vòng 3 → 4 → 5 có độ dài 3."
+      - "Còn 998 lần chuyển; 998 chia 3 dư bao nhiêu?"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, K ≤ 10⁶.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000", "--maxK", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu f trong mảng; lặp K lần: cur = f[cur]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng K lần chuyển: O(K).
+
+  - id: chu-trinh
+    type: choice
+    title: Vì sao có chu trình?
+    prompt: |
+      Mỗi bạn chỉ chuyển cho đúng một bạn. Sau tối đa bao nhiêu lần chuyển thì chắc chắn tin quay lại một bạn đã giữ tin trước đó?
+    choices: ["K", "N", "N²", "Không chắc chắn"]
+    answer: 1
+    explain: "Sau N lần chuyển, tin đã qua N + 1 lượt giữ, mà chỉ có N bạn: có bạn giữ tin hai lần. Từ đó trở đi đường đi lặp lại theo một chu trình."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, K ≤ 10¹⁸.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng `first[v]` = thời điểm đầu tiên tin tới bạn v (−1 nếu chưa tới)."
+      - "Khi tới bạn v đã có first[v] = t₀ (hiện tại là thời điểm t): chu trình dài L = t − t₀."
+      - "Còn K − t lần chuyển; chỉ cần đi thêm (K − t) mod L bước. Nhớ trường hợp K kết thúc trước khi gặp chu trình."
+    solution:
+      file: full.cpp
+      text: |
+        Đánh dấu thời điểm tới mỗi bạn. Khi gặp lại một bạn, biết độ dài chu trình L, bỏ qua các vòng lặp nguyên bằng phép mod.
+        Tổng số bước tối đa khoảng 2N. Đây chính là đồ thị hàm, như ở bài Đổi kênh TV.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này và bài Đổi kênh TV giống nhau ở cấu trúc nào? Bạn sẽ nhận ra cấu trúc đó trong đề bài như thế nào?

@@ -1,0 +1,73 @@
+id: hoanvi
+title: Hoán vị lỗi
+summary: Mảng đếm số lần xuất hiện, và một cách khác chỉ dùng tổng và tổng bình phương.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: HOANVI.INP, output: HOANVI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      3 1 6 3 2 5
+    out: |
+      3 4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  tong.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với dãy `2 2 1 4`, file kết quả cần ghi gì?
+    answer: "2 3"
+    verify: { input: "4\n2 2 1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi giá trị v từ 1 tới N, đếm số lần v xuất hiện trong dãy."
+      - "Xuất hiện 2 lần: bị lặp. Xuất hiện 0 lần: bị thiếu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm từng giá trị bằng một vòng lặp: O(N²) ≈ 10⁶.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Thay vì đếm từng giá trị riêng lẻ, đếm tất cả cùng lúc khi đọc: `cnt[x]++`."
+      - "Sau đó duyệt v từ 1 tới N một lần."
+    solution:
+      file: full.cpp
+      text: |
+        Mảng đếm `cnt[v]` cho mọi v trong một lần đọc: O(N).
+
+        **Cách khác (không cần mảng):** gọi x là số lặp, y là số thiếu. Tổng dãy trừ N(N+1)/2 cho x − y;
+        tổng bình phương trừ N(N+1)(2N+1)/6 cho x² − y² = (x − y)(x + y). Từ đó suy ra x và y. Tổng bình phương tới khoảng 3·10¹⁷ nên cần long long.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hai cách giải (mảng đếm và tổng bình phương) khác nhau thế nào về bộ nhớ? Khi nào cách thứ hai có ích?
