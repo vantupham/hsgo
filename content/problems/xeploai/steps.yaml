@@ -1,0 +1,99 @@
+id: xeploai
+title: Xếp loại học lực
+summary: Chuỗi điều kiện kép xét theo thứ tự ưu tiên, so sánh điểm thập phân chính xác bằng số nguyên.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: XEPLOAI.INP, output: XEPLOAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 3
+      8 9 7
+      9 10 6
+      5 5 4
+    out: |
+      GIOI
+      KHA
+      YEU
+    note: "Học sinh 2 có trung bình 8,33 nhưng một môn 6 (< 6,5) nên không đạt GIOI. Học sinh 3 có trung bình 4,67 < 5."
+  - in: |
+      2 3
+      8.1 7.9 8
+      9.5 10 3.5
+    out: |
+      GIOI
+      TB
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chi-tb.cpp: { fail: [sub1] }
+  loi-double.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một học sinh có 4 môn: `10 10 10 4.5`. Xếp loại gì?
+    answer: "TB"
+    verify: { input: "1 4\n10 10 10 4.5\n", line: 1 }
+    hints:
+      - "Trung bình 8,625 nhưng có môn 4,5. Xét lần lượt từng loại từ trên xuống."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 100, mọi điểm là số nguyên.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100", "--integer"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi học sinh tính tổng và điểm nhỏ nhất."
+      - "Viết chuỗi `if … else if …` theo đúng thứ tự trong bảng; mỗi nhánh kiểm tra CẢ trung bình LẪN điểm nhỏ nhất."
+      - "Trung bình ≥ 8 tương đương tổng ≥ 8·K: so sánh bằng số nguyên, khỏi chia."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chuỗi điều kiện từ loại cao xuống thấp. So sánh trung bình bằng tổng (nhân ngưỡng với K) để tránh phép chia.
+
+  - id: so-thuc
+    type: choice
+    title: So sánh số thực
+    prompt: |
+      Điểm `8.1`, `7.9`, `8` có trung bình đúng bằng 8. Vì sao không nên tính `(8.1 + 7.9 + 8) / 3 >= 8.0` bằng `double`?
+    choices:
+      - "Vì double không chứa được số 8.1"
+      - "Vì 8.1 và 7.9 được lưu gần đúng; tổng có thể thành 23.999999… và phép so sánh sai"
+      - "Vì phép chia double chậm"
+    answer: 1
+    explain: "Các số thập phân như 0,1 không biểu diễn chính xác trong hệ nhị phân. Đổi điểm ra \"phần mười\" (8.1 → 81) rồi so sánh tổng với 80·K bằng số nguyên là chính xác tuyệt đối."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, điểm có thể có một chữ số thập phân.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc mỗi điểm như một xâu, đổi ra số nguyên phần mười: phần trước dấu chấm × 10 + chữ số sau dấu chấm (nếu có)."
+      - "Hoặc đọc bằng double rồi lấy `llround(x * 10)`: làm tròn ngay từng điểm thì an toàn."
+      - "Ngưỡng cũng đổi ra phần mười: 8,0 → 80, 6,5 → 65…"
+    solution:
+      file: full.cpp
+      text: |
+        Mọi điểm và ngưỡng đổi ra số nguyên "phần mười". Khi đó trung bình ≥ 8,0 ⇔ tổng ≥ 80·K, không còn sai số làm tròn.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thứ tự các nhánh if quan trọng ở đâu trong bài này? Điều gì xảy ra nếu đảo thứ tự GIOI và KHA?

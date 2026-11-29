@@ -1,0 +1,117 @@
+id: guixe
+title: Phí gửi xe
+summary: Nhiều loại, nhiều khung giờ, biên nửa mở, làm tròn lên và mức trần trong cùng một bài.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: GUIXE.INP, output: GUIXE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      M 07:00 18:00
+      M 05:59 08:00
+    out: |
+      10000
+    note: "Lượt 1 ra đúng 18:00, phút cuối là 17:59: không gửi đêm (4 000). Lượt 2 có phút 05:59 (6 000)."
+  - in: |
+      4
+      M 07:00 18:00
+      M 05:59 08:00
+      D 12:00 19:30
+      O 09:00 10:01
+    out: |
+      64000
+    note: "Ô tô gửi 61 phút tính 2 giờ: 30 000 + 20 000."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1] }
+  sub2-int.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-bien.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một ô tô gửi từ 08:00 tới 17:00. Phí bao nhiêu đồng?
+    answer: "150000"
+    verify: { input: "1\nO 08:00 17:00\n" }
+    hints:
+      - "9 giờ: 30 000 + 8 · 20 000 = 190 000, nhưng có mức trần."
+
+  - id: bien
+    type: choice
+    title: Biên của khung giờ
+    prompt: |
+      Đổi giờ ra phút trong ngày (vào = in, ra = out). Điều kiện nào đúng cho "có gửi đêm"?
+    choices:
+      - "`in < 360 || out > 1080`"
+      - "`in <= 360 || out >= 1080`"
+      - "`in < 360 && out > 1080`"
+      - "`out - in > 720`"
+    answer: 0
+    explain: "Lượt gửi chiếm các phút in, in + 1, …, out − 1. Có phút trước 06:00 (360) khi in < 360; có phút từ 18:00 (1080) trở đi khi out − 1 ≥ 1080, tức out > 1080."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** chỉ có xe máy, N ≤ 100.
+
+      Mẹo đọc: `scanf(" %c %d:%d %d:%d", &t, &h1, &m1, &h2, &m2)` (dấu cách trước `%c` để bỏ ký tự xuống dòng).
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100", "--types", "M"]
+    time_limit_ms: 1000
+    hints:
+      - "Đổi giờ vào, giờ ra ra số phút kể từ 00:00."
+      - "Cẩn thận biên: ra đúng 18:00 không tính là gửi đêm; vào đúng 06:00 cũng không."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đổi ra phút; có gửi đêm khi `in < 360 || out > 1080`.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** chỉ có xe máy và xe đạp, N ≤ 1000.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000", "--types", "MD"]
+    time_limit_ms: 1000
+    hints:
+      - "Thêm một nhánh theo loại xe: cùng điều kiện gửi đêm, khác đơn giá."
+    solution:
+      file: full.cpp
+      text: |
+        Phân nhánh theo loại xe trước, rồi theo khung giờ.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, có cả ô tô.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxN", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Số giờ làm tròn lên của d phút: (d + 59) / 60."
+      - "Phí ô tô = min(150 000, 30 000 + 20 000 · (giờ − 1))."
+      - "10⁵ ô tô, mỗi xe tới 150 000 đồng: tổng 1,5·10¹⁰, vượt int."
+    solution:
+      file: full.cpp
+      text: |
+        Ô tô: làm tròn lên bằng `(d + 59) / 60`, áp mức trần bằng `min`. Tổng phí dùng `long long`.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Với bài có nhiều quy tắc như thế này, bạn tự tạo test kiểm tra biên ra sao trước khi nộp?

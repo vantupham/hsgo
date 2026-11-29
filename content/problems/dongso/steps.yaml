@@ -1,0 +1,101 @@
+id: dongso
+title: Đếm số theo dòng
+summary: Đọc tới hết file khi không biết trước số dòng; dòng rỗng, khoảng trắng thừa, dòng cuối không có xuống dòng.
+topics: [vao-ra, xau]
+level: Nền tảng
+files: { input: DONGSO.INP, output: DONGSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |-
+      3 4 5
+      -2 10 1
+      7
+    out: |
+      3 12
+      3 9
+      1 7
+  - in: |-
+      3 4 5
+
+        -2   10 1
+      7
+    out: |
+      3 12
+      0 0
+      3 9
+      1 7
+    note: "Dòng 2 rỗng. Dòng cuối không có ký tự xuống dòng nhưng vẫn là một dòng."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1, sub2] }
+  loi-cin.cpp: { fail: [sub1] }
+  loi-bo-dong-rong.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      File gồm 3 dòng: `1 2`, dòng rỗng, `5`. File kết quả có bao nhiêu dòng?
+    answer: "3"
+    hints:
+      - "Mỗi dòng của file vào cho đúng một dòng ở file ra, kể cả dòng rỗng."
+
+  - id: het-file
+    type: choice
+    title: Đọc tới hết file
+    prompt: |
+      Không biết trước số dòng. Vòng lặp nào đọc đúng từng dòng cho tới hết file?
+    choices:
+      - "`while (!cin.eof()) { getline(cin, s); … }`"
+      - "`while (getline(cin, s)) { … }`"
+      - "`for (int i = 0; i < 100000; i++) { getline(cin, s); … }`"
+      - "`while (cin >> s) { … }`"
+    answer: 1
+    explain: "`getline` trả về luồng; luồng chuyển thành false khi không đọc được nữa. Kiểu `while (!cin.eof())` dễ chạy thừa một lần với dòng rỗng giả ở cuối. `cin >> s` đọc theo từ, không theo dòng."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** ≤ 100 dòng, mỗi dòng có ít nhất một số, cách nhau đúng một dấu cách.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxLines", "100", "--maxV", "1000", "--simple"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc từng dòng bằng `getline`, rồi tách các số trên dòng đó."
+      - "`stringstream ss(line); while (ss >> x) …` đọc lần lượt các số trong một dòng."
+    solution:
+      file: sub1.cpp
+      text: |
+        `getline` đọc cả dòng; `stringstream` biến dòng thành một luồng nhỏ để đọc các số trong dòng bằng `>>`.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** ≤ 10⁵ dòng, ≤ 10⁶ số; có dòng rỗng, nhiều dấu cách/tab, xuống dòng kiểu Windows.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Dòng rỗng vẫn phải in `0 0`: đừng bỏ qua dòng rỗng."
+      - "`stringstream` bỏ qua dấu cách, tab và cả '\\r' (là khoảng trắng), nên vẫn dùng được."
+      - "Tổng tới 10¹⁵: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng ý tưởng, nhưng tách số thủ công trên xâu để nhanh hơn: bỏ qua khoảng trắng (dấu cách, tab, '\r'),
+        đọc dấu trừ và các chữ số. Không bỏ qua dòng rỗng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi nào đề thi không cho trước số lượng dữ liệu? Ghi lại mẫu vòng lặp đọc tới hết file bạn sẽ dùng.

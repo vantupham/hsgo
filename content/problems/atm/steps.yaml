@@ -1,0 +1,123 @@
+id: atm
+title: Máy ATM
+summary: Đọc lệnh tới hết file và kiểm tra nhiều điều kiện theo đúng thứ tự ưu tiên.
+topics: [vao-ra, mo-phong]
+level: Chuẩn HSG
+files: { input: ATM.INP, output: ATM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |-
+      1000000
+      S
+      G 500000
+      S
+    out: |
+      1000000
+      OK 1500000
+      1500000
+  - in: |-
+      1000000
+      S
+      R 123
+      R 6000000
+      R 900000
+      R 950000
+      G 500000
+      S
+    out: |
+      1000000
+      LOI_MENH_GIA
+      VUOT_GD
+      OK 98900
+      KHONG_DU
+      OK 598900
+      598900
+    note: "R 900000 thành công: 1 000 000 − 900 000 − 1 100 = 98 900. R 950000 bị từ chối vì không đủ tiền."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1] }
+  loi-phi.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thu-tu.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Số dư 100 000 đồng, lệnh `R 30000`. Máy in gì?
+    answer: "LOI_MENH_GIA"
+    verify: { input: "100000\nR 30000\n" }
+    hints:
+      - "Kiểm tra điều kiện 1 trước tiên."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** chỉ có lệnh `G` và `S`, ≤ 100 lệnh.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxCmd", "100", "--onlyGS", "--maxG", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Không biết số lệnh: đọc tên lệnh trong vòng `while (cin >> c)` hoặc `while (scanf(\"%s\", s) == 1)`."
+      - "Lệnh S không có số đi kèm; chỉ đọc x khi lệnh là G hoặc R."
+    solution:
+      file: sub1.cpp
+      text: |
+        Vòng lặp đọc tên lệnh cho tới khi hết file; với `G` đọc thêm số tiền.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** ≤ 1000 lệnh; mọi lệnh `R` đúng mệnh giá và không vượt hạn mức.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxCmd", "1000", "--validR", "--maxG", "10000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ còn điều kiện 4: số dư − x − phí ≥ 50 000."
+      - "Nhớ tính cả phí 1 100 khi kiểm tra, và trừ cả phí khi rút thành công."
+    solution:
+      file: full.cpp
+      text: |
+        Kiểm tra `bal - x - 1100 >= 50000` rồi mới trừ.
+
+  - id: thu-tu
+    type: choice
+    title: Thứ tự kiểm tra
+    prompt: |
+      Số dư 10 000 đồng, lệnh `R 123`. Lệnh vi phạm cả điều kiện 1 và 4. Máy in gì?
+    choices: ["KHONG_DU", "LOI_MENH_GIA", "In cả hai mã lỗi", "VUOT_GD"]
+    answer: 1
+    explain: "Máy kiểm tra lần lượt và dừng ở điều kiện đầu tiên bị vi phạm. Cài đặt bằng chuỗi `if … else if …` theo đúng thứ tự 1 → 4."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** ≤ 10⁵ lệnh, số tiền mỗi lệnh ≤ 10¹².
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết bốn nhánh `if … else if …` đúng thứ tự trong đề."
+      - "Tổng đã rút chỉ cộng khi rút thành công."
+      - "Số dư có thể tới 10¹⁷: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Chuỗi điều kiện theo đúng thứ tự ưu tiên; cập nhật số dư và tổng đã rút chỉ khi thành công.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lỗi "sai thứ tự kiểm tra" khó phát hiện vì sao? Bạn sẽ tạo test nào để bắt được nó?

@@ -1,0 +1,82 @@
+id: vanban
+title: Thống kê văn bản
+summary: Đếm dòng, từ, ký tự trong một file tùy ý, với dòng cuối thiếu xuống dòng và kiểu xuống dòng của Windows.
+topics: [vao-ra, xau]
+level: Chuẩn HSG
+files: { input: VANBAN.INP, output: VANBAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      Hoc sinh gioi
+      Tin hoc
+    out: |
+      2 5 20
+  - in: |-
+      Hoc  sinh gioi
+
+        Tin hoc
+      2026
+    out: |
+      4 6 27
+    note: "Dòng 2 rỗng; dòng 3 bắt đầu bằng hai dấu cách; dòng cuối không có ký tự xuống dòng nhưng vẫn là một dòng."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dem-n.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      File gồm đúng 6 byte `a b\nc` rồi hết file (không có xuống dòng ở cuối). Kết quả là gì?
+    answer: "2 3 4"
+    verify: { input: "a b\nc" }
+    hints:
+      - "Có một ký tự '\\n' nhưng hai dòng."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** dòng không rỗng, từ cách nhau đúng một dấu cách, file kết thúc bằng '\n', không có '\r'.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--simple"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc từng dòng bằng getline; số ký tự là độ dài dòng."
+      - "Số từ trên dòng = số dấu cách + 1 (chỉ đúng ở subtask này)."
+    solution:
+      file: sub1.cpp
+      text: |
+        getline từng dòng; với dữ liệu "đẹp", số từ bằng số dấu cách cộng 1.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** tổng quát: dòng rỗng, nhiều dấu cách/tab, '\r\n', dòng cuối có thể thiếu '\n', file có thể rỗng.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc từng ký tự bằng getchar() tới EOF và dùng các biến trạng thái."
+      - "Đếm từ: tăng bộ đếm khi gặp ký tự không phải khoảng trắng mà ngay trước đó là khoảng trắng hoặc đầu dòng."
+      - "Đếm dòng: số ký tự '\\n', cộng thêm 1 nếu sau '\\n' cuối cùng vẫn còn ký tự. Bỏ qua '\\r' khi đếm ký tự."
+    solution:
+      file: full.cpp
+      text: |
+        Đọc từng byte với trạng thái `inWord` (đang ở trong một từ) và `lineHasContent` (dòng hiện tại đã có byte nào chưa).
+        Cuối file, nếu dòng cuối có nội dung mà chưa gặp '\n' thì cộng thêm một dòng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Những trường hợp đặc biệt nào của file văn bản bạn chưa từng nghĩ tới trước bài này?

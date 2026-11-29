@@ -1,0 +1,111 @@
+id: canchi
+title: Năm can chi
+summary: Quay vòng bằng chia lấy dư, chia lấy dư số âm trong C++, và năm không tồn tại.
+topics: [vao-ra, so-hoc]
+level: Nền tảng
+files: { input: CANCHI.INP, output: CANCHI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      2026
+      1984
+      2000
+    out: |
+      Binh Ngo
+      Giap Ty
+      Canh Thin
+  - in: |
+      2
+      40
+      -1
+    out: |
+      Canh Ty
+      Canh Than
+    note: "Năm 40 (khởi nghĩa Hai Bà Trưng) là năm Canh Tý. Năm 1 trước Công nguyên đứng ngay trước năm 1 (Tân Dậu), nên là Canh Thân."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-nam0.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm 1945 là năm gì? Nhập đúng như file kết quả.
+    answer: "At Dau"
+    verify: { input: "1\n1945\n" }
+    hints:
+      - "Năm 1984 là Giáp Tý. 1945 sớm hơn 39 năm."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 1900 ≤ y ≤ 2100.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--minY", "1900", "--maxY", "2100", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu tên can và chi trong hai mảng xâu."
+      - "Năm 4 ứng với can số 0 và chi số 0: can = (y − 4) mod 10, chi = (y − 4) mod 12."
+    solution:
+      file: sub2.cpp
+      text: |
+        Hai mảng tên, chỉ số tính bằng chia lấy dư. `(y + 6) % 10` bằng `(y − 4) % 10` khi y dương.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 1 ≤ y ≤ 10¹⁸.
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--minY", "1", "--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc năm bằng long long. Với y = 1, 2, 3 thì y − 4 âm: cẩn thận."
+    solution:
+      file: sub2.cpp
+      text: |
+        Dùng `(y + 6) % 10` và `(y + 8) % 12` để số bị chia luôn dương.
+
+  - id: du-am
+    type: choice
+    title: Chia lấy dư số âm
+    prompt: |
+      Trong C++, `(-7) % 12` bằng bao nhiêu?
+    choices: ["5", "−7", "7", "Lỗi biên dịch"]
+    answer: 1
+    explain: "Kết quả của % trong C++ cùng dấu với số bị chia. Để luôn nhận số dư trong [0, m): `((a % m) + m) % m`."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |y| ≤ 10¹⁸, y ≠ 0.
+    samples: [1, 2]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm chia lấy dư luôn không âm."
+      - "Không có năm 0: năm −1 đứng ngay trước năm 1. Đổi y âm thành y + 1 để các năm liên tiếp nhau."
+      - "Sau khi đổi, dùng cùng công thức (t − 4) mod 10 và (t − 4) mod 12."
+    solution:
+      file: full.cpp
+      text: |
+        Đổi sang "năm thiên văn": t = y + 1 nếu y < 0 (năm 1 TCN thành 0, năm 2 TCN thành −1…), rồi chia lấy dư không âm.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hai bẫy của bài (số dư âm và năm 0) khác nhau thế nào? Lời giải chỉ sửa một bẫy thì sai ở những test nào?

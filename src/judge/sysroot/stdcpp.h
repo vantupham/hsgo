@@ -37,3 +37,10 @@
 #include <chrono>
 #include <optional>
 #include <variant>
+#include <regex>
+#include <stdexcept>
+#include <cinttypes>
+#include <valarray>
+#include <cstdarg>
+#include <climits>
+#include <cwchar>
