@@ -1,0 +1,85 @@
+id: thangmay
+title: Thang máy
+summary: Mô phỏng theo từng chặng thay vì từng tầng; chặng dài 0 không làm mất "chiều cũ" khi đếm số lần đổi chiều.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: THANGMAY.INP, output: THANGMAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      10 3
+      3 7
+      7 2
+      5 5
+    out: |
+      14
+      2
+    note: "1 → 3 → 7 (đi lên), đón ngay tại tầng 7, 7 → 2 (đổi chiều), 2 → 5 (đổi chiều), chở tới đúng tầng 5. Tổng 2 + 4 + 5 + 3 = 14."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-don-khach.cpp: { fail: [sub1] }
+  loi-dung-yen.cpp: { fail: [sub1] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      H = 10, hai yêu cầu (4, 4) và (2, 9). Tổng số tầng thang máy đi qua là bao nhiêu (dòng thứ nhất)?
+    answer: "12"
+    verify: { input: "10 2\n4 4\n2 9\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** H ≤ 100, N ≤ 100. Cho thang máy đi từng tầng một.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxH", "100", "--maxN", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi yêu cầu có hai đích: aᵢ rồi bᵢ. Với mỗi đích, lặp: chừng nào chưa tới thì lên hoặc xuống 1 tầng, cộng 1 vào quãng đường."
+      - "Lưu chiều của bước trước (1, −1, hoặc 0 khi chưa đi bước nào). Bước mới có chiều khác chiều trước (và chiều trước khác 0) là một lần đổi chiều."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng tầng: O(N · H).
+
+  - id: dung-yen
+    type: choice
+    title: Đứng yên có làm mất chiều?
+    prompt: |
+      Thang máy đi lên, sau đó một chặng dài 0 (đã ở đúng tầng), rồi đi xuống. Có bao nhiêu lần đổi chiều?
+    choices: ["1", "0", "2", "Tùy H"]
+    answer: 0
+    explain: "Chặng dài 0 không phải là một lần chuyển động, nên chiều trước đó vẫn là 'đi lên'. Lần đi xuống sau đó là một lần đổi chiều. Nếu đặt chiều cũ = 0 khi đứng yên, ta sẽ bỏ sót lần đổi chiều này."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** H ≤ 10⁹, N ≤ 10⁵. Viết hàm `diToi(y)` xử lý cả một chặng.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Một chặng từ x tới y: quãng đường |y − x|, chiều là dấu của y − x. Nếu y = x thì bỏ qua cả chặng."
+      - "Tổng quãng đường tới 2 · 10¹⁴: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Mô phỏng theo chặng: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải subtask 1 (từng tầng) và subtask 2 (từng chặng) phải cho cùng kết quả. Bạn đã dùng lời giải chậm để kiểm tra trường hợp nào của lời giải nhanh?

@@ -1,0 +1,116 @@
+id: daodoan
+title: Đảo đoạn, xoay mảng
+summary: Mỗi thao tác một hàm trên mảng chỉ số từ 0; đảo chỉ tới giữa đoạn, xoay k vị trí bằng (k mod N) kể cả khi k âm.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: DAODOAN.INP, output: DAODOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 2
+      1 2 3 4 5 6
+      R 1 6
+      R 2 3
+    out: |
+      6 4 5 3 2 1
+  - in: |
+      5 3
+      1 2 3 4 5
+      R 2 4
+      X 2
+      X -1
+    out: |
+      4 3 2 5 1
+    note: "1 2 3 4 5 → 1 4 3 2 5 → 3 2 5 1 4 → xoay phải 1 vị trí: 4 3 2 5 1."
+  - in: |
+      5 1
+      1 2 3 4 5
+      X -7
+    out: |
+      4 5 1 2 3
+    note: "Xoay phải 7 vị trí trên dãy 5 phần tử giống xoay phải 2 vị trí."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-dao-het.cpp: { fail: [sub1] }
+  loi-xoay-phai.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 1 2 3 4 5, một thao tác `X 3`. Viết dãy kết quả.
+    answer: "4 5 1 2 3"
+    verify: { input: "5 1\n1 2 3 4 5\nX 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** chỉ có thao tác `R`. Viết hàm `daoDoan(l, r)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--onlyR"]
+    time_limit_ms: 1000
+    hints:
+      - "Đổi chỗ hai đầu rồi tiến vào trong: `while (l < r) swap(a[l++], a[r--]);` (chỉ số từ 0)."
+      - "Đi hết cả đoạn thay vì tới giữa thì mỗi cặp bị đổi hai lần: đoạn không thay đổi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đảo đoạn: O(N) mỗi thao tác.
+
+  - id: chieu-xoay
+    type: choice
+    title: Xoay trái bằng công thức
+    prompt: |
+      Xoay trái k vị trí (0 ≤ k < N), chỉ số từ 0. Phần tử mới ở vị trí i là phần tử cũ ở vị trí nào?
+    choices: ["(i + k) mod N", "(i − k) mod N", "(k − i) mod N", "i + k"]
+    answer: 0
+    explain: "Xoay trái 2 vị trí dãy 1 2 3 4 5 được 3 4 5 1 2: vị trí 0 nhận phần tử cũ ở vị trí 2 = 0 + 2. Công thức (i − k) mod N là xoay phải. Cần mảng phụ vì ghi đè trực tiếp sẽ làm mất phần tử chưa kịp chép."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** thêm thao tác `X k` với 0 ≤ k ≤ N.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--smallK"]
+    time_limit_ms: 1000
+    hints:
+      - "b[i] = a[(i + k) % N] với mọi i, rồi a = b."
+    solution:
+      file: sub2.cpp
+      text: |
+        Xoay bằng mảng phụ: O(N) mỗi thao tác.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** k âm (xoay phải), |k| ≤ 10¹⁸.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Xoay phải |k| vị trí bằng xoay trái N − (|k| mod N) vị trí. Gọn nhất: k = ((k % N) + N) % N rồi xoay trái k."
+      - "k tới 10¹⁸: đọc bằng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Đưa k về [0, N) rồi xoay trái: O(N · Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Xoay trái k vị trí cũng làm được bằng ba lần đảo đoạn: đảo [0, k), đảo [k, N), rồi đảo cả dãy. Hãy thử trên giấy với 1 2 3 4 5 và k = 2. Vì sao cách này đúng?

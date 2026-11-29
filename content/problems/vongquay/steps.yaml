@@ -1,0 +1,88 @@
+id: vongquay
+title: Vòng quay may mắn
+summary: Đánh số ô từ 0 để dùng phép chia lấy dư; bước quay âm cần ((x % N) + N) % N, bước khổng lồ thì lấy k % N trước.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: VONGQUAY.INP, output: VONGQUAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 3
+      1 2 3 4
+      -1 -1 6
+    out: |
+      8
+    note: "Ô 1 → ô 4 (điểm 4) → ô 3 (điểm 3) → dịch 6 ô từ ô 3 về ô 1 (điểm 1). Tổng 8."
+  - in: |
+      5 4
+      10 -3 7 2 5
+      2 -4 0 -1000000000000000000
+    out: |
+      13
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-am.cpp: { fail: [sub1] }
+  loi-chi-so-1.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, điểm các ô là 10 −3 7 2 5, chỉ một lượt quay k = −2. Tổng điểm là bao nhiêu?
+    answer: "2"
+    verify: { input: "5 1\n10 -3 7 2 5\n-2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 1000, |k| ≤ 1000. Dịch kim từng ô một.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000", "--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dịch theo chiều kim đồng hồ: ô N quay về ô 1. Ngược chiều: ô 1 quay về ô N."
+      - "Tổng điểm có thể vượt int: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dịch từng ô: O(Q · |k|).
+
+  - id: chia-du
+    type: choice
+    title: Chỉ số từ 0 hay từ 1?
+    prompt: |
+      Ô đánh số 1..N. Kim đang ở ô p, dịch k ô (k có thể âm). Công thức nào cho ô mới?
+    choices: ["(((p − 1 + k) mod N) + N) mod N + 1", "(p + k) mod N", "(p + k) mod N + 1", "abs(p + k) mod N"]
+    answer: 0
+    explain: "Đổi sang chỉ số từ 0 (p − 1), cộng k, đưa về [0, N) — với k âm phải cộng thêm N vì phép % của C++ có thể cho số âm — rồi cộng lại 1. Cách gọn nhất: lưu chỉ số từ 0 suốt bài và mảng điểm cũng đánh số từ 0."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 10⁵, |k| ≤ 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Dịch k ô trên vòng N ô giống hệt dịch k mod N ô."
+      - "vt = ((vt + k % N) % N + N) % N với vt từ 0 tới N − 1. Lấy k % N trước để vt + k không tràn."
+    solution:
+      file: full.cpp
+      text: |
+        Một phép chia lấy dư mỗi lượt: O(N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Rải sỏi và bài này đều là vòng tròn. Bạn có thói quen đánh số từ 0 hay từ 1 khi gặp vòng tròn? Cách nào giúp bạn ít sai hơn?

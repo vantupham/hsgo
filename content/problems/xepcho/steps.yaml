@@ -1,0 +1,97 @@
+id: xepcho
+title: Xếp chỗ hình rắn
+summary: Hai công thức ngược nhau giữa số thứ tự và (hàng, ghế); đếm từ 0 bằng k − 1 để học sinh cuối hàng không lệch sang hàng sau.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: XEPCHO.INP, output: XEPCHO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 5
+      1 8
+      1 5
+      1 12
+      2 2 1
+      2 3 3
+    out: |
+      2 1
+      2 4
+      3 4
+      8
+      11
+    note: "Theo sơ đồ trong đề: số 8 ở hàng 2 ghế 1 (hàng 2 ngồi từ phải sang trái)."
+  - in: |
+      1000000000 1000000000 2
+      1 1000000000000000000
+      2 2 1
+    out: |
+      1000000000 1
+      2000000000
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-dao.cpp: { fail: [sub1] }
+  loi-cuoi-hang.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      R = 3, C = 4 (sơ đồ trong đề). Học sinh ở hàng 2, ghế 3 mang số mấy?
+    answer: "6"
+    verify: { input: "3 4 1\n2 2 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 100. Xếp chỗ thật vào một bảng.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxRC", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt hàng r = 1..R, trong mỗi hàng duyệt j = 1..C; ghế thật là j nếu r lẻ, C − j + 1 nếu r chẵn. Gán số tăng dần."
+      - "Lưu cả hai chiều: ghe[r][c] = k, và hang[k], cot[k]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng việc xếp chỗ: O(R · C + Q).
+
+  - id: cuoi-hang
+    type: choice
+    title: Học sinh cuối hàng
+    prompt: |
+      C = 4. Học sinh số k = 8 (cuối hàng 2). Công thức nào cho đúng hàng 2?
+    choices: ["(k − 1) / C + 1", "k / C + 1", "k / C", "(k + 1) / C"]
+    answer: 0
+    explain: "k / C + 1 cho 8 / 4 + 1 = 3: sai với mọi học sinh cuối hàng. k / C đúng cho cuối hàng nhưng sai cho học sinh số 1 (cho hàng 0). Đổi sang đếm từ 0 (k − 1) thì cả hàng lẫn vị trí trong hàng (k − 1) % C đều đúng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 10⁹ (R · C tới 10¹⁸). Viết hai hàm `viTri(k)` và `soThuTu(r, c)`.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "viTri: hàng r = (k − 1) / C + 1, p = (k − 1) % C; ghế p + 1 nếu r lẻ, C − p nếu r chẵn."
+      - "soThuTu: (r − 1) · C + (r lẻ ? c : C − c + 1). Mọi biến long long."
+      - "Hai hàm ngược nhau: soThuTu(viTri(k)) phải bằng k — một cách tự kiểm tra."
+    solution:
+      file: full.cpp
+      text: |
+        Hai công thức: O(1) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bảng ở subtask 1 cho bạn đáp án đúng để đối chiếu công thức. Bạn đã thử những ô nào (đầu hàng, cuối hàng, hàng chẵn, R = 1, C = 1)?

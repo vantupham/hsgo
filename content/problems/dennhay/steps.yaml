@@ -1,0 +1,93 @@
+id: dennhay
+title: Dãy đèn nhấp nháy
+summary: Mô phỏng đồng thời (trạng thái mới tính từ trạng thái cũ); chỉ có 2^N trạng thái nên phải lặp, nhưng chu kỳ có thể bắt đầu muộn.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: DENNHAY.INP, output: DENNHAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 2
+      10110
+    out: |
+      01101
+    note: "10110 → 00111 → 01101."
+  - in: |
+      3 5
+      111
+    out: |
+      000
+    note: "111 → 101 → 000 → 000 → …: trạng thái ban đầu không bao giờ quay lại."
+  - in: |
+      20 1000000000000000000
+      10110011100011110000
+    out: |
+      00011001101101111100
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tai-cho.cpp: { fail: [sub1] }
+  loi-chu-ky-dau.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, trạng thái `10110`. Viết trạng thái sau 1 giây.
+    answer: "00111"
+    verify: { input: "5 1\n10110\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** K ≤ 10⁵. Mô phỏng từng giây.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxK", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thêm hai bóng giả luôn tắt ở vị trí 0 và N + 1 để không phải xét riêng hai đầu."
+      - "Mọi bóng đổi ĐỒNG THỜI: tính mảng mới b từ mảng cũ a, rồi mới gán a = b. Ghi đè ngay trên a là sai."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng với hai mảng: O(K · N).
+
+  - id: chu-ky
+    type: choice
+    title: Chu kỳ bắt đầu từ đâu?
+    prompt: |
+      Mô phỏng tới khi gặp lại một trạng thái đã có: trạng thái ở giây t trùng với giây s (s < t). Trạng thái ở giây K (K ≥ s) là:
+    choices: ["trạng thái ở giây s + (K − s) mod (t − s)", "trạng thái ở giây K mod t", "trạng thái ở giây K mod (t − s)", "trạng thái ban đầu nếu K chia hết cho t"]
+    answer: 0
+    explain: "Từ giây s trở đi, cứ t − s giây trạng thái lặp lại. Các giây trước s (đoạn đầu) không lặp lại, nên không được lấy K mod chu kỳ từ giây 0. Ví dụ 111 → 101 → 000 → 000: s = 2, t = 3."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** K ≤ 10¹⁸. Ghi lại giây đầu tiên gặp mỗi trạng thái.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mã hóa trạng thái thành số nhị phân N bit (tối đa 2²⁰ ≈ 10⁶ trạng thái). Mảng lanDau[2^N] khởi tạo −1, và danh sách lichSu các trạng thái theo thứ tự."
+      - "Mô phỏng tới khi gặp trạng thái x đã có: s = lanDau[x], t = số trạng thái đã lưu. Nếu K < t thì đáp án là lichSu[K]."
+      - "Mẹo: với số nhị phân x, trạng thái mới là ((x << 1) ^ (x >> 1)) & (2^N − 1)."
+    solution:
+      file: full.cpp
+      text: |
+        Phát hiện chu kỳ có đoạn đầu: O(2^N) trong trường hợp xấu nhất.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Robot hút bụi cũng tìm chu kỳ của trạng thái. Hãy so sánh: ở bài đó trạng thái là gì, có đoạn đầu không lặp lại không?

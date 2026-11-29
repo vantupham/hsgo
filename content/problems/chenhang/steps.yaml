@@ -1,0 +1,84 @@
+id: chenhang
+title: Chen hàng
+summary: Danh sách liên kết bằng hai mảng trước/sau, mỗi sự kiện O(1); hai lính canh ở đầu và cuối hàng xóa bỏ mọi trường hợp đặc biệt.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: CHENHANG.INP, output: CHENHANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4
+      1 4
+      2 1
+      3 3
+      4 5 4
+    out: |
+      4 5 2 1
+    note: "1 2 3 4 5 → 4 1 2 3 5 → 4 2 3 5 1 → 4 2 5 1 → 4 5 2 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dau-cuoi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, hai sự kiện `2 1` và `4 1 3`. Viết hàng cuối cùng.
+    answer: "2 3 1 4"
+    verify: { input: "4 2\n2 1\n4 1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000. Lưu hàng trong một `vector`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mọi sự kiện đều bắt đầu bằng việc bỏ x ra khỏi hàng: `h.erase(find(h.begin(), h.end(), x))`."
+      - "Rồi chèn lại: lên đầu `h.insert(h.begin(), x)`, xuống cuối `push_back`, sau y thì chèn vào ngay sau vị trí tìm được của y."
+    solution:
+      file: sub1.cpp
+      text: |
+        vector + find/erase/insert: O(N) mỗi sự kiện. Dùng làm lời giải trâu để đối chiếu.
+
+  - id: linh-canh
+    type: choice
+    title: Lính canh
+    prompt: |
+      Lưu hàng bằng hai mảng truoc[x], sau[x]. Thêm hai "người giả": 0 luôn đứng đầu và N + 1 luôn đứng cuối. Lợi ích là gì?
+    choices: ["Mọi người thật đều có người đứng trước và sau, nên tách/chèn không cần xét riêng đầu hàng, cuối hàng", "Tiết kiệm bộ nhớ", "Hàng không bao giờ rỗng nên không cần in", "Chạy nhanh hơn từ O(N) xuống O(1)"]
+    answer: 0
+    explain: "Không có lính canh thì khi tách người đứng đầu phải cập nhật biến 'đầu', tách người đứng cuối phải cập nhật biến 'cuối' — quên một trong hai là lỗi rất hay gặp. Với lính canh, tách x luôn là: sau[truoc[x]] = sau[x]; truoc[sau[x]] = truoc[x]."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵. Viết hai hàm `tach(x)` và `chenSau(x, y)` trên hai mảng trước/sau.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Khởi tạo: sau[i] = i + 1 và truoc[i + 1] = i với i = 0..N (0 và N + 1 là lính canh)."
+      - "chenSau(x, y): z = sau[y]; nối y → x → z (bốn phép gán). Lên đầu là chenSau(x, 0), xuống cuối là chenSau(x, truoc[N + 1])."
+      - "Mọi sự kiện: tach(x) trước, rồi chèn (trừ sự kiện 3). In hàng: đi từ sau[0] theo sau[] tới khi gặp N + 1."
+    solution:
+      file: full.cpp
+      text: |
+        Danh sách liên kết bằng mảng: O(1) mỗi sự kiện.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Ghế rạp phim cũng dùng mảng "con trỏ tới phần tử kế tiếp". So với vector, danh sách liên kết mất khả năng gì (gợi ý: tìm người thứ k trong hàng)?
