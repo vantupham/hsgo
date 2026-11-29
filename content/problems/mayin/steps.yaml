@@ -1,0 +1,80 @@
+id: mayin
+title: Máy in xoay vòng
+summary: Mô phỏng hàng đợi bằng mảng, rồi nhận ra thứ tự hoàn thành chỉ phụ thuộc số lượt mỗi lệnh cần.
+topics: [mo-phong, ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: MAYIN.INP, output: MAYIN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 3
+      7 2 3 6
+    out: |
+      2 3 4 1
+    note: "Lượt 1: lệnh 1 in 3 trang (còn 4), lệnh 2 xong, lệnh 3 xong, lệnh 4 in 3 trang (còn 3). Lượt 2: lệnh 1 còn 1, lệnh 4 xong. Lượt 3: lệnh 1 xong."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-theo-trang.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, Q = 5, số trang `6 5 4`. Thứ tự hoàn thành là gì?
+    answer: "2 3 1"
+    verify: { input: "3 5\n6 5 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, pᵢ ≤ 1000, Q ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000", "--maxP", "1000", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàng đợi bằng mảng: thêm vào cuối (push_back), lấy ở đầu bằng một chỉ số `head` tăng dần."
+      - "Tổng số lượt không quá tổng pᵢ, tức ≤ 10⁶."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng đúng như mô tả với hàng đợi cài bằng mảng và chỉ số đầu hàng.
+
+  - id: quan-sat
+    type: choice
+    title: Quan sát
+    prompt: |
+      Lệnh i cần rᵢ = ⌈pᵢ / Q⌉ lượt in. Hai lệnh i < j: nếu rᵢ = rⱼ thì lệnh nào xong trước?
+    choices: ["Lệnh có nhiều trang hơn", "Lệnh i (đứng trước trong hàng)", "Lệnh j", "Không xác định"]
+    answer: 1
+    explain: "Ở mỗi lượt, các lệnh còn lại được in theo đúng thứ tự ban đầu (quay về cuối hàng không làm đổi thứ tự tương đối). Vậy lệnh cần ít lượt xong trước; cùng số lượt thì lệnh đứng trước xong trước. Thứ tự hoàn thành = sắp xếp theo (rᵢ, i)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, pᵢ ≤ 10⁹, Q ≤ 10⁹. Có thể cần tới 10¹⁴ lượt.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính rᵢ = (pᵢ + Q − 1) / Q cho mỗi lệnh."
+      - "Sắp xếp các cặp (rᵢ, i) tăng dần rồi in chỉ số."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp theo (số lượt cần, chỉ số): O(N log N). Chú ý sắp xếp theo số **lượt** chứ không theo số trang: 4 trang và 6 trang với Q = 5 đều cần 2 lượt.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã kiểm tra quan sát "thứ tự theo (số lượt, chỉ số)" như thế nào trước khi tin nó?

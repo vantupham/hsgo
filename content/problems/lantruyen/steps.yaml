@@ -1,0 +1,84 @@
+id: lantruyen
+title: Lan truyền
+summary: Mô phỏng từng phút, rồi nhận ra thời điểm bị lây chính là khoảng cách tới nguồn gần nhất.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: LANTRUYEN.INP, output: LANTRUYEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      ..X...#..
+    out: |
+      3 2
+    note: "Người ở vị trí 6 (tính từ 1) bị lây ở phút 3. Hai người sau dấu # không bao giờ bị lây."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mot-chieu.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với xâu `X.....X`, quá trình dừng sau bao nhiêu phút? (nhập số phút và số người không bị lây)
+    answer: "3 0"
+    verify: { input: "X.....X\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi phút tạo một xâu MỚI từ xâu cũ: người khỏe có hàng xóm `X` trong xâu cũ thì thành `X`."
+      - "Nếu sửa trực tiếp trên xâu cũ, bệnh sẽ lan nhiều ô trong cùng một phút: sai."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng phút với xâu trạng thái mới. Có tới N phút, mỗi phút O(N): O(N²).
+
+  - id: khoang-cach
+    type: choice
+    title: Khi nào một người bị lây?
+    prompt: |
+      Người ở vị trí i (khỏe) bị lây ở phút thứ mấy?
+    choices:
+      - "Bằng số người X trong hàng"
+      - "Bằng khoảng cách tới người X gần nhất mà giữa hai người không có #"
+      - "Bằng i"
+      - "Luôn ở phút 1"
+    answer: 1
+    explain: "Mỗi phút bệnh lan thêm đúng một ô về mỗi phía. Vậy cần khoảng cách tới X gần nhất bên trái và bên phải (trong cùng đoạn không bị # chắn), lấy nhỏ hơn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Quét trái sang phải, giữ d = khoảng cách tới X gần nhất bên trái (vô cùng nếu chưa gặp X hoặc vừa gặp #)."
+      - "Quét phải sang trái tương tự, lấy min hai chiều."
+      - "Số phút = khoảng cách lớn nhất trong các người bị lây; người có khoảng cách vô cùng không bao giờ bị lây."
+    solution:
+      file: full.cpp
+      text: |
+        Hai lượt quét tính khoảng cách tới nguồn gần nhất mỗi bên: O(N). Đây là phiên bản một chiều của "loang nhiều nguồn" (BFS) sẽ học ở chủ đề đồ thị.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao khi mô phỏng phải dùng xâu trạng thái mới cho mỗi phút? Lỗi này hay gặp ở những bài nào?

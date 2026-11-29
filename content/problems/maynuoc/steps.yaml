@@ -1,0 +1,109 @@
+id: maynuoc
+title: Máy bán nước
+summary: Mô phỏng một cỗ máy có trạng thái, xử lý đúng thứ tự và hoàn tác giao dịch thất bại.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: MAYNUOC.INP, output: MAYNUOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 2 1 1 0 0
+      4
+      12 0 0 0 0 1 0
+      7 0 0 1 0 0 0
+      13 0 0 0 0 0 1
+      15 0 0 1 1 0 0
+    out: |
+      OK 1 1 1 0 0 0
+      THIEU
+      KHONG_TRA_DUOC
+      OK 0 0 0 0 0 0
+      2 1 1 2 1 0
+    note: "Giao dịch 1 thối 8 = 5 + 2 + 1. Giao dịch 3 cần thối 37 nhưng máy chỉ gom được 20 + 10 + 2 + 1 + 1 = 34: hủy và trả lại tờ 50."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-hoan-tac.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Máy có `0 0 0 2 0 0` (hai đồng 10). Khách mua món giá 30, nhét một đồng 50. Máy in gì ở dòng đầu?
+    answer: "OK 0 0 0 2 0 0"
+    verify: { input: "0 0 0 2 0 0\n1\n30 0 0 0 0 0 1\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 100, không giao dịch nào cần thối tiền.
+    samples: []
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100", "--noChange"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng c[6] là trạng thái của máy; mảng D[6] = {1, 2, 5, 10, 20, 50}."
+      - "Đủ tiền thì cộng xu vào kho và in `OK 0 0 0 0 0 0`; thiếu thì không thay đổi kho."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chỉ có hai trường hợp: đúng tiền (nhận xu) hoặc thiếu tiền (trả lại xu).
+
+  - id: hoan-tac
+    type: choice
+    title: Hoàn tác
+    prompt: |
+      Khi máy không thối đủ tiền, kho xu phải trở về như thế nào?
+    choices:
+      - "Giữ nguyên như lúc đang thối dở"
+      - "Như trước giao dịch: trả lại xu đã định thối và bỏ xu khách vừa nhét"
+      - "Giữ các xu khách nhét, chỉ trả lại xu đã định thối"
+    answer: 1
+    explain: "Giao dịch bị hủy hoàn toàn. Cách an toàn: ghi lại số xu đã lấy ra để thối (mảng give) và số xu khách nhét (mảng in), khi hủy thì cộng give và trừ in."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, mọi số đồng xu ≤ 5.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000", "--maxC", "5"]
+    time_limit_ms: 1000
+    hints:
+      - "Thối tham lam: với j từ 5 về 0, give[j] = min(c[j], còn_phải_thối / D[j])."
+      - "Nhớ cho xu khách nhét vào kho TRƯỚC khi thối: máy được dùng chính các xu đó."
+      - "Không thối đủ thì hoàn tác cả hai: give và xu khách nhét."
+    solution:
+      file: full.cpp
+      text: |
+        Làm đúng thứ tự của đề: nhận xu → kiểm tra thiếu → thối tham lam → nếu không đủ thì hoàn tác.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, số đồng xu tới 10⁹.
+    samples: [1]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tổng tiền T có thể tới khoảng 8,8·10¹⁰ và kho xu tới 10¹⁴: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng lời giải với `long long`. Mỗi giao dịch O(6).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi mô phỏng có bước "hủy giao dịch", bạn ghi lại những gì để hoàn tác cho đúng?

@@ -1,0 +1,86 @@
+id: robot
+title: Robot lặp lệnh
+summary: Mô phỏng vị trí và hướng, rồi nhận ra sau 4 lần lặp robot quay về chỗ cũ (trừ khi hướng không đổi).
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: ROBOT.INP, output: ROBOT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      FFRFF 2
+    out: |
+      4 0
+    note: "Lần 1: lên (0, 2), quay phải, sang (2, 2), hướng Đông. Lần 2 bắt đầu quay mặt về Đông: sang (4, 2), quay phải, xuống (4, 0)."
+  - in: |
+      FRFL 3
+    out: |
+      3 3
+    note: "Mỗi lần lặp robot dời thêm (1, 1) và vẫn quay về Bắc."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mod4.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Chuỗi `FL`, K = 4. Robot kết thúc ở đâu? (nhập x y)
+    answer: "0 0"
+    verify: { input: "FL 4\n" }
+    hints:
+      - "Vẽ ra giấy: robot đi một vòng hình vuông cạnh 1."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** |s| ≤ 100, K ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxLen", "100", "--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Trạng thái gồm (x, y, hướng). Mã hóa hướng 0..3 = Bắc, Đông, Nam, Tây."
+      - "Mảng dx = {0, 1, 0, −1}, dy = {1, 0, −1, 0}. Quay phải: d = (d + 1) % 4; quay trái: d = (d + 3) % 4."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng K · |s| bước với mảng hướng.
+
+  - id: bon-lan
+    type: choice
+    title: Sau một lần lặp
+    prompt: |
+      Sau một lần chạy chuỗi lệnh, robot dời (dx, dy) và hướng đổi d lần quay phải (d ∈ {0, 1, 2, 3}). Nếu d ≠ 0, sau 4 lần lặp robot ở đâu?
+    choices: ["(4dx, 4dy)", "Về đúng (0, 0) và quay về Bắc", "Không xác định được", "(dx, dy)"]
+    answer: 1
+    explain: "Mỗi lần lặp, độ dời bị xoay thêm d·90°. Với d = 2: v + (−v) = 0 sau 2 lần. Với d = 1 hoặc 3: v quay đủ 4 hướng, tổng bằng 0 sau 4 lần. Vậy chỉ cần chạy K mod 4 lần. Nếu d = 0 thì độ dời cộng dồn: K · (dx, dy)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** |s| ≤ 10⁵, K ≤ 10¹².
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Chạy chuỗi lệnh một lần để biết hướng cuối."
+      - "Hướng cuối là Bắc: đáp án K · (dx, dy) (tới 10¹⁷: long long). Ngược lại: chạy lại từ đầu K mod 4 lần."
+    solution:
+      file: full.cpp
+      text: |
+        Chạy một lần để biết (dx, dy) và hướng cuối. Hướng không đổi thì nhân K; đổi thì chỉ cần K mod 4 lần chạy. O(|s|).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này dùng tính tuần hoàn của trạng thái. So sánh với bài Truyền tin: chu kỳ ở đây được biết trước hay phải tìm?

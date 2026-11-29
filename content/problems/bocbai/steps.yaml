@@ -1,0 +1,72 @@
+id: bocbai
+title: Bốc bài
+summary: Mô phỏng trò chơi theo lượt bằng hai con trỏ thay vì xóa phần tử khỏi mảng.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: BOCBAI.INP, output: BOCBAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 9 1 2 3
+    out: |
+      7 11
+    note: "An lấy 3 (trái, vì hai đầu bằng nhau), Bình lấy 9, An lấy 3, Bình lấy 2, An lấy 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hàng bài `5 1 1 5`. File kết quả ghi gì?
+    answer: "6 6"
+    verify: { input: "4\n5 1 1 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ biến `turn` (0 là An, 1 là Bình) và đảo sau mỗi lượt."
+      - "So sánh hai đầu bằng `>=` để khi bằng nhau thì lấy bên trái."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng bằng vector, xóa lá bài đã lấy. Xóa ở đầu vector tốn O(N), tổng O(N²).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Không cần xóa phần tử: chỉ cần biết hàng bài còn lại là đoạn [l, r]."
+      - "Lấy bên trái: l++; lấy bên phải: r−−. Dừng khi l > r."
+      - "Tổng điểm tới 10¹⁵: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ l, r biểu diễn đoạn bài còn lại: mỗi lượt O(1), tổng O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi nào nên biểu diễn "phần còn lại" của mảng bằng chỉ số thay vì xóa phần tử?
