@@ -10,3 +10,5 @@ public/problems/
 *.doc
 *.pdf
 private/
+# Dấu kiểm tra nội dung bài (scripts/build-problems.mjs --validate)
+.cache/

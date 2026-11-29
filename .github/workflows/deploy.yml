@@ -23,6 +23,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Lưu đệm giữa các lần chạy: Clang wasm đã nén, các file .wasm của bài và dấu "đã kiểm tra đạt".
+      # Mỗi file đều tự kiểm tra mã băm, nên chỉ bài nào thay đổi mới phải dịch và kiểm tra lại.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            public/clang
+            public/problems
+            .cache/hsgo-validate
+          key: hsgo-${{ github.sha }}
+          restore-keys: hsgo-
       - run: npm ci
       # Kiểm tra chéo nội dung bài (dữ liệu hợp lệ, lời giải qua/trượt đúng subtask) bằng g++
       - run: npm run validate
