@@ -1,0 +1,96 @@
+id: demuoc
+title: Đếm ước
+summary: Ước đi theo cặp (i, N / i), nên chỉ cần duyệt tới √N; cẩn thận số chính phương và phép i·i tràn int.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: DEMUOC.INP, output: DEMUOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      12
+      1
+      36
+      999999999989
+    out: |
+      6 28
+      1 1
+      9 91
+      2 999999999990
+    note: "36 có 9 ước: 1, 2, 3, 4, 6, 9, 12, 18, 36 — ước 6 chỉ đếm một lần. 999999999989 là số nguyên tố."
+  - in: |
+      3
+      12
+      1
+      36
+    out: |
+      6 28
+      1 1
+      9 91
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chinh-phuong.cpp: { fail: [sub1] }
+  loi-tong-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 100. Dòng kết quả là gì? (hai số cách nhau một dấu cách)
+    answer: "9 217"
+    verify: { input: "1\n100\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵. Thử mọi d từ 1 tới N.
+    samples: [2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "d là ước khi `N % d == 0`."
+      - "Tổng các ước có thể vượt int ở subtask sau: dùng long long ngay từ đầu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử hết: O(N) mỗi câu hỏi.
+
+  - id: cap-uoc
+    type: choice
+    title: Ước đi theo cặp
+    prompt: |
+      Duyệt i từ 1 tới √N; mỗi khi i là ước, ta có thêm ước N / i. Với N = 36, i = 6, cần làm gì?
+    choices: ["Chỉ đếm một ước, vì N / i = i", "Đếm hai ước 6 và 6", "Bỏ qua i = 6", "Dừng vòng lặp trước i = 6"]
+    answer: 0
+    explain: "Khi N là số chính phương, ở i = √N cặp (i, N / i) chỉ là một số. Đếm hai lần thì 36 có 10 ước thay vì 9, tổng 97 thay vì 91."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10¹². Duyệt i tới √N (khoảng 10⁶ bước).
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Điều kiện dừng `i * i <= n` tránh phải dùng sqrt (số thực có thể sai một đơn vị)."
+      - "Tổng các ước của N gần 10¹² có thể tới khoảng 4·10¹²: dùng long long. Biến chạy i cũng nên là long long (i * i với int i tràn khi i > 46340)."
+    solution:
+      file: full.cpp
+      text: |
+        Duyệt ước theo cặp: O(√N) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Số nguyên tố lớn (như 999999999989) là trường hợp chậm nhất của lời giải √N. Vì sao? Số có nhiều ước nhất thì có làm lời giải chậm hơn không?

@@ -1,0 +1,118 @@
+id: luythua
+title: Lũy thừa theo modulo
+summary: Lũy thừa nhanh O(log b); lấy a mod m trước, kết quả ban đầu 1 mod m, và nhân bằng __int128 khi m tới 10¹⁸.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: LUYTHUA.INP, output: LUYTHUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      2 10 1000
+      7 0 1
+      0 0 5
+    out: |
+      24
+      0
+      1
+    note: "7⁰ = 1 và 1 mod 1 = 0; 0⁰ = 1 theo quy ước."
+  - in: |
+      5
+      2 10 1000
+      7 0 1
+      0 0 5
+      3 1000000000000000000 1000000007
+      123456789012345678 987654321098765432 999999999999999989
+    out: |
+      24
+      0
+      1
+      246336683
+      681120143778430554
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-m1.cpp: { fail: [sub1] }
+  loi-a-lon.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính 3⁴ mod 7.
+    answer: "4"
+    verify: { input: "1\n3 4 7\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 10, a ≤ 10⁹, b ≤ 10⁶, m ≤ 10⁹. Nhân b lần.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "(x · y) mod m = ((x mod m) · (y mod m)) mod m: lấy dư sau mỗi phép nhân để số không lớn lên."
+      - "Bắt đầu kq = 1 % m chứ không phải 1: khi m = 1 mọi kết quả đều là 0, kể cả khi b = 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        Nhân lần lượt: O(b) mỗi câu hỏi.
+
+  - id: nhanh
+    type: choice
+    title: Lũy thừa nhanh
+    prompt: |
+      Tính a¹³ bằng bình phương liên tiếp: 13 = 1101 ở hệ nhị phân. a¹³ bằng tích nào?
+    choices: ["a⁸ · a⁴ · a¹", "a⁸ · a⁴ · a²", "a¹² · a", "a⁶ · a⁶ · a² · a"]
+    answer: 0
+    explain: "13 = 8 + 4 + 1 (các bit 1 của 1101). Bình phương liên tiếp cho a, a², a⁴, a⁸; nhân những lũy thừa ứng với bit 1. Chỉ cần khoảng 2 · log₂b phép nhân: 120 phép với b = 10¹⁸."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁵, a, b ≤ 10¹⁸, m ≤ 10⁹. Viết hàm `long long luyThua(long long a, long long b, long long m)`.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxM", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Vòng lặp: nếu b lẻ thì kq = kq · a mod m; rồi a = a · a mod m; b = b / 2."
+      - "a có thể tới 10¹⁸: lấy a %= m trước, nếu không a · a tràn ngay từ bước đầu."
+    solution:
+      file: sub2.cpp
+      text: |
+        Lũy thừa nhanh với long long: O(Q log b).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** m ≤ 10¹⁸. Viết hàm `nhanMod(x, y, m)` cho tích hai số dư lớn.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "x, y < m ≤ 10¹⁸ nên x · y tới 10³⁶, vượt long long (≈ 9.2 · 10¹⁸)."
+      - "Kiểu `__int128` chứa được tới khoảng 1.7 · 10³⁸: `(long long)((__int128)x * y % m)`."
+      - "Không có __int128? Nhân kiểu Ấn Độ: cộng dồn x · 2ᵏ mod m theo từng bit của y, mỗi bước chỉ cộng hai số < m (< 2 · 10¹⁸, vừa long long)."
+    solution:
+      file: full.cpp
+      text: |
+        Lũy thừa nhanh + nhân modulo bằng __int128: O(Q log b).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này có ba bẫy nhỏ (1 % m, a % m trước, tích tràn). Mỗi bẫy chỉ lộ ra với một kiểu dữ liệu riêng. Bạn sẽ tự sinh những test nào để bắt từng bẫy?

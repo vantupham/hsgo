@@ -1,0 +1,109 @@
+id: sangnt
+title: Nguyên tố trong đoạn
+summary: Sàng Eratosthenes một lần cho mọi câu hỏi, rồi mảng cộng dồn để trả lời mỗi đoạn [L, R] trong O(1).
+topics: [so-hoc]
+level: Nền tảng
+files: { input: SANGNT.INP, output: SANGNT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      1 20
+      11 13
+      14 16
+    out: |
+      8
+      2
+      0
+    note: "Đoạn [11, 13] có 11 và 13; đoạn [14, 16] không có số nguyên tố nào."
+  - in: |
+      1
+      1 10000000
+    out: |
+      664579
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-mot.cpp: { fail: [sub1] }
+  loi-bien.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Đoạn [2, 30] có bao nhiêu số nguyên tố?
+    answer: "10"
+    verify: { input: "1\n2 30\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 100, R ≤ 1000. Viết hàm `bool laNguyenTo(int x)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxQ", "100", "--maxR", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "x < 2 không phải số nguyên tố (đừng quên số 1)."
+      - "Thử các ước d từ 2 khi d * d <= x."
+    solution:
+      file: sub1.cpp
+      text: |
+        Kiểm tra từng số: O(Q · R · √R).
+
+  - id: sang
+    type: choice
+    title: Sàng Eratosthenes
+    prompt: |
+      Khi sàng tới N, với số nguyên tố i ta bắt đầu gạch các bội của i từ đâu?
+    choices: ["Từ i · i", "Từ 2", "Từ i", "Từ 2 · i, và chỉ khi i ≤ N / 2"]
+    answer: 0
+    explain: "Các bội k · i với k < i đã bị gạch khi sàng bằng ước nguyên tố nhỏ hơn của k. Vì thế chỉ cần xét i khi i · i ≤ N, và i · i không vượt N nên không tràn int. Bắt đầu từ i thì gạch nhầm chính số nguyên tố i."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 10, R ≤ 10⁷. Sàng một lần, rồi mỗi câu hỏi đếm trong đoạn.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxQ", "10"]
+    time_limit_ms: 1500
+    hints:
+      - "Mảng `bool hop[10000001]` khai báo ngoài hàm main (biến toàn cục được đặt sẵn bằng false)."
+      - "Đặt hop[0] = hop[1] = true trước khi sàng."
+    solution:
+      file: sub2.cpp
+      text: |
+        Sàng một lần, đếm lại mỗi câu hỏi: O(N log log N + Q · R).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁵. Trả lời mỗi câu hỏi trong O(1).
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Mảng cộng dồn: dem[x] = dem[x − 1] + (x là số nguyên tố ? 1 : 0)."
+      - "Đáp án của [L, R] là dem[R] − dem[L − 1]: trừ dem[L] thì mất chính số L."
+    solution:
+      file: full.cpp
+      text: |
+        Sàng + mảng cộng dồn: O(N log log N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải subtask 1 và 3 khác hẳn nhau về tốc độ, nhưng phải cho cùng đáp án. Bạn có thể dùng lời giải subtask 1 như thế nào để tìm lỗi trong sàng hoặc trong công thức dem[R] − dem[L − 1]?

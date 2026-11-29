@@ -1,0 +1,99 @@
+id: phantich
+title: Phân tích thừa số nguyên tố
+summary: Thử ước tới √N trên phần còn lại; phần còn lại cuối cùng lớn hơn 1 là một thừa số nguyên tố, đừng bỏ quên.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: PHANTICH.INP, output: PHANTICH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      360
+      13
+      26
+      510510
+      1000000
+    out: |
+      360 = 2^3 * 3^2 * 5
+      13 = 13
+      26 = 2 * 13
+      510510 = 2 * 3 * 5 * 7 * 11 * 13 * 17
+      1000000 = 2^6 * 5^6
+  - in: |
+      3
+      999999999989
+      1000000000000
+      999966000289
+    out: |
+      999999999989 = 999999999989
+      1000000000000 = 2^12 * 5^12
+      999966000289 = 999983^2
+    note: "999966000289 = 999983²: thử ước tới 999983 mới gặp."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-con-lai.cpp: { fail: [sub1] }
+  loi-mu-1.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Viết dòng kết quả cho N = 1000.
+    answer: "1000 = 2^3 * 5^3"
+    verify: { input: "1\n1000\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Thử chia cho d = 2, 3, 4, … tới khi N còn lại bằng 1.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Gặp d chia hết N thì chia mãi tới khi hết, đếm số mũ, rồi mới tăng d."
+      - "Không cần kiểm tra d có nguyên tố không: khi tới d = 4 thì N đã hết thừa số 2, nên 4 không chia hết N."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi d: O(N) khi N là số nguyên tố.
+
+  - id: dung-som
+    type: choice
+    title: Dừng ở đâu?
+    prompt: |
+      Đang phân tích, N còn lại là 13 và d = 4 (4 · 4 = 16 > 13). Có thể kết luận gì?
+    choices: ["13 là số nguyên tố, ghi thêm thừa số 13 rồi dừng", "13 không còn thừa số nào, dừng", "Phải thử tiếp d = 5, …, 13", "Phân tích bị sai từ trước"]
+    answer: 0
+    explain: "Nếu phần còn lại R là hợp số thì R có một ước nguyên tố ≤ √R, nhưng mọi d với d · d ≤ R đã được thử. Vậy R > 1 phải là số nguyên tố. Quên ghi nó là lỗi phổ biến nhất của bài này (26 thành '26 = 2')."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10¹². Chỉ thử d khi d · d ≤ N (N là phần còn lại).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Điều kiện vòng lặp `d * d <= n` dùng n đã bị chia nhỏ: càng chia nhiều, vòng lặp càng sớm dừng."
+      - "Sau vòng lặp: `if (n > 1)` ghi thêm thừa số n với số mũ 1."
+      - "d và n đều phải là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Thử ước tới √N: O(√N) mỗi câu hỏi, khoảng 10⁶ phép chia.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải này chậm nhất khi N là số nguyên tố lớn hoặc bình phương của số nguyên tố lớn. Nếu phải phân tích 10⁶ số, mỗi số không quá 10⁷, bạn có thể tính sẵn điều gì để không phải thử ước lại cho từng số?

@@ -1,0 +1,86 @@
+id: catgo
+title: Cắt thanh gỗ
+summary: Độ dài đoạn lớn nhất là ƯCLN của cả dãy; thuật toán Euclid bằng phép chia lấy dư thay cho phép trừ.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: CATGO.INP, output: CATGO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      12 18 30
+    out: |
+      6 10
+    note: "Đoạn dài 6: thanh 12 cho 2 đoạn, thanh 18 cho 3 đoạn, thanh 30 cho 5 đoạn."
+  - in: |
+      2
+      1000000000000 999999999999
+    out: |
+      1 1999999999999
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tru.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tong-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn thanh dài 84, 140, 56, 28. Dòng kết quả là gì?
+    answer: "28 11"
+    verify: { input: "4\n84 140 56 28\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 100, aᵢ ≤ 1000. Thử từng L.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100", "--maxA", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "L không thể dài hơn thanh ngắn nhất. Thử L từ đó giảm dần; L = 1 luôn được."
+      - "L hợp lệ khi `a[i] % L == 0` với mọi i."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử L giảm dần: O(N · min aᵢ).
+
+  - id: euclid
+    type: choice
+    title: Thuật toán Euclid
+    prompt: |
+      gcd(a, b) = gcd(a − b, b) là đúng, nhưng tính gcd(10¹², 1) bằng cách trừ dần cần khoảng 10¹² bước. Cách nhanh hơn là:
+    choices: ["gcd(a, b) = gcd(b, a mod b), dừng khi b = 0", "gcd(a, b) = gcd(a / 2, b / 2)", "Thử mọi d từ min(a, b) giảm dần", "gcd(a, b) = a · b / max(a, b)"]
+    answer: 0
+    explain: "a mod b là kết quả của việc trừ b nhiều lần liên tiếp tới khi nhỏ hơn b, gộp làm một phép tính. Sau mỗi hai bước, số lớn giảm ít nhất một nửa, nên chỉ cần khoảng 80 bước với số tới 10¹²."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, aᵢ ≤ 10¹². Viết hàm `long long ucln(long long a, long long b)`.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "ƯCLN của cả dãy: g = 0, rồi g = ucln(g, a[i]) với mọi i (ucln(0, x) = x)."
+      - "Tổng số đoạn có thể tới 10¹⁷: biến tổng phải là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Euclid cho cả dãy: O(N log aᵢ).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao ƯCLN của cả dãy có thể tính lần lượt từng số một: gcd(a, b, c) = gcd(gcd(a, b), c)? Phép toán nào khác cũng tính được "lần lượt" như vậy?

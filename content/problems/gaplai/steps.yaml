@@ -1,0 +1,111 @@
+id: gaplai
+title: Gặp lại ở bến
+summary: BCNN của cả dãy, chia trước rồi mới nhân; phát hiện vượt 10¹⁸ trước khi nhân bằng phép so sánh x > LIM / b.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: GAPLAI.INP, output: GAPLAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      4 6 10
+    out: |
+      60
+  - in: |
+      2
+      1000000000 999999999
+    out: |
+      999999999000000000
+  - in: |
+      3
+      1000000000 999999999 7
+    out: |
+      -1
+    note: "BCNN là 6 999 999 993 000 000 000, lớn hơn 10¹⁸."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-nhan-truoc.cpp: { pass: [sub1], fail: [sub2] }
+  loi-kiem-tra-sau.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn tuyến có chu kỳ 12, 18, 8, 9 phút. Sau bao nhiêu phút cả bốn xe lại cùng có mặt ở bến?
+    answer: "72"
+    verify: { input: "4\n12 18 8 9\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10, Tᵢ ≤ 20. Thử lần lượt các thời điểm.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--small"]
+    time_limit_ms: 1000
+    hints:
+      - "Thời điểm k thỏa mãn khi k chia hết cho mọi Tᵢ."
+      - "Đáp án là bội của Tᵢ lớn nhất: chỉ cần thử k = m, 2m, 3m, … (m = max Tᵢ)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử các bội của số lớn nhất.
+
+  - id: chia-truoc
+    type: choice
+    title: Chia trước hay nhân trước?
+    prompt: |
+      a = 999 999 999 000 000 000 (gần 10¹⁸), b = 10⁹, gcd(a, b) = 10⁹. Cách nào tính đúng BCNN bằng long long?
+    choices: ["a / gcd(a, b) * b", "a * b / gcd(a, b)", "Cả hai đều đúng", "Cả hai đều tràn"]
+    answer: 0
+    explain: "a · b ≈ 10²⁷ vượt xa giới hạn long long (≈ 9.2 · 10¹⁸), nên phép nhân trước cho kết quả sai dù BCNN thật chỉ là a. Chia trước: a / gcd luôn là số nguyên, nhân với b được đúng BCNN khi nó vừa long long."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, Tᵢ ≤ 10⁹, đáp án không vượt quá 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--fit"]
+    time_limit_ms: 1000
+    hints:
+      - "l = 1; với mỗi Tᵢ: l = l / ucln(l, Tᵢ) * Tᵢ."
+      - "Ước chung lớn nhất bằng thuật toán Euclid (bài Cắt thanh gỗ)."
+    solution:
+      file: sub2.cpp
+      text: |
+        BCNN lần lượt, chia trước rồi nhân: O(N log T).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** đáp án có thể vượt 10¹⁸. Viết hàm `bcnn(a, b)` trả về −1 khi kết quả vượt 10¹⁸.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Nhân xong mới so với 10¹⁸ là quá muộn: số đã tràn có thể thành số nhỏ, thậm chí âm."
+      - "Với x = a / gcd(a, b): x · b > 10¹⁸ khi và chỉ khi x > 10¹⁸ / b (phép chia nguyên). Kiểm tra điều này trước khi nhân."
+      - "Đã vượt thì giữ −1 tới cuối, nhưng vẫn đọc hết dãy."
+    solution:
+      file: full.cpp
+      text: |
+        Kiểm tra tràn bằng phép chia trước khi nhân: O(N log T).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Phép so sánh x > LIM / b thay cho x · b > LIM đúng với số nguyên dương. Hãy tự kiểm tra với một ví dụ nhỏ (LIM = 10, b = 3): những x nào làm hai điều kiện cho cùng kết quả?
