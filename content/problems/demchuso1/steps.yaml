@@ -1,0 +1,88 @@
+id: demchuso1
+title: Đếm chữ số từ 1 đến N
+summary: Lời giải trâu làm chuẩn để đối chiếu công thức đếm theo từng hàng; biên N = 10¹⁸.
+topics: [chuong-trinh-con, so-hoc]
+level: Chuẩn HSG
+files: { input: DEMCHUSO1.INP, output: DEMCHUSO1.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      13 1
+    out: |
+      6
+  - in: |
+      100 5
+    out: |
+      20
+    note: "Hàng đơn vị: 5, 15, …, 95 (10 lần); hàng chục: 50..59 (10 lần)."
+  - in: |
+      1000000000000000000 1
+    out: |
+      1800000000000000001
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thieu-n.cpp: { fail: [sub1] }
+  loi-ket-qua-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 25, d = 2. Kết quả là bao nhiêu?
+    answer: "9"
+    verify: { input: "25 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Viết lời giải trâu: với mỗi x, tách từng chữ số.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "`for (y = x; y > 0; y /= 10) if (y % 10 == d) r++;`"
+    solution:
+      file: sub1.cpp
+      text: |
+        O(N · số chữ số) ≈ 7·10⁶. Giữ lại lời giải này để kiểm tra công thức ở subtask 2.
+
+  - id: tung-hang
+    type: choice
+    title: Đếm theo từng hàng
+    prompt: |
+      Xét hàng p (p = 1, 10, 100, …). Viết N = cao · 10p + cur · p + thap (cur là chữ số của N ở hàng p). Nếu cur > d thì ở hàng p, chữ số d xuất hiện bao nhiêu lần trong các số 1..N?
+    choices: ["(cao + 1) · p", "cao · p", "cao · p + thap + 1", "cur · p"]
+    answer: 0
+    explain: "Mỗi khối 10p số liên tiếp có đúng p số mang chữ số d ở hàng p: cao khối đầy đủ cho cao · p. Khối cuối (dở dang) có thêm p số nếu cur > d, thap + 1 số nếu cur = d (các số từ …d00…0 tới N), và 0 số nếu cur < d."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt p = 1, 10, …, cộng cao · p và phần của khối cuối."
+      - "Đáp án tới khoảng 1,8·10¹⁸: dùng long long. Với N = 10¹⁸, p đạt 10¹⁸ thì 10p = 10¹⁹ vượt long long: tính cao = N / p / 10 và dừng vòng lặp trước khi nhân p lên nữa."
+      - "So kết quả với lời giải trâu cho mọi N ≤ 10⁴ trước khi nộp."
+    solution:
+      file: full.cpp
+      text: |
+        O(số chữ số của N) ≈ 19 bước.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Test N = 10¹⁸ là "biên trên" của đề: ở đó đáp án vượt int và 10p vượt long long. Bạn sẽ có thói quen thử những giá trị biên nào?

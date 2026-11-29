@@ -1,73 +1,103 @@
 id: hoanvi
-title: Hoán vị lỗi
-summary: Mảng đếm số lần xuất hiện, và một cách khác chỉ dùng tổng và tổng bình phương.
-topics: [mo-phong]
-level: Nền tảng
+title: Hoán vị và chu trình
+summary: Ba câu hỏi là ba hàm; bậc là BCNN các độ dài chu trình, tính theo modulo bằng phân tích thừa số nguyên tố.
+topics: [chuong-trinh-con, so-hoc]
+level: Chuẩn HSG
 files: { input: HOANVI.INP, output: HOANVI.OUT }
 memory_limit_mb: 256
 
 samples:
   - in: |
-      6
-      3 1 6 3 2 5
+      5
+      2 3 1 5 4
     out: |
-      3 4
+      3 1 2 5 4
+      2
+      6
+    note: "Hai chu trình (1 → 2 → 3 → 1) và (4 → 5 → 4); bậc = BCNN(3, 2) = 6."
 
 solutions:
-  full.cpp: { pass: [sub1, sub2] }
-  tong.cpp: { pass: [sub1, sub2] }
+  full.cpp: { pass: [sub1, sub2, sub3] }
   sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-bcnn-mod.cpp: { pass: [sub1], fail: [sub3] }
 
 steps:
   - id: doc-hieu
     type: quiz
     title: Đọc hiểu đề
     prompt: |
-      Với dãy `2 2 1 4`, file kết quả cần ghi gì?
-    answer: "2 3"
-    verify: { input: "4\n2 2 1 4\n" }
+      p = `2 1 4 3`. Bậc của p (dòng thứ ba) là bao nhiêu?
+    answer: "2"
+    verify: { input: "4\n2 1 4 3\n", line: 3 }
 
   - id: sub1
     type: code
-    title: Subtask 1 · 40%
-    weight: 40
+    title: Subtask 1 · 30%
+    weight: 30
     prompt: |
-      **Giới hạn:** N ≤ 1000.
+      **Giới hạn:** N ≤ 8. Viết lời giải trâu cho dòng 3: áp dụng p liên tiếp tới khi trở về hoán vị đồng nhất.
     samples: [1]
     tests: { group: 1, count: 6 }
-    validator_args: ["--maxN", "1000"]
+    validator_args: ["--maxN", "8"]
     time_limit_ms: 1000
     hints:
-      - "Với mỗi giá trị v từ 1 tới N, đếm số lần v xuất hiện trong dãy."
-      - "Xuất hiện 2 lần: bị lặp. Xuất hiện 0 lần: bị thiếu."
+      - "Nghịch đảo: `q[p[i]] = i`."
+      - "Đếm chu trình: mảng đánh dấu; mỗi i chưa thăm bắt đầu một chu trình mới, đi theo p cho tới khi gặp số đã thăm."
+      - "Với N ≤ 8, bậc không quá 15: thử từng k."
     solution:
       file: sub1.cpp
       text: |
-        Đếm từng giá trị bằng một vòng lặp: O(N²) ≈ 10⁶.
+        Lời giải trâu, dùng để kiểm tra công thức BCNN.
+
+  - id: bcnn
+    type: choice
+    title: Bậc của hoán vị
+    prompt: |
+      Một chu trình độ dài L trở về chỗ cũ sau mỗi L lần áp dụng. Bậc của cả hoán vị là:
+    choices: ["BCNN các độ dài chu trình", "Tích các độ dài chu trình", "Độ dài chu trình dài nhất", "Tổng các độ dài chu trình"]
+    answer: 0
+    explain: "Mọi chu trình phải cùng trở về chỗ cũ, nên k phải là bội của mọi độ dài L. Số nhỏ nhất như vậy là BCNN. Với ví dụ, (3, 2) cho BCNN 6, không phải 3."
 
   - id: sub2
     type: code
-    title: Subtask 2 · 60%
-    weight: 60
+    title: Subtask 2 · 30%
+    weight: 30
     prompt: |
-      **Giới hạn:** N ≤ 10⁶.
+      **Giới hạn:** N ≤ 10⁵, bậc ≤ 10¹⁸.
     samples: [1]
     tests: { group: 2, count: 6 }
-    validator_args: []
+    validator_args: ["--maxN", "100000", "--small"]
     time_limit_ms: 1000
     hints:
-      - "Thay vì đếm từng giá trị riêng lẻ, đếm tất cả cùng lúc khi đọc: `cnt[x]++`."
-      - "Sau đó duyệt v từ 1 tới N một lần."
+      - "BCNN(a, b) = a / gcd(a, b) · b (chia trước để tránh tràn)."
+      - "In `bac % (10⁹ + 7)`."
+    solution:
+      file: sub2.cpp
+      text: |
+        BCNN bằng long long: đủ khi bậc ≤ 10¹⁸.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, bậc có thể cực lớn (ví dụ các chu trình có độ dài 2, 3, 5, 7, 11, …).
+    samples: [1]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Không thể lấy modulo rồi tính gcd tiếp: gcd của số đã lấy modulo không còn đúng."
+      - "BCNN = tích các pᵉ, với e là số mũ LỚN NHẤT của p trong các độ dài chu trình."
+      - "Sàng ước nguyên tố nhỏ nhất tới N để phân tích nhanh từng độ dài."
     solution:
       file: full.cpp
       text: |
-        Mảng đếm `cnt[v]` cho mọi v trong một lần đọc: O(N).
-
-        **Cách khác (không cần mảng):** gọi x là số lặp, y là số thiếu. Tổng dãy trừ N(N+1)/2 cho x − y;
-        tổng bình phương trừ N(N+1)(2N+1)/6 cho x² − y² = (x − y)(x + y). Từ đó suy ra x và y. Tổng bình phương tới khoảng 3·10¹⁷ nên cần long long.
+        Ba hàm (nghịch đảo, chu trình, bậc); bậc tính bằng số mũ lớn nhất của từng số nguyên tố: O(N log N).
 
   - id: phan-tu
     type: reflect
     title: Phản tư
     prompt: |
-      Hai cách giải (mảng đếm và tổng bình phương) khác nhau thế nào về bộ nhớ? Khi nào cách thứ hai có ích?
+      Lời giải sai "lấy modulo từng bước" cho đúng kết quả ở subtask 1, và đôi khi cả ở subtask 2. Bạn đã có lời giải trâu và lời giải long long: làm sao dùng chúng để phát hiện lỗi của cách lấy modulo?

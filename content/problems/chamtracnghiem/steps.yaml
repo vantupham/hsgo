@@ -1,0 +1,96 @@
+id: chamtracnghiem
+title: Chấm trắc nghiệm
+summary: Hàm chấm một bài theo đáp án; map tra đáp án theo mã đề.
+topics: [chuong-trinh-con, xau]
+level: Nền tảng
+files: { input: CHAMTRACNGHIEM.INP, output: CHAMTRACNGHIEM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1 5
+      101 ABCDA
+      3
+      101 ABCDA
+      101 ABCDD
+      101 BBBBB
+    out: |
+      20
+      15
+      0
+  - in: |
+      2 4
+      101 ABCD
+      102 DCBA
+      3
+      102 DCBA
+      101 A..D
+      102 ....
+    out: |
+      16
+      8
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-tru.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Đáp án `AAAA`, bài làm `AB.A`. Bài được bao nhiêu điểm?
+    answer: "7"
+    verify: { input: "1 4\n111 AAAA\n1\n111 AB.A\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** một mã đề, không bỏ trống. Viết hàm `int cham(const string& dapAn, const string& baiLam)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--simple"]
+    time_limit_ms: 1000
+    hints:
+      - "So từng câu: bằng nhau +4, khác nhau −1."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(N · K).
+
+  - id: tra-ma
+    type: choice
+    title: Tra đáp án theo mã đề
+    prompt: |
+      Có M ≤ 1000 mã đề, N ≤ 10⁵ bài làm. Cách tra đáp án nào gọn và đủ nhanh?
+    choices: ["map<string, string>: mã đề → đáp án", "Mảng 1000 phần tử, dùng mã đề làm chỉ số", "Duyệt M mã đề cho mỗi bài làm", "Sắp xếp các bài làm theo mã đề"]
+    answer: 0
+    explain: "Mã đề có thể là số lớn (như 9999) nên không dùng trực tiếp làm chỉ số mảng 1000 phần tử được. Duyệt M mã đề cho mỗi bài cũng chỉ tốn 10⁸ phép so sánh xâu, quá chậm; map tra trong O(log M)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** nhiều mã đề, có câu bỏ trống.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Trong hàm cham: gặp '.' thì `continue`."
+      - "Gọi `cham(dapAn[ma], baiLam)`."
+    solution:
+      file: full.cpp
+      text: |
+        Một map và một hàm chấm.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề đổi cách tính điểm (ví dụ sai trừ 0,25 điểm trên thang 10), bạn chỉ phải sửa hàm cham. Bạn sẽ xử lý điểm lẻ thế nào để tránh sai số số thực?

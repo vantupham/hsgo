@@ -1,0 +1,111 @@
+id: khungchu
+title: Khung chữ
+summary: Hàm căn giữa một dòng trong độ rộng cho trước; tính độ rộng trước rồi mới in.
+topics: [chuong-trinh-con, xau]
+level: Nền tảng
+files: { input: KHUNGCHU.INP, output: KHUNGCHU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1
+      Xin chao
+    out: |
+      ************
+      * Xin chao *
+      ************
+  - in: |
+      3
+      HSG
+      Tin hoc
+      TP HCM
+    out: |
+      ***********
+      *   HSG   *
+      * Tin hoc *
+      * TP HCM  *
+      ***********
+    note: "TP HCM dài 6, cần thêm 1 dấu cách: thêm vào bên phải."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-vien.cpp: { fail: [sub1] }
+  loi-lech.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hai dòng `ab` và `abcd`. Viền trên của khung có bao nhiêu dấu `*`?
+    answer: "8"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** một dòng.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxN", "1"]
+    time_limit_ms: 1000
+    hints:
+      - "Dòng có dấu cách: đọc bằng getline (đọc dòng đầu bằng getline rồi stoi)."
+      - "`string(w + 4, '*')` tạo viền."
+    solution:
+      file: sub1.cpp
+      text: |
+        Ba dòng in.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** các dòng cùng độ dài.
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--same"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc hết các dòng vào mảng trước, tính W rồi mới in."
+    solution:
+      file: sub2.cpp
+      text: |
+        Lời giải này chỉ thêm dấu cách bên phải: đúng khi mọi dòng dài bằng W.
+
+  - id: can-giua
+    type: choice
+    title: Căn giữa
+    prompt: |
+      Dòng dài L trong độ rộng W. Số dấu cách bên trái là:
+    choices: ["(W − L) / 2 (chia nguyên), bên phải là phần còn lại", "(W − L + 1) / 2", "W − L", "(W + L) / 2"]
+    answer: 0
+    explain: "Chia nguyên làm tròn xuống nên bên trái nhận phần nhỏ; bên phải là W − L − trái, nhiều hơn 1 khi W − L lẻ, đúng như đề yêu cầu."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** độ dài các dòng khác nhau.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm `string canGiua(const string& s, size_t w)`."
+      - "Dấu cách ở cuối phần căn giữa (trước \" *\") vẫn phải in."
+    solution:
+      file: full.cpp
+      text: |
+        Một hàm căn giữa, gọi cho mỗi dòng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hàm canGiua có thể dùng cho cả căn trái (trái = 0) và căn phải (trái = W − L) nếu thêm một tham số. Bạn sẽ đặt tham số đó thế nào?

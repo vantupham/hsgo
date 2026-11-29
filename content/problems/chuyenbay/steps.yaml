@@ -1,0 +1,90 @@
+id: chuyenbay
+title: Giờ đến của chuyến bay
+summary: Đổi giờ ra số phút, cộng trừ, rồi đổi ngược lại; phép chia làm tròn xuống khi số phút âm.
+topics: [chuong-trinh-con, so-hoc]
+level: Nền tảng
+files: { input: CHUYENBAY.INP, output: CHUYENBAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      23:30 7 90 7
+      10:05 0 2000 0
+    out: |
+      01:00 1
+      19:25 1
+  - in: |
+      3
+      23:30 7 90 7
+      08:00 7 300 1
+      00:30 7 60 -5
+    out: |
+      01:00 1
+      07:00 0
+      13:30 -1
+    note: "Chuyến cuối: 00:30 + (−5 − 7) giờ + 60 phút = −630 phút, tức 13:30 của ngày hôm trước."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dinh-dang.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Khởi hành 06:00 ở UTC+9, bay 0 phút… giả sử là vậy, tới nơi UTC+7. Kết quả in ra là gì? (Dữ liệu thật luôn có d ≥ 1; ở đây chỉ để luyện đổi múi giờ.)
+    answer: "04:00 0"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** cùng múi giờ. Viết hàm `int docGio(string)` và `string vietGio(int phut)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--same"]
+    time_limit_ms: 1000
+    hints:
+      - "Số phút X = HH·60 + MM + d. Ngày lệch = X / 1440, giờ = X % 1440."
+      - "In đủ hai chữ số: `printf(\"%02d:%02d\", p / 60, p % 60)`."
+    solution:
+      file: sub1.cpp
+      text: |
+        X luôn không âm nên / và % cho đúng kết quả.
+
+  - id: chia-am
+    type: choice
+    title: Chia số âm
+    prompt: |
+      X = −630 phút. Trong C++, −630 / 1440 và −630 % 1440 bằng bao nhiêu?
+    choices: ["0 và −630: phép chia làm tròn về 0, nên phải tự viết hàm chia làm tròn xuống", "−1 và 810", "−1 và −630", "0 và 810"]
+    answer: 0
+    explain: "C++ làm tròn thương về 0. Cần ngày = floor(−630 / 1440) = −1 và phút = −630 − (−1)·1440 = 810, tức 13:30. Hàm chiaXuong(a, b): lấy a / b, rồi trừ 1 nếu có dư và a, b trái dấu."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** khác múi giờ, X có thể âm.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "X = HH·60 + MM + (b − a)·60 + d."
+      - "ngay = chiaXuong(X, 1440); phút trong ngày = X − ngay·1440 (luôn trong 0..1439)."
+    solution:
+      file: full.cpp
+      text: |
+        Ba hàm nhỏ: docGio, vietGio, chiaXuong.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hàm chiaXuong dùng được ở mọi bài có "vòng quay" với số âm (giờ, ngày trong tuần, vị trí trên vòng tròn). Bạn có muốn thêm nó vào "thư viện" của mình không?

@@ -1,0 +1,88 @@
+id: sodoixungtiep
+title: Số đối xứng kế tiếp
+summary: Soi gương nửa trái, tăng phần giữa khi cần; lời giải trâu giúp bắt trường hợp 999 và N đã đối xứng.
+topics: [chuong-trinh-con, xau]
+level: Chuẩn HSG
+files: { input: SODOIXUNGTIEP.INP, output: SODOIXUNGTIEP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      123
+    out: |
+      131
+  - in: |
+      999
+    out: |
+      1001
+  - in: |
+      1221
+    out: |
+      1331
+    note: "N đã đối xứng nhưng cần số LỚN HƠN N."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-999.cpp: { fail: [sub1] }
+  loi-bang.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 808. Kết quả là gì?
+    answer: "818"
+    verify: { input: "808\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Viết lời giải trâu với hàm `bool doiXung(long long x)`.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--small"]
+    time_limit_ms: 1000
+    hints:
+      - "Tăng x từ N + 1 tới khi doiXung(x). Số đối xứng tiếp theo không bao giờ ở quá xa (tối đa khoảng 1100 bước với N ≤ 10⁶)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lời giải trâu, dùng để đối chiếu.
+
+  - id: soi-guong
+    type: choice
+    title: Soi gương
+    prompt: |
+      Với N = 12921: chép ngược nửa trái (129) sang phải được 12921, đúng bằng N. Bước tiếp theo?
+    choices: ["Tăng nửa trái (kể cả chữ số giữa) thêm 1: 129 → 130, soi gương: 13031", "Tăng chữ số cuối: 12922", "Tăng chữ số đầu: 22922", "In 12921"]
+    answer: 0
+    explain: "Số soi gương P chỉ phụ thuộc nửa trái. Nếu P > N thì P là đáp án; ngược lại phải tăng nửa trái lên ít nhất có thể, tức cộng 1 vào nửa trái (có nhớ) rồi soi gương lại. Nếu nửa trái toàn chữ số 9 (như 999) thì đáp án dài thêm một chữ số: 1001."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** tới 10⁵ chữ số.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm soiGuong(s): `s[n − 1 − i] = s[i]` với i < n / 2."
+      - "So hai xâu số: dài hơn thì lớn hơn, cùng độ dài thì so như xâu."
+      - "Cộng 1 vào nửa trái: bắt đầu từ chữ số giữa (vị trí (n − 1) / 2), gặp 9 thì thành 0 rồi nhớ sang trái."
+    solution:
+      file: full.cpp
+      text: |
+        O(N). Đối chiếu với lời giải trâu cho mọi N ≤ 10⁵ để bắt các trường hợp đặc biệt.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ba trường hợp đặc biệt của bài (N đã đối xứng, giữa có nhiều số 9, toàn số 9) đều được lời giải trâu "tự" xử lý đúng. Đó là lợi ích lớn nhất của việc viết trâu để đối chiếu. Bạn có tìm được trường hợp nào khác không?
