@@ -1,4 +1,5 @@
-// LỜI GIẢI SAI: dùng thẳng (long long)sqrt(x) và cbrt(x) bằng double. Với x = 10^18 − 1, sqrt cho đúng 10^9
+// LỜI GIẢI SAI: dùng thẳng (long long)sqrt(x) và cbrt(x) bằng double. cbrt(1000) có thư viện trả 9.9999… (ra 9);
+// với x = 10^18 − 1, sqrt cho đúng 10^9
 // (double làm tròn lên), nên đếm thừa số 10^18 không nằm trong đoạn.
 #include <bits/stdc++.h>
 using namespace std;

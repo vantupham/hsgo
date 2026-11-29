@@ -27,7 +27,7 @@ solutions:
   full.cpp: { pass: [sub1, sub2] }
   sub1.cpp: { pass: [sub1], fail: [sub2] }
   loi-bien.cpp: { fail: [sub1] }
-  loi-double.cpp: { pass: [sub1], fail: [sub2] }
+  loi-double.cpp: { fail: [sub2] }
 
 steps:
   - id: doc-hieu
@@ -87,4 +87,4 @@ steps:
     type: reflect
     title: Phản tư
     prompt: |
-      Lời giải dùng double qua được subtask 1 nhưng trượt ở subtask 2. Lỗi kiểu này chỉ lộ ra ở các giá trị rất đặc biệt (sát k²). Bạn sẽ chọn những L, R nào để tự kiểm tra một hàm căn bậc hai?
+      Lời giải dùng sqrt, cbrt bằng double có thể đúng trên máy này nhưng sai trên máy khác: cbrt(1000) có thư viện trả về đúng 10, có thư viện trả về 9.9999… Lỗi chỉ lộ ra ở các giá trị rất đặc biệt (sát k², k³). Bạn sẽ chọn những L, R nào để tự kiểm tra một hàm căn?
