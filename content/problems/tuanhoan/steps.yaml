@@ -1,0 +1,128 @@
+id: tuanhoan
+title: Số thập phân tuần hoàn
+summary: Chia dài và ghi lại vị trí của từng SỐ DƯ; số dư lặp lại thì chữ số lặp lại, cho cả phần không tuần hoàn lẫn chu kỳ.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: TUANHOAN.INP, output: TUANHOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      1 2
+      4 2
+      7 8
+    out: |
+      0.5
+      2
+      0.875
+  - in: |
+      3
+      1 3
+      22 7
+      1 17
+    out: |
+      0.(3)
+      3.(142857)
+      0.(0588235294117647)
+  - in: |
+      7
+      1 2
+      1 3
+      1 6
+      22 7
+      4 2
+      1 17
+      0 5
+    out: |
+      0.5
+      0.(3)
+      0.1(6)
+      3.(142857)
+      2
+      0.(0588235294117647)
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-chu-so.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Viết 5/12 theo cách của đề.
+    answer: "0.41(6)"
+    verify: { input: "1\n5 12\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** b chỉ có ước nguyên tố 2 và 5: phép chia luôn dừng.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--finite"]
+    time_limit_ms: 1000
+    hints:
+      - "Phần nguyên a / b; số dư r = a % b. Lặp: r = r · 10, chữ số tiếp theo là r / b, r = r % b, tới khi r = 0."
+      - "Nếu ngay từ đầu r = 0 thì không in dấu chấm."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chia dài tới khi số dư bằng 0.
+
+  - id: so-du
+    type: choice
+    title: Phát hiện chu kỳ
+    prompt: |
+      Khi chia dài, lúc nào ta biết chắc các chữ số bắt đầu lặp lại?
+    choices: ["Khi một số dư xuất hiện lần thứ hai", "Khi một chữ số xuất hiện lần thứ hai", "Sau đúng b chữ số", "Khi số dư bằng 1"]
+    answer: 0
+    explain: "Chữ số tiếp theo và số dư tiếp theo chỉ phụ thuộc số dư hiện tại. Gặp lại số dư cũ thì mọi thứ lặp lại từ chỗ đó. Chữ số lặp lại chưa nói lên gì: 1/17 = 0.(0588235294117647) có chữ số 5 hai lần trong chu kỳ. Có không quá b số dư khác nhau nên tối đa b bước."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** b không chia hết cho 2 và 5: chu kỳ bắt đầu ngay sau dấu chấm.
+    samples: [2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--pure"]
+    time_limit_ms: 1000
+    hints:
+      - "Ở subtask này số dư ban đầu a % b sẽ quay lại: chia tới khi số dư bằng số dư ban đầu, rồi đặt mọi chữ số đã có vào ngoặc."
+    solution:
+      file: sub2.cpp
+      text: |
+        Chu kỳ thuần: dừng khi gặp lại số dư đầu tiên.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** b bất kỳ; có thể có phần không tuần hoàn (1/6 = 0.1(6)).
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng vt[0..b − 1] khởi tạo −1. Trước khi sinh chữ số từ số dư r, ghi vt[r] = vị trí chữ số đó."
+      - "Dừng khi r = 0 (hữu hạn) hoặc vt[r] ≠ −1. Khi đó phần không tuần hoàn là các chữ số trước vị trí vt[r], chu kỳ là phần còn lại."
+      - "Khởi tạo lại vt cho mỗi câu hỏi tốn O(b): tổng các b không quá 2·10⁶ nên vẫn nhanh."
+    solution:
+      file: full.cpp
+      text: |
+        Chia dài + ghi vị trí số dư: O(b) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ý "trạng thái lặp lại thì mọi thứ lặp lại" xuất hiện ở các bài Dãy Collatz, Máy in xoay vòng, … Bạn còn gặp nó ở bài nào khác? Trạng thái ở đó là gì?

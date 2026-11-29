@@ -1,0 +1,82 @@
+id: uoctich
+title: Số ước của tích
+summary: Cộng số mũ của từng số nguyên tố trên mọi số từ L tới R, đáp án là Π (e + 1); sàng ước nguyên tố nhỏ nhất để phân tích 2·10⁷ số thật nhanh.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: UOCTICH.INP, output: UOCTICH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 4
+    out: |
+      8
+    note: "T = 2 · 3 · 4 = 24 = 2³ · 3 có (3 + 1) · (1 + 1) = 8 ước. Nhân số ước từng số được 2 · 2 · 3 = 12: sai."
+  - in: |
+      1 10
+    out: |
+      270
+    note: "10! = 2⁸ · 3⁴ · 5² · 7 có 9 · 5 · 3 · 2 = 270 ước."
+  - in: |
+      10000000 20000000
+    out: |
+      23523805
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-nhan-d.cpp: { fail: [sub1] }
+  loi-khong-mod.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      L = 5, R = 5. T có bao nhiêu ước?
+    answer: "2"
+    verify: { input: "5 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R ≤ 10⁵. Phân tích từng số, cộng số mũ vào một mảng.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxR", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Nếu T = p₁^e₁ · p₂^e₂ · …, mỗi ước chọn số mũ của p₁ trong 0..e₁, của p₂ trong 0..e₂, …: có (e₁ + 1)(e₂ + 1)… ước."
+      - "Số mũ của p trong T là tổng số mũ của p trong L, L + 1, …, R. Đừng nhân số ước của từng số."
+      - "Lấy % (10⁹ + 7) sau mỗi phép nhân."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử ước từng số: O((R − L) √R).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R ≤ 2·10⁷. Sàng ước nguyên tố nhỏ nhất `nt[]` một lần.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sàng với i từ 2 khi i · i ≤ R: nếu nt[i] == 0 (i nguyên tố) thì gán nt[j] = i cho các bội j = i², i² + i, … còn bằng 0. Sau đó nt[x] == 0 nghĩa là x nguyên tố."
+      - "Phân tích x: lặp p = (nt[x] ? nt[x] : x), x /= p, mu[p]++ cho tới khi x = 1. Mỗi số chỉ tốn khoảng log₂x bước."
+      - "Hai mảng int 2·10⁷ phần tử tốn 160 MB — trong giới hạn 256 MB."
+    solution:
+      file: full.cpp
+      text: |
+        Sàng ước nguyên tố nhỏ nhất: O(R log log R + (R − L) log R).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở bài Phân tích thừa số nguyên tố, sàng ước nguyên tố nhỏ nhất không đáng dùng vì chỉ có 20 số. Ở bài này nó nhanh hơn thử ước khoảng 20 lần. Khi nào thì bạn nên bỏ công tính sẵn một cái sàng?

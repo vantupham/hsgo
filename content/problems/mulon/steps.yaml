@@ -1,0 +1,93 @@
+id: mulon
+title: Số mũ khổng lồ
+summary: Số mũ là xâu 10⁵ chữ số; đọc từng chữ số theo sơ đồ Horner a^(10B'+d) = (a^B')^10 · a^d, không cần m nguyên tố.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: MULON.INP, output: MULON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      2 1000 10
+      3 4 3
+      7 1 0
+      0 5 0
+    out: |
+      24
+      3
+      0
+      1
+    note: "3³ = 27 chia 4 dư 3. 7⁰ = 1 chia 1 dư 0. 0⁰ = 1."
+  - in: |
+      1
+      2 1000000000 123456789012345678901234567890
+    out: |
+      174836224
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-fermat.cpp: { fail: [sub1] }
+  loi-mot.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính 5¹⁰⁰ mod 6.
+    answer: "1"
+    verify: { input: "1\n5 6 100\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** B ≤ 10¹⁸. Đổi B thành long long rồi lũy thừa nhanh.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc B như một xâu (để dùng lại ở subtask 2), đổi sang số: e = e · 10 + chữ số."
+      - "Kết quả ban đầu là 1 % m, và lấy a % m trước (a tới 10¹⁸)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lũy thừa nhanh với số mũ long long.
+
+  - id: ha-so-mu
+    type: choice
+    title: Hạ số mũ được không?
+    prompt: |
+      Có thể thay B bằng B mod (m − 1) như định lý Fermat để số mũ nhỏ lại không?
+    choices: ["Không: chỉ đúng khi m nguyên tố và m không chia hết a; ví dụ 3³ mod 4 = 3 nhưng 3^(3 mod 3) mod 4 = 1", "Luôn được", "Được nếu m lẻ", "Được nếu B lớn hơn m"]
+    answer: 0
+    explain: "Định lý Fermat cần m nguyên tố. Với m bất kỳ có định lý Euler (thay m − 1 bằng φ(m)) nhưng cần gcd(a, m) = 1. Cách an toàn nhất ở đây là không hạ số mũ: đọc B từng chữ số."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** B tới 10⁵ chữ số, m bất kỳ. Xử lý B từng chữ số.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Nếu B = 10 · B' + d (d là chữ số cuối) thì a^B = (a^B')¹⁰ · a^d."
+      - "Bắt đầu r = 1 % m; với mỗi chữ số d từ trái sang phải: r = r¹⁰ · a^d mod m. Tính sẵn a⁰ … a⁹."
+      - "r¹⁰ bằng lũy thừa nhanh (4 phép nhân). Tổng cộng khoảng 5 · 10⁶ phép nhân cho 10⁶ chữ số."
+    solution:
+      file: full.cpp
+      text: |
+        Sơ đồ Horner cho số mũ: O(tổng số chữ số).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Số dư của số lớn (chủ đề 1) tính B mod m bằng cách đọc từng chữ số: r = (10 · r + d) mod m. Bài này làm giống hệt, chỉ thay phép cộng bằng phép nhân và phép nhân bằng lũy thừa. Bạn thấy hai bài giống nhau ở điểm nào?

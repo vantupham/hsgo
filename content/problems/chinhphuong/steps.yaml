@@ -1,0 +1,90 @@
+id: chinhphuong
+title: Đếm số chính phương
+summary: Đếm bằng ⌊√R⌋ − ⌊√(L − 1)⌋; sqrt bằng số thực sai với số gần 10¹⁸, phải chỉnh lại bằng phép nhân số nguyên.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: CHINHPHUONG.INP, output: CHINHPHUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      1 100
+      8 9
+    out: |
+      10 4
+      1 1
+    note: "Trong [1, 100]: 10 số chính phương và 1, 8, 27, 64 là lập phương. Đoạn [8, 9] có 9 = 3² và 8 = 2³."
+  - in: |
+      2
+      1 999999999999999999
+      1000000000000000000 1000000000000000000
+    out: |
+      999999999 999999
+      1 1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bien.cpp: { fail: [sub1] }
+  loi-double.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Đoạn [50, 200]. Viết dòng kết quả (hai số cách nhau một dấu cách).
+    answer: "7 2"
+    verify: { input: "1\n50 200\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 1000, R ≤ 10⁶. Duyệt k = 1, 2, … khi k² ≤ R.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm k² ∈ [L, R] và k³ ∈ [L, R]. Vì k³ ≥ k², duyệt k tới √R là đủ cho cả hai."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt k: O(√R) mỗi câu hỏi.
+
+  - id: sai-so
+    type: choice
+    title: sqrt có tin được không?
+    prompt: |
+      x = 10¹⁸ − 1. `(long long)sqrt((double)x)` cho kết quả gì?
+    choices: ["10⁹ (sai: 10⁹ · 10⁹ > x)", "999999999 (đúng)", "Lỗi chạy", "Không biết trước được nhưng luôn đúng"]
+    answer: 0
+    explain: "double chỉ giữ khoảng 16 chữ số có nghĩa, nên 10¹⁸ − 1 được làm tròn thành 10¹⁸ trước khi lấy căn. Cách an toàn: lấy r = sqrt(x) gần đúng rồi chỉnh — giảm r khi r · r > x, tăng r khi (r + 1)² ≤ x."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R ≤ 10¹⁸, Q ≤ 10⁵. Viết hàm `canBac2(x)` = ⌊√x⌋ và `canBac3(x)` = ⌊∛x⌋ chính xác.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Số chính phương trong [1, x] là 1², 2², …, ⌊√x⌋²: có ⌊√x⌋ số. Đáp án là canBac2(R) − canBac2(L − 1)."
+      - "canBac2: r = (long long)sqrtl(x); while (r * r > x) r--; while ((r + 1) * (r + 1) <= x) r++;"
+      - "canBac3 tương tự với cbrtl và r · r · r. Với r ≤ 10⁶ + 1, (r + 1)³ vẫn vừa long long."
+    solution:
+      file: full.cpp
+      text: |
+        Căn nguyên chính xác: O(1) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải dùng double qua được subtask 1 nhưng trượt ở subtask 2. Lỗi kiểu này chỉ lộ ra ở các giá trị rất đặc biệt (sát k²). Bạn sẽ chọn những L, R nào để tự kiểm tra một hàm căn bậc hai?

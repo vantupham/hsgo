@@ -1,0 +1,91 @@
+id: cungnhau
+title: Nguyên tố cùng nhau với M
+summary: Đếm các số chia hết cho ít nhất một ước nguyên tố của M bằng bao hàm – loại trừ trên 2^k tập con (k ≤ 11), rồi lấy phần bù.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: CUNGNHAU.INP, output: CUNGNHAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      10 6
+      100 12
+      7 1
+    out: |
+      3
+      33
+      7
+    note: "Trong [1, 10] chỉ có 1, 5, 7 nguyên tố cùng nhau với 6."
+  - in: |
+      1
+      1000000000000000000 200560490130
+    out: |
+      152852151388986039
+    note: "200560490130 = 2 · 3 · 5 · 7 · 11 · 13 · 17 · 19 · 23 · 29 · 31: 11 ước nguyên tố, 2048 tập con."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chi-tru.cpp: { fail: [sub1] }
+  loi-lap.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 30, M = 10. Có bao nhiêu số trong [1, 30] nguyên tố cùng nhau với 10?
+    answer: "12"
+    verify: { input: "1\n30 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 10, N ≤ 10⁶. Thử từng x.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm các x với __gcd(x, M) == 1 (cả hai là long long)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử hết: O(N log M) — lời giải trâu để đối chiếu.
+
+  - id: bao-ham
+    type: choice
+    title: Bao hàm – loại trừ
+    prompt: |
+      M = 6 = 2 · 3, N = 10. Số các x ∈ [1, 10] chia hết cho 2 hoặc 3 là:
+    choices: ["⌊10/2⌋ + ⌊10/3⌋ − ⌊10/6⌋ = 5 + 3 − 1 = 7", "⌊10/2⌋ + ⌊10/3⌋ = 8", "⌊10/6⌋ = 1", "10 − ⌊10/6⌋ = 9"]
+    answer: 0
+    explain: "Số 6 chia hết cho cả 2 và 3 nên bị đếm hai lần trong 5 + 3; phải trừ đi một lần. Với ba ước nguyên tố thì cộng lại phần chia hết cho cả ba, và cứ thế đổi dấu. Đáp án của bài là phần bù: 10 − 7 = 3."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸, M ≤ 10¹², Q ≤ 100.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tìm các ước nguyên tố KHÁC NHAU của M (thử ước tới √M = 10⁶). Có không quá 11 số, vì 2 · 3 · 5 · … · 37 > 10¹²."
+      - "Duyệt mask từ 0 tới 2ᵏ − 1: tích các p được chọn là t, số phần tử được chọn là c. Cộng ⌊N / t⌋ nếu c chẵn, trừ nếu c lẻ."
+      - "Mask 0 (không chọn gì) cho chính N; tổng thu được chính là đáp án."
+    solution:
+      file: full.cpp
+      text: |
+        Bao hàm – loại trừ: O(√M + 2ᵏ · k) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi N = M, đáp án của bài chính là φ(M) của bài Phân số tối giản. Bạn có thấy công thức φ(M) = M · Π (1 − 1/p) chính là bao hàm – loại trừ viết gọn lại không?

@@ -1,0 +1,97 @@
+id: kiemtrant
+title: Kiểm tra nguyên tố lớn
+summary: Thử ước tới √N không đủ nhanh với N tới 10¹⁸; Miller–Rabin với 7 cơ số cố định cho đáp án chắc chắn, phép thử Fermat thì bị số Carmichael đánh lừa.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: KIEMTRANT.INP, output: KIEMTRANT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1
+      2
+      97
+      294409
+      2047
+    out: |
+      KHONG
+      CO
+      CO
+      KHONG
+      KHONG
+    note: "294409 = 37 · 73 · 109 là số Carmichael; 2047 = 23 · 89."
+  - in: |
+      2
+      999999999999999989
+      999999943999999559
+    out: |
+      CO
+      KHONG
+    note: "999999943999999559 = 999999937 · 1000000007."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-fermat.cpp: { fail: [sub1] }
+  loi-co-so-2.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      561 = 3 · 11 · 17. Kết quả với N = 561 là gì?
+    answer: "KHONG"
+    verify: { input: "1\n561\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁹. Thử ước tới √N.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Nhớ N = 1 không phải số nguyên tố. Dừng khi d · d > N (d là long long)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử ước: O(√N) mỗi câu hỏi. Dùng làm lời giải trâu để đối chiếu Miller–Rabin.
+
+  - id: fermat
+    type: choice
+    title: Phép thử Fermat có đủ không?
+    prompt: |
+      Nếu N nguyên tố thì 2^(N−1) ≡ 1 (mod N). Ngược lại, nếu 2^(N−1) ≡ 1 (mod N) thì sao?
+    choices: ["Chưa chắc N nguyên tố: số Carmichael như 561 thỏa mãn với mọi cơ số nguyên tố cùng nhau với nó", "N chắc chắn nguyên tố", "N chắc chắn là hợp số", "N là số chẵn"]
+    answer: 0
+    explain: "Fermat chỉ là điều kiện cần. Miller–Rabin mạnh hơn: viết N − 1 = d · 2ˢ và xem dãy a^d, a^(2d), …; với N nguyên tố dãy phải bắt đầu bằng 1 hoặc chạm −1, vì x² ≡ 1 (mod số nguyên tố) chỉ có nghiệm ±1. Không có 'số Carmichael' nào cho Miller–Rabin."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸. Cài Miller–Rabin với các cơ số 2, 325, 9375, 28178, 450775, 9780504, 1795265022.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Loại trước các số nhỏ và số chia hết cho 2, 3, 5, …, 37 (khi đó N nguyên tố khi và chỉ khi N bằng chính số đó)."
+      - "Với mỗi cơ số a (bỏ qua nếu a chia hết cho N): x = a^d mod N. Nếu x = 1 hoặc x = N − 1 thì qua. Ngược lại bình phương x tối đa s − 1 lần; nếu không lần nào được N − 1 thì N là hợp số."
+      - "Tích hai số dư tới 10³⁶: `(unsigned __int128)a * b % m` (bài Lũy thừa theo modulo)."
+    solution:
+      file: full.cpp
+      text: |
+        Miller–Rabin tất định cho N < 2⁶⁴: 7 cơ số × khoảng 60 bình phương mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bộ test của bài có số Carmichael và "giả nguyên tố mạnh cơ số 2". Nếu chỉ thử bằng số ngẫu nhiên, gần như không bao giờ gặp chúng. Điều đó nói gì về cách bạn tự kiểm tra một thuật toán kiểm tra nguyên tố?
