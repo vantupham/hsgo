@@ -6,6 +6,7 @@ import { marked } from 'marked';
 import { TOPICS } from '../data/topics.js';
 
 const DIR = path.resolve('content/problems');
+const PUB = path.resolve('public/problems');
 const md = (s) => (s ? marked.parse(String(s)) : '');
 const mdInline = (s) => (s ? marked.parseInline(String(s)) : '');
 
@@ -66,9 +67,37 @@ export function loadProblems() {
       steps,
       totalWeight: steps.reduce((a, s) => a + (s.weight ?? 0), 0),
       template: template(spec.files),
+      testPackMb: (() => {
+        const z = path.join(PUB, slug, `${slug}-tests.zip`);
+        return fs.existsSync(z) ? +(fs.statSync(z).size / 1e6).toFixed(1) : null;
+      })(),
     };
   });
   return cache;
+}
+
+/** Bản rút gọn cho phòng thi: bỏ gợi ý và lời giải. */
+export function examView(p) {
+  return {
+    ...p,
+    steps: p.steps.filter((s) => s.type === 'code').map((s) => ({ ...s, hintsHtml: [], solution: undefined, promptHtml: '' })),
+  };
+}
+
+export function loadExams() {
+  const dir = path.resolve('content/exams');
+  if (!fs.existsSync(dir)) return [];
+  const byslug = Object.fromEntries(loadProblems().map((p) => [p.slug, p]));
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort().map((f) => {
+    const e = YAML.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    return {
+      id: e.id, title: e.title, description: e.description ?? '', durationMin: e.duration_min ?? 120,
+      problems: e.problems.map((x) => {
+        if (!byslug[x.slug]) throw new Error(`Đề ${e.id}: không có bài ${x.slug}`);
+        return { points: x.points, problem: examView(byslug[x.slug]) };
+      }),
+    };
+  });
 }
 
 export function problemsByTopic(slug) {

@@ -10,13 +10,15 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import YAML from 'yaml';
+import { zipSync, strToU8 } from 'fflate';
 
 const ROOT = path.resolve('.');
 const CONTENT = path.join(ROOT, 'content/problems');
 const OUT = path.join(ROOT, 'public/problems');
 const SYSROOT = path.join(ROOT, 'src/judge/sysroot');
 const args = process.argv.slice(2);
-const VALIDATE = args.includes('--validate');
+const PACK = args.includes('--pack');            // tạo bộ test .zip cỡ thật (cần trình dịch C++ của máy)
+const VALIDATE = args.includes('--validate') || PACK;
 const only = args.filter((a) => !a.startsWith('--'));
 
 const stdcpp = fs.readFileSync(path.join(SYSROOT, 'stdcpp.h'), 'utf8');
@@ -76,6 +78,7 @@ function validateProblem(slug, dir, spec) {
   const ref = sols['full.cpp'];
   if (!ref) throw new Error(`${slug}: thiếu solutions/full.cpp`);
   let problems = 0;
+  const pack = [];
 
   for (const step of spec.steps.filter((s) => s.type === 'code')) {
     const tests = [];
@@ -114,8 +117,35 @@ function validateProblem(slug, dir, spec) {
       if (mustFail && !failed) { console.error(`  ✗ ${step.id}: ${f} phải trượt nhưng lại qua hết (test chưa đủ mạnh)`); problems++; }
     }
     console.log(`  ✓ ${step.id}: ${tests.length} test, lời giải chuẩn chạy tối đa ${refMax} ms (native)`);
+    pack.push({ step, tests });
   }
+  if (PACK && problems === 0) writePack(slug, spec, pack);
   return problems;
+}
+
+const TEMPLATES = path.join(ROOT, 'scripts/testpack');
+function writePack(slug, spec, pack) {
+  const task = spec.files.input.replace(/\.[^.]+$/, '');
+  const fill = (name) => strToU8(fs.readFileSync(path.join(TEMPLATES, name), 'utf8')
+    .replaceAll('{{TASK}}', task).replaceAll('{{TITLE}}', spec.title));
+  const exec = { os: 3, attrs: (0o100755 << 16) >>> 0 };
+  const files = {
+    [`${task}/README.txt`]: fill('README.txt'),
+    [`${task}/cham.sh`]: [fill('cham.sh'), exec],
+    [`${task}/cham.ps1`]: fill('cham.ps1'),
+    [`${task}/cham.bat`]: strToU8(new TextDecoder().decode(fill('cham.bat')).replace(/\n/g, '\r\n')),
+    [`${task}/tests/config.txt`]: strToU8(pack.map(({ step }) => `${step.id} ${step.weight ?? 0} ${((step.time_limit_ms ?? 1000) / 1000).toFixed(1)}`).join('\n') + '\n'),
+  };
+  for (const { step, tests } of pack) {
+    tests.forEach((t, k) => {
+      const n = String(k + 1).padStart(2, '0');
+      files[`${task}/tests/${step.id}/${n}.inp`] = strToU8(t.in);
+      files[`${task}/tests/${step.id}/${n}.out`] = strToU8(t.expected);
+    });
+  }
+  const zip = zipSync(files, { level: 6 });
+  fs.writeFileSync(path.join(OUT, slug, `${slug}-tests.zip`), zip);
+  console.log(`  → ${slug}-tests.zip (${(zip.length / 1e6).toFixed(1)} MB)`);
 }
 
 // ---------- Chạy ----------

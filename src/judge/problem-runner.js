@@ -66,6 +66,19 @@ export class ProblemRunner {
     return result;
   }
 
+  /** Chạy các ví dụ trong đề (không cần sinh test). */
+  async runSamples(module) {
+    const { input: inName, output: outName } = this.p.files;
+    const out = [];
+    for (const [i, s] of this.p.samples.entries()) {
+      const r = await getJudge().run(module, { files: { [inName]: s.in }, timeLimitMs: 2000, memoryLimitMb: this.p.memoryLimitMb });
+      const got = r.files?.[outName];
+      const verdict = r.status !== 'OK' ? r.status : got == null ? 'NO' : compareOutput(s.out, got) ? 'AC' : 'WA';
+      out.push({ name: `Ví dụ ${i + 1}`, verdict, timeMs: r.timeMs, got, expected: s.out, input: s.in, message: r.message });
+    }
+    return out;
+  }
+
   /** Giới hạn thời gian thực tế: theo đề, nhưng không dưới 3 lần thời gian lời giải chuẩn trên máy này. */
   timeLimit(step, refMax) {
     return Math.max(step.timeLimitMs, Math.ceil(3 * refMax + 150));
@@ -80,7 +93,13 @@ export class ProblemRunner {
     onEvent?.({ phase: 'compile', message: 'Đang biên dịch…' });
     const c = await judge.compile(code);
     if (!c.ok) return { verdict: 'CE', compileMs: c.ms, stderr: c.stderr, results: [] };
+    return { ...(await this.judgeModule(step, c.module, { mode, onEvent })), compileMs: c.ms };
+  }
 
+  /** Chấm một chương trình đã biên dịch trên bộ test của một bậc. */
+  async judgeModule(step, module, { mode = 'all', onEvent, stopOnTle = true } = {}) {
+    const judge = getJudge();
+    const c = { module };
     const { tests: all, refMax } = await this.testsFor(step, (m) => onEvent?.({ phase: 'tests', message: m }));
     const tests = mode === 'samples' ? all.filter((t) => t.sample) : all;
     const tl = this.timeLimit(step, refMax);
@@ -110,13 +129,13 @@ export class ProblemRunner {
           got: t.show && got != null ? got.slice(0, SHOW_LIMIT) : null,
         };
       }
-      if (verdict === 'TLE') stop = true; // tránh chờ lâu: các test sau bỏ qua
+      if (verdict === 'TLE' && stopOnTle) stop = true; // tránh chờ lâu: các test sau bỏ qua
       onEvent?.({ phase: 'run', results: [...results], timeLimitMs: tl });
     }
     const passed = results.filter((r) => r.verdict === 'AC').length;
     return {
       verdict: passed === tests.length ? 'AC' : (firstFail?.verdict ?? 'WA'),
-      compileMs: c.ms, results, firstFail, passed, total: tests.length, timeLimitMs: tl, mode,
+      results, firstFail, passed, total: tests.length, timeLimitMs: tl, mode,
     };
   }
 }

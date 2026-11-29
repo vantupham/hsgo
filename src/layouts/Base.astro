@@ -7,6 +7,8 @@ const path = Astro.url.pathname;
 const nav = [
   { href: base, label: 'Chủ đề', match: (p: string) => p === base || p === base.slice(0, -1) || p.startsWith(`${base}chu-de`) },
   { href: `${base}bai/`, label: 'Bài tập', match: (p: string) => p.startsWith(`${base}bai`) },
+  { href: `${base}thi-thu/`, label: 'Thi thử', match: (p: string) => p.startsWith(`${base}thi-thu`) },
+  { href: `${base}so-tay/`, label: 'Sổ tay', match: (p: string) => p.startsWith(`${base}so-tay`) },
   { href: `${base}thu-nghiem/`, label: 'Thử C++', match: (p: string) => p.startsWith(`${base}thu-nghiem`) },
 ];
 ---
@@ -30,7 +32,7 @@ const nav = [
           <span class="grid h-8 w-8 place-items-center rounded-lg bg-accent text-accent-fg text-sm">HS</span>
           <span class="text-lg">HSGO</span>
         </a>
-        <nav class="flex items-center gap-1 whitespace-nowrap text-sm">
+        <nav class="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap text-sm">
           {nav.map((n) => (
             <a href={n.href}
                class={`rounded-lg px-3 py-1.5 font-medium transition-colors ${n.match(path) ? 'bg-accent-soft text-accent' : 'text-muted hover:text-ink'}`}>

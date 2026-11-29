@@ -1,0 +1,8 @@
+id: de-01
+title: Đề thi thử số 1
+description: Cấu trúc như đề thi HSG lớp 12 cấp thành phố — 3 bài, 120 phút, thang 10/5/5.
+duration_min: 120
+problems:
+  - { slug: doikenh, points: 10 }
+  - { slug: in3d, points: 5 }
+  - { slug: robotkho, points: 5 }

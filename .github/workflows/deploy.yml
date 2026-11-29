@@ -24,8 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Kiểm tra chéo nội dung bài (dữ liệu hợp lệ, lời giải qua/trượt đúng subtask) bằng g++
-      - run: npm run validate
+      # Kiểm tra chéo nội dung bài bằng g++ và tạo bộ test .zip cỡ thật
+      - run: npm run pack
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

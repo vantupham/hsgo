@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Notebook from '../../components/Notebook.jsx';
+import { loadProblems } from '../../lib/problems.js';
+const problems = loadProblems().map((p) => ({ slug: p.slug, title: p.title, steps: p.steps.map((s) => ({ id: s.id, type: s.type, weight: s.weight ?? 0 })) }));
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Sổ tay">
+  <h1 class="text-3xl font-bold tracking-tight">Sổ tay</h1>
+  <p class="mt-1 mb-6 text-muted">Tiến độ, ghi chú phản tư và kết quả thi thử của bạn trên trình duyệt này.</p>
+  <Notebook client:only="preact" problems={problems} base={base} />
+</Base>

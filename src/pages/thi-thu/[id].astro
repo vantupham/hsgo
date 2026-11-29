@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Exam from '../../components/Exam.jsx';
+import { loadExams } from '../../lib/problems.js';
+export function getStaticPaths() {
+  return loadExams().map((e) => ({ params: { id: e.id }, props: { exam: e } }));
+}
+const { exam } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title={exam.title} wide>
+  <div class="mb-4 text-sm text-muted"><a href={`${base}thi-thu/`} class="hover:text-accent">Thi thử</a> / <span class="text-ink">{exam.title}</span></div>
+  <h1 class="mb-1 text-3xl font-bold tracking-tight">{exam.title}</h1>
+  <p class="mb-6 text-muted">{exam.description}</p>
+  <Exam client:only="preact" exam={exam} />
+</Base>

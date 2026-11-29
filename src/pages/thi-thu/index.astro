@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadExams } from '../../lib/problems.js';
+const exams = loadExams();
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Thi thử">
+  <h1 class="text-3xl font-bold tracking-tight">Thi thử</h1>
+  <p class="mt-1 mb-6 max-w-2xl text-muted">Mỗi đề mô phỏng kỳ thi HSG lớp 12 cấp thành phố: 3 bài, 120 phút, chấm theo subtask. Các bài trong đề đều là bài biến thể, không dùng lại đề gốc.</p>
+  <div class="grid gap-4 sm:grid-cols-2">
+    {exams.map((e) => (
+      <a href={`${base}thi-thu/${e.id}/`} class="card group block p-5 transition-colors hover:border-accent">
+        <div class="mb-1 text-xs text-muted">{e.durationMin} phút · {e.problems.length} bài · {e.problems.reduce((a, x) => a + x.points, 0)} điểm</div>
+        <h2 class="text-lg font-semibold group-hover:text-accent">{e.title}</h2>
+        <p class="mt-1 text-sm text-muted">{e.description}</p>
+        <ol class="mt-3 space-y-1 text-sm">
+          {e.problems.map((x, i) => <li>Bài {i + 1}. {x.problem.title} <span class="text-muted">({x.points} đ)</span></li>)}
+        </ol>
+      </a>
+    ))}
+  </div>
+</Base>

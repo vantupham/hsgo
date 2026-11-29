@@ -8,7 +8,8 @@
     "dev": "npm run prepare && astro dev",
     "build": "npm run prepare && astro build",
     "validate": "node scripts/build-problems.mjs --validate",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "pack": "node scripts/build-problems.mjs --validate --pack"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
@@ -24,6 +25,7 @@
     "@yowasp/clang": "^22.0.0-git20695-13",
     "astro": "^7.4.13",
     "codemirror": "^6.0.2",
+    "fflate": "^0.8.3",
     "marked": "^18.3.0",
     "preact": "^11.2.0",
     "tailwindcss": "^4.3.5",
