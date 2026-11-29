@@ -9,9 +9,11 @@ Cấu trúc:
   tests/sub1/01.inp, 01.out ...
 
 Chấm trên Windows (phòng máy):
-  1. Đặt file bài làm {{TASK}}.cpp vào thư mục này (cùng chỗ với cham.bat).
-  2. Nhấp đúp cham.bat (hoặc kéo thả file .cpp vào cham.bat).
-  Cần có g++ trong PATH (MinGW đi kèm Code::Blocks, Dev-C++ hoặc VS Code).
+  1. Giải nén file .zip (chuột phải > Extract All). KHÔNG chạy trực tiếp bên trong file .zip.
+  2. Đặt file bài làm {{TASK}}.cpp vào thư mục {{TASK}} (cùng chỗ với cham.bat).
+  3. Nhấp đúp cham.bat (hoặc kéo thả file .cpp vào cham.bat).
+  Script tự tìm g++ trong PATH và trong thư mục cài đặt của Code::Blocks, Dev-C++, MinGW, MSYS2.
+  Thông báo trong cửa sổ chấm viết không dấu để hiển thị đúng trên mọi máy Windows.
 
 Chấm trên macOS / Linux:
   chmod +x cham.sh
