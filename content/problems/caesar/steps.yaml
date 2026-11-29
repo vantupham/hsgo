@@ -1,0 +1,86 @@
+id: caesar
+title: Mật mã dịch vòng
+summary: Làm việc với mã ASCII của ký tự và phép mod khi số có thể âm.
+topics: [xau]
+level: Nền tảng
+files: { input: CAESAR.INP, output: CAESAR.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      hello world
+    out: |
+      khoor zruog
+  - in: |
+      -27
+      Xin chao, HSG 2026!
+    out: |
+      Whm bgzn, GRF 2026!
+    note: "Dịch −27 giống dịch −1: X thành W, a thành z. Chữ số và dấu câu giữ nguyên."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-quen-vong.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = −1, văn bản `Abc z`. Kết quả là gì?
+    answer: "Zab y"
+    verify: { input: "-1\nAbc z\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 0 ≤ K ≤ 25, chỉ chữ thường và dấu cách.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--lower"]
+    time_limit_ms: 1000
+    hints:
+      - "Văn bản có dấu cách: đọc bằng `getline`. Nhớ bỏ phần còn lại của dòng chứa K."
+      - "Chữ c đổi thành `'a' + (c - 'a' + K) % 26`: đổi sang số 0..25, cộng, lấy dư, đổi lại."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi ký tự O(1): tổng O(độ dài).
+
+  - id: mod-am
+    type: choice
+    title: Phép mod với số âm
+    prompt: |
+      Trong C++, `-27 % 26` bằng bao nhiêu?
+    choices: ["−1", "25", "1", "−27"]
+    answer: 0
+    explain: "Trong C++, dấu của a % b theo dấu của a, nên −27 % 26 = −1 và `'a' + (−1)` không còn là chữ cái. Đưa K về 0..25 bằng `((K % 26) + 26) % 26` = 25 trước khi dùng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** |K| ≤ 10⁹, có chữ hoa và mọi ký tự in được.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính `k = ((K % 26) + 26) % 26` một lần, dùng long long cho K."
+      - "Chữ thường dịch trong 'a'..'z', chữ hoa dịch trong 'A'..'Z'; ký tự khác giữ nguyên."
+      - "Không dùng `isalpha` với ký tự âm; ở đây mọi ký tự đều có mã 32..126 nên so sánh trực tiếp là đủ."
+    solution:
+      file: full.cpp
+      text: |
+        Chuẩn hóa K về 0..25, rồi dịch từng chữ cái trong đúng bảng chữ của nó.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Để giải mã, bạn sẽ dùng K nào? Và vì sao `((K % 26) + 26) % 26` luôn cho kết quả trong 0..25?

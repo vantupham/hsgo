@@ -1,0 +1,83 @@
+id: giainen
+title: Giải nén xâu
+summary: Tách số nhiều chữ số khỏi xâu trong khi duyệt.
+topics: [xau]
+level: Nền tảng
+files: { input: GIAINEN.INP, output: GIAINEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      a3bc2d4
+    out: |
+      aaabccdddd
+  - in: |
+      k12m
+    out: |
+      kkkkkkkkkkkkm
+    note: "Số 12 có hai chữ số; chữ m không có số đi kèm nên xuất hiện một lần."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thieu-1.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Giải nén `x3y2z`.
+    answer: "xxxyyz"
+    verify: { input: "x3y2z\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mọi số k đều có một chữ số.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxK", "9"]
+    time_limit_ms: 1000
+    hints:
+      - "Tại chữ cái t[i]: nếu t[i + 1] là chữ số thì lặp t[i] đúng (t[i + 1] − '0') lần và bỏ qua vị trí i + 1; nếu không thì lặp 1 lần."
+      - "`res.append(k, c)` thêm k ký tự c vào cuối xâu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi chữ cái nhìn ký tự ngay sau nó.
+
+  - id: doc-so
+    type: choice
+    title: Đọc số nhiều chữ số
+    prompt: |
+      Đang ở chữ cái t[i], cần đọc số ngay sau nó. Cách nào đúng?
+    choices: ["k = 0; while (t[j] là chữ số) k = k * 10 + (t[j] − '0'), j++", "k = t[i + 1] − '0'", "k = stoi(t)", "Đếm số chữ số rồi lấy 10 mũ số đó"]
+    answer: 0
+    explain: "Đọc từng chữ số từ trái sang và nhân 10 trước khi cộng (giống cách đọc số bằng tay). Sau vòng lặp, j đứng ở chữ cái kế tiếp. Không có chữ số nào thì chữ cái lặp 1 lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** k tới 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Dùng một biến `hasNum` để phân biệt \"không có số\" (lặp 1 lần) với số đọc được."
+      - "Tổng độ dài kết quả ≤ 10⁶ nên `append` không bao giờ quá chậm."
+    solution:
+      file: full.cpp
+      text: |
+        Duyệt T một lần, tách số bằng vòng lặp nhân 10: O(|T| + độ dài kết quả).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Đọc số khỏi xâu là kỹ năng dùng lại rất nhiều (tính biểu thức, xử lý ngày giờ, …). Bạn sẽ viết nó thành một hàm thế nào để dùng lại được?

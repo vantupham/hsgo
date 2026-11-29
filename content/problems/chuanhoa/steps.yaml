@@ -1,0 +1,100 @@
+id: chuanhoa
+title: Chuẩn hóa họ tên
+summary: Đọc cả dòng bằng getline, tách từ, đổi chữ hoa/thường.
+topics: [xau]
+level: Nền tảng
+files: { input: CHUANHOA.INP, output: CHUANHOA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      nguyen van an
+      TRAN THI BINH
+      le Hoang
+    out: |
+      Nguyen Van An
+      Tran Thi Binh
+      Le Hoang
+  - in: |
+      2
+         pham   minh
+      vo    thanh tam
+    out: |
+      Pham Minh
+      Vo Thanh Tam
+    note: "Dấu cách thừa ở đầu dòng và giữa các từ đều bị bỏ."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-getline.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dòng `  nGUYEN   van  a` (có dấu cách thừa) được chuẩn hóa thành gì?
+    answer: "Nguyen Van A"
+    verify: { input: "1\n  nGUYEN   van  a\n" }
+
+  - id: bay-getline
+    type: choice
+    title: Bẫy đọc dòng
+    prompt: |
+      Đoạn mã `cin >> n; getline(cin, s);` với dữ liệu ở ví dụ 1. Xâu `s` nhận được là gì?
+    choices: ["Xâu rỗng", "nguyen van an", "3", "Báo lỗi"]
+    answer: 0
+    explain: "`cin >> n` dừng ngay sau chữ số 3, ký tự xuống dòng vẫn còn đó. `getline` đọc tới ký tự xuống dòng đó nên trả về xâu rỗng. Cách sửa: gọi thêm một `getline` (hoặc `cin.ignore()`) để bỏ phần còn lại của dòng đầu, hoặc đọc dòng đầu bằng `getline` rồi đổi sang số bằng `stoi`."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** các từ đã cách nhau đúng một dấu cách, không có dấu cách ở đầu hay cuối dòng.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--tight"]
+    time_limit_ms: 1000
+    hints:
+      - "Dòng có dấu cách nên phải đọc bằng `getline`, không dùng được `cin >> s`."
+      - "Ký tự thứ i viết hoa khi i = 0 hoặc ký tự đứng trước là dấu cách; còn lại viết thường. Dùng `toupper`, `tolower`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt từng ký tự và quyết định viết hoa hay viết thường theo ký tự đứng trước.
+
+  - id: tach-tu
+    type: choice
+    title: Bỏ dấu cách thừa
+    prompt: |
+      Cách nào gọn nhất để lấy lần lượt các từ trong một dòng có dấu cách thừa tùy ý?
+    choices: ["`stringstream ss(line); while (ss >> w) ...`", "Tìm từng dấu cách bằng `find` rồi cắt bằng `substr`", "Xóa mọi dấu cách trong dòng", "Dùng `getline(ss, w, ' ')`"]
+    answer: 0
+    explain: "Toán tử `>>` tự bỏ mọi khoảng trắng trước mỗi từ. Cách dùng `find`/`substr` cũng làm được nhưng dài và dễ sai. `getline(ss, w, ' ')` trả về cả các xâu rỗng nằm giữa hai dấu cách liền nhau."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** dấu cách thừa tùy ý.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tách từ bằng `stringstream`; đổi cả từ sang chữ thường rồi viết hoa `w[0]`."
+      - "Ghép từ vào xâu kết quả, thêm một dấu cách trước mỗi từ trừ từ đầu tiên."
+    solution:
+      file: full.cpp
+      text: |
+        `getline` + `stringstream`: O(tổng độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bẫy `cin >> n` rồi `getline` rất hay gặp trong phòng thi. Bạn sẽ dùng thói quen nào để không bao giờ mắc lỗi này?

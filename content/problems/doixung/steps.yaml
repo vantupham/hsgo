@@ -1,0 +1,88 @@
+id: doixung
+title: Xếp xâu đối xứng
+summary: Đếm tần suất 26 chữ cái để biết khi nào xếp được và dựng ngay xâu nhỏ nhất.
+topics: [xau]
+level: Nền tảng
+files: { input: DOIXUNG.INP, output: DOIXUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      aabbcc
+    out: |
+      abccba
+  - in: |
+      abc
+    out: |
+      KHONG
+  - in: |
+      aaabb
+    out: |
+      ababa
+    note: "Chữ a xuất hiện 3 lần: hai lần chia đều cho hai nửa, chỉ một lần đứng giữa."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-giua.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `aabbc`. Kết quả là gì?
+    answer: "abcba"
+    verify: { input: "aabbc\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |S| ≤ 8, tức tối đa 8! = 40320 cách xếp.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp S tăng dần rồi duyệt các hoán vị bằng `next_permutation`: chúng xuất hiện theo thứ tự từ điển."
+      - "Hoán vị đối xứng đầu tiên gặp được là đáp án. Kiểm tra đối xứng: `equal(s.begin(), s.end(), s.rbegin())`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Vét cạn hoán vị: O(N! · N), đủ cho N ≤ 8.
+
+  - id: dieu-kien
+    type: choice
+    title: Khi nào xếp được?
+    prompt: |
+      Gọi cnt[c] là số lần chữ c xuất hiện. Xếp được thành xâu đối xứng khi và chỉ khi:
+    choices: ["Có nhiều nhất một chữ c với cnt[c] lẻ", "Mọi cnt[c] đều chẵn", "|S| lẻ", "Có ít nhất hai chữ khác nhau"]
+    answer: 0
+    explain: "Mỗi ký tự ở nửa trái ghép cặp với một ký tự giống nó ở nửa phải. Chỉ có vị trí chính giữa (khi |S| lẻ) là không có cặp, nên nhiều nhất một chữ được lẻ lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |S| ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng `cnt[26]`. Đếm số chữ lẻ lần; nhiều hơn 1 thì in `KHONG`."
+      - "Nửa trái nhỏ nhất: duyệt c từ a đến z, thêm cnt[c] / 2 ký tự c."
+      - "Chữ lẻ lần chỉ đặt **một** ký tự ở giữa; phần còn lại của nó đã nằm trong hai nửa."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm tần suất rồi dựng thẳng đáp án: O(N + 26).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này chỉ cần biết mỗi chữ cái xuất hiện bao nhiêu lần, không cần biết vị trí. Bạn nhận ra dấu hiệu đó trong đề từ đâu?

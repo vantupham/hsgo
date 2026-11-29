@@ -1,0 +1,87 @@
+id: anagram
+title: Đếm đoạn đảo chữ
+summary: Cửa sổ trượt kết hợp mảng đếm tần suất, cập nhật O(1) mỗi bước.
+topics: [xau]
+level: Chuẩn HSG
+files: { input: ANAGRAM.INP, output: ANAGRAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abc
+      cbabcacab
+    out: |
+      4
+    note: "Các đoạn dài 3: cba, bab, abc, bca, cac, aca, cab. Đảo chữ của abc: cba, abc, bca, cab."
+  - in: |
+      aab
+      ab
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tap-hop.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `ab`, T = `abba`. Kết quả bằng bao nhiêu?
+    answer: "2"
+    verify: { input: "ab\nabba\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |S| ≤ 100, |T| ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxS", "100", "--maxT", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm tần suất 26 chữ của S một lần."
+      - "Với mỗi i từ 0 tới |T| − |S|, đếm tần suất đoạn T[i .. i + |S| − 1] rồi so sánh hai mảng đếm."
+      - "|S| > |T| thì đáp án là 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(|T| · |S|) ≈ 10⁵ phép tính.
+
+  - id: truot
+    type: choice
+    title: Từ cửa sổ này sang cửa sổ kế
+    prompt: |
+      Cửa sổ dịch từ [i − |S|, i − 1] sang [i − |S| + 1, i]. Mảng đếm thay đổi thế nào?
+    choices: ["Tăng cnt[T[i]], giảm cnt[T[i − |S|]]: chỉ hai ô thay đổi", "Phải đếm lại cả cửa sổ", "Chỉ tăng cnt[T[i]]", "Đảo ngược mảng đếm"]
+    answer: 0
+    explain: "Mỗi lần dịch, chỉ một ký tự vào và một ký tự ra. Thay vì so sánh 26 ô, giữ thêm biến `bad` là số chữ có số lần trong cửa sổ khác số lần trong S; mỗi thay đổi một ô cập nhật `bad` trong O(1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |S|, |T| ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`diff[c]` = số lần c trong cửa sổ trừ số lần c trong S. Bắt đầu: diff[c] = −cnt_S[c]."
+      - "Hàm thay đổi diff[c] một lượng d: nếu trước đó diff[c] = 0 thì `bad++`; sau khi cộng nếu diff[c] = 0 thì `bad--`."
+      - "Cửa sổ đủ |S| ký tự và `bad == 0` thì tăng đáp án."
+    solution:
+      file: full.cpp
+      text: |
+        Cửa sổ trượt: mỗi ký tự của T vào và ra một lần, O(|S| + |T|).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Biến `bad` giúp tránh so sánh 26 ô mỗi bước. Ở đây so 26 ô vẫn đủ nhanh; với bảng chữ lớn hơn (ví dụ 10⁵ loại ký tự) thì `bad` quan trọng thế nào?

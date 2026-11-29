@@ -1,0 +1,83 @@
+id: nenxau
+title: Nén xâu
+summary: Duyệt từng đoạn ký tự giống nhau và nối kết quả đúng cách.
+topics: [xau]
+level: Nền tảng
+files: { input: NENXAU.INP, output: NENXAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      aaabccdddd
+    out: |
+      a3bc2d4
+  - in: |
+      zzzzzzzzzzzz
+    out: |
+      z12
+    note: "12 ký tự z: số lần có hai chữ số."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mot-chu-so.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Nén xâu `aaaaaaaaaaaab` (12 chữ a rồi một chữ b).
+    answer: "a12b"
+    verify: { input: "aaaaaaaaaaaab\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |S| ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Từ vị trí i, cho j chạy tới khi s[j] khác s[i]: đoạn [i, j) gồm j − i ký tự giống nhau. Rồi đặt i = j."
+      - "Số lần có thể có nhiều chữ số: dùng `to_string(j - i)`, không dùng `'0' + (j - i)`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt từng đoạn. Lời giải này nối bằng `res = res + piece`: vẫn đủ nhanh khi |S| ≤ 1000.
+
+  - id: noi-xau
+    type: choice
+    title: Nối xâu tốn bao nhiêu?
+    prompt: |
+      Xâu có 10⁶ đoạn (ví dụ `ababab…`). So sánh `res = res + piece` với `res += piece`:
+    choices: ["`res = res + piece` tạo xâu mới và chép lại toàn bộ res mỗi lần: O(N²); `+=` chỉ thêm vào cuối: O(N) tổng cộng", "Hai cách như nhau", "`+=` chậm hơn vì phải cấp phát lại", "Cả hai đều O(N²)"]
+    answer: 0
+    explain: "`res + piece` trả về một xâu mới dài |res| + |piece|, rồi chép đè vào res. Tổng số ký tự bị chép là 1 + 2 + … + N ≈ 5·10¹¹. `+=` thêm vào cuối; xâu tự nới dung lượng theo cấp số nhân nên trung bình O(1) mỗi ký tự."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |S| ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Dùng `res += s[i]` và `res += to_string(k)`."
+      - "Có thể gọi `res.reserve(s.size())` trước: xâu nén không dài hơn xâu gốc."
+    solution:
+      file: full.cpp
+      text: |
+        Mỗi ký tự được duyệt một lần, mỗi lần nối O(1) trung bình: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lỗi `res = res + ...` không làm sai kết quả, chỉ làm chậm. Bạn kiểm tra thế nào để phát hiện những lỗi như vậy trước khi nộp?
