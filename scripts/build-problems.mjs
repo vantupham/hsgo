@@ -96,13 +96,12 @@ const norm = (s) => (s ?? '').replace(/\r/g, '').split('\n').map((l) => l.trimEn
 async function validateProblem(slug, dir, spec, log) {
   const { input, output } = spec.files;
   const ok = (m) => log.push(['out', m]), fail = (m) => log.push(['err', m]);
-  const files = Object.keys(spec.solutions);
-  const [gen, val, ...exes] = await Promise.all([
-    nativeCompile(path.join(dir, 'gen.cpp'), `${slug}-gen`),
-    nativeCompile(path.join(dir, 'validator.cpp'), `${slug}-val`),
-    ...files.map((f) => nativeCompile(path.join(dir, 'solutions', f), `${slug}-${f}`)),
-  ]);
-  const sols = Object.fromEntries(files.map((f, i) => [f, exes[i]]));
+  // Dịch lần lượt trong một bài (các bài khác vẫn chạy song song): dịch cùng lúc quá nhiều file làm máy quá tải
+  // và các phép đo thời gian bị sai.
+  const gen = await nativeCompile(path.join(dir, 'gen.cpp'), `${slug}-gen`);
+  const val = await nativeCompile(path.join(dir, 'validator.cpp'), `${slug}-val`);
+  const sols = {};
+  for (const f of Object.keys(spec.solutions)) sols[f] = await nativeCompile(path.join(dir, 'solutions', f), `${slug}-${f}`);
   const ref = sols['full.cpp'];
   if (!ref) throw new Error(`${slug}: thiếu solutions/full.cpp`);
   let problems = 0;
@@ -128,8 +127,10 @@ async function validateProblem(slug, dir, spec, log) {
       tests.push({ name: `seed ${seed}`, in: g.stdout });
     }
     for (const t of tests) {
-      const v = await runNative(val, { argv: step.validator_args ?? [], stdin: t.in });
-      if (v.status !== 0) { fail(`  ✗ ${step.id} ${t.name}: dữ liệu không hợp lệ: ${v.stderr.trim()}`); problems++; }
+      // Giới hạn rộng: khi nhiều bài được kiểm tra song song, máy chạy chậm hơn nhiều so với lúc chạy riêng.
+      const v = await runNative(val, { argv: step.validator_args ?? [], stdin: t.in, timeoutMs: 30000 });
+      if (v.timedOut) { fail(`  ✗ ${step.id} ${t.name}: bộ kiểm tra dữ liệu chạy quá 30 giây`); problems++; }
+      else if (v.status !== 0) { fail(`  ✗ ${step.id} ${t.name}: dữ liệu không hợp lệ: ${v.stderr.trim()}`); problems++; }
       const r = await runNative(ref, { files: { [input]: t.in }, outFile: output, timeoutMs: 10000 });
       if (r.out == null) throw new Error(`${slug}/${step.id}: lời giải chuẩn không ghi ${output} (${t.name})`);
       if (t.out != null && norm(t.out) !== norm(r.out)) {
@@ -212,7 +213,8 @@ for (const slug of slugs) {
 // 2. Kiểm tra native song song; in kết quả từng bài theo đúng thứ tự.
 if (VALIDATE) {
   const skipped = slugs.length - toValidate.length;
-  const workers = Math.max(1, Math.min(os.availableParallelism?.() ?? os.cpus().length, toValidate.length));
+  // Một nửa số nhân: mỗi bài còn chạy lời giải, bộ sinh test, bộ kiểm tra… cùng lúc với các bài khác.
+  const workers = Math.max(1, Math.min(Math.floor((os.availableParallelism?.() ?? os.cpus().length) / 2), toValidate.length));
   console.log(`[problems] kiểm tra ${toValidate.length} bài (${workers} luồng)` + (skipped ? `, bỏ qua ${skipped} bài không đổi từ lần kiểm tra đạt trước` : ''));
   fs.mkdirSync(STAMPS, { recursive: true });
   const results = new Array(toValidate.length);
