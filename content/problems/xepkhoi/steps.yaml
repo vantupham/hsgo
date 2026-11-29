@@ -1,0 +1,91 @@
+id: xepkhoi
+title: Xếp khối
+summary: Mô phỏng khối rơi và xóa hàng, rồi thay việc trừ mọi cột bằng một "độ cao nền".
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: XEPKHOI.INP, output: XEPKHOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 7
+      1
+      2
+      2
+      3
+      1
+      3
+      3
+    out: |
+      2
+      0 0 1
+    note: "Sau khối thứ 4 hàng đáy đầy (chiều cao 1 2 1): xóa, còn 0 1 0. Sau khối thứ 6 lại đầy: xóa, còn 0 0 0."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-min.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      W = 2, các khối rơi vào cột `1 1 1 2`. Có bao nhiêu hàng bị xóa? (chỉ nhập dòng đầu)
+    answer: "1"
+    verify: { input: "2 4\n1\n1\n1\n2\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** W ≤ 100, N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxW", "100", "--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần mảng chiều cao h[1..W]. Hàng đáy đầy khi mọi h[j] ≥ 1."
+      - "Xóa hàng đáy: trừ 1 ở mọi cột."
+    solution:
+      file: sub1.cpp
+      text: |
+        Sau mỗi lần thả, kiểm tra mọi cột: O(N · W).
+
+  - id: nen
+    type: choice
+    title: Trừ mọi cột có cần thiết không?
+    prompt: |
+      Thay vì trừ 1 ở mọi cột khi xóa hàng, ta giữ biến `base` = số hàng đã xóa và lưu chiều cao "tuyệt đối" h[j] (không trừ). Hàng đáy hiện tại đầy khi nào?
+    choices:
+      - "Khi mọi h[j] ≥ base + 1, tức không cột nào có h[j] = base"
+      - "Khi h[1] > base"
+      - "Khi tổng h[j] chia hết cho W"
+    answer: 0
+    explain: "Chiều cao thật là h[j] − base. Đếm cnt[x] = số cột có h[j] = x; hàng đáy đầy khi cnt[base] = 0. Mỗi lần thả chỉ cập nhật cnt hai lần: O(1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** W, N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng cnt kích thước N + 2: cnt[0] = W lúc đầu."
+      - "Thả vào cột c: cnt[h[c]]−−, h[c]++, cnt[h[c]]++. Rồi trong khi cnt[base] = 0 thì base++."
+      - "Kết quả: số hàng bị xóa là base; chiều cao cột j là h[j] − base."
+    solution:
+      file: full.cpp
+      text: |
+        Kỹ thuật "độ cao nền": thay một thao tác O(W) trên mọi phần tử bằng việc tăng một biến chung. Tổng O(N + W).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Kỹ thuật "cộng/trừ vào mọi phần tử bằng một biến chung" còn dùng được ở đâu?

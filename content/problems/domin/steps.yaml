@@ -1,0 +1,86 @@
+id: domin
+title: Dò mìn
+summary: Duyệt lưới hai chiều với mảng 8 hướng và kiểm tra biên.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: DOMIN.INP, output: DOMIN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      *...
+      ..*.
+      ....
+    out: |
+      *211
+      12*1
+      0111
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-4-huong.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bản đồ 3 × 3 có mìn ở mọi ô trừ ô chính giữa. Ô giữa được điền số mấy?
+    answer: "8"
+    hints:
+      - "Ô giữa có 8 ô xung quanh."
+
+  - id: huong
+    type: choice
+    title: Mảng hướng
+    prompt: |
+      Cách nào gọn và ít sai nhất để duyệt 8 ô xung quanh ô (i, j)?
+    choices:
+      - "Viết 8 câu lệnh if riêng cho 8 ô"
+      - "Hai mảng dr[8], dc[8] chứa độ lệch, một vòng lặp, kiểm tra ô (i + dr[d], j + dc[d]) có nằm trong bản đồ"
+      - "Duyệt cả bản đồ cho mỗi ô"
+    answer: 1
+    explain: "Mảng hướng dr = {−1,−1,−1,0,0,1,1,1}, dc = {−1,0,1,−1,1,−1,0,1} gom 8 trường hợp vào một vòng lặp; chỉ cần một điều kiện kiểm tra biên."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** R, C ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 7 }
+    validator_args: ["--maxRC", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc bản đồ vào mảng xâu. Với mỗi ô trống, đếm mìn trong 8 ô xung quanh."
+      - "Kiểm tra 0 ≤ x < R và 0 ≤ y < C trước khi truy cập ô (x, y)."
+      - "Chữ số k in bằng ký tự `'0' + k`."
+    solution:
+      file: full.cpp
+      text: |
+        Hai vòng lặp qua các ô, vòng trong qua 8 hướng. Ghép từng dòng thành xâu rồi in một lần.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** R, C ≤ 2000 (4 triệu ô).
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "In cả dòng một lần (`puts` hoặc ghép xâu) thay vì in từng ký tự."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng lời giải: O(8 · R · C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Mảng hướng còn dùng được ở những bài nào? (gợi ý: robot, loang trên lưới…)

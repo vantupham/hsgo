@@ -1,0 +1,82 @@
+id: nuocchay
+title: Nước chảy
+summary: Mô phỏng đường chảy trên lưới, rồi ghi nhớ điểm dừng để không đi lại những đường đã đi.
+topics: [mo-phong, quy-hoach-dong]
+level: Chuẩn HSG
+files: { input: NUOCCHAY.INP, output: NUOCCHAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 3 3
+      9 8 7
+      2 5 6
+      1 4 3
+      1 1
+      1 3
+      2 2
+    out: |
+      3 1
+      3 3
+      3 1
+    note: "Từ ô (1, 1) độ cao 9: chảy xuống 2 rồi 1. Từ ô (1, 3): 7 → 6 → 3, ô có độ cao 3 không có hàng xóm thấp hơn."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-uu-tien.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 1 × 3 có độ cao `5 1 1`. Giọt nước đặt ở ô (1, 2) dừng ở đâu?
+    answer: "1 2"
+    verify: { input: "1 3 1\n5 1 1\n1 2\n" }
+    hints:
+      - "Nước chỉ chảy sang ô thấp hơn hẳn."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C ≤ 50, Q ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxRC", "50", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng hướng theo đúng thứ tự ưu tiên: trên, trái, phải, dưới."
+      - "Chọn ô kề có độ cao nhỏ nhất và nhỏ hơn hẳn ô hiện tại; so sánh bằng `<` để khi bằng nhau giữ ô xét trước."
+      - "Vì độ cao giảm ngặt nên nước không bao giờ chảy vòng tròn."
+    solution:
+      file: sub1.cpp
+      text: |
+        Với mỗi câu hỏi, mô phỏng đường chảy tới điểm dừng.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000, Q ≤ 10⁵. Một đường chảy có thể dài hàng trăm nghìn ô.
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Mỗi ô chỉ có một ô tiếp theo (nxt) hoặc là điểm dừng: tính sẵn nxt cho mọi ô."
+      - "Ghi nhớ sink[ô] = điểm dừng của ô đó. Khi đi theo dòng chảy và gặp ô đã có sink, dừng lại."
+      - "Gán sink cho mọi ô trên đường vừa đi. Dùng vòng lặp và một mảng lưu đường đi, không dùng đệ quy."
+    solution:
+      file: full.cpp
+      text: |
+        **Ghi nhớ kết quả** trên đồ thị hàm không có chu trình: mỗi ô được gán điểm dừng đúng một lần. Tổng O(R·C + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ghi nhớ kết quả ở bài này giống và khác bài Đổi kênh TV ở đâu?

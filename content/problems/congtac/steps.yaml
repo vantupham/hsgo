@@ -1,0 +1,88 @@
+id: congtac
+title: Công tắc hàng cột
+summary: Mô phỏng trên lưới, rồi nhận ra trạng thái mỗi đèn chỉ phụ thuộc tính chẵn lẻ của hàng và cột.
+topics: [mo-phong]
+level: Nền tảng
+files: { input: CONGTAC.INP, output: CONGTAC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 2
+      H 1
+      C 1
+    out: |
+      5
+    note: "Hàng 1 có 4 đèn sáng, rồi cột 1 đảo: ô (1, 1) tắt, ô (2, 1), (3, 1) sáng. Tổng 3 + 2 = 5."
+  - in: |
+      3 4 3
+      H 2
+      C 3
+      H 2
+    out: |
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cong-don.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bảng 2 × 2, thao tác `H 1`, `H 2`, `C 1`, `C 2`. Có bao nhiêu đèn sáng?
+    answer: "0"
+    verify: { input: "2 2 4\nH 1\nH 2\nC 1\nC 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000, Q ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxRC", "1000", "--maxQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng hai chiều trạng thái đèn; mỗi thao tác đảo một hàng hoặc một cột: `g[i][j] ^= 1`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng trực tiếp: O(Q · (R + C) + R · C).
+
+  - id: chan-le
+    type: choice
+    title: Đèn (i, j) sáng khi nào?
+    prompt: |
+      Gọi x là số lần hàng i bị đảo, y là số lần cột j bị đảo. Đèn (i, j) sáng khi nào?
+    choices: ["x + y lẻ", "x lẻ và y lẻ", "x > 0 hoặc y > 0", "x = y"]
+    answer: 0
+    explain: "Đèn (i, j) bị đảo đúng x + y lần. Vậy chỉ cần biết hàng nào bị đảo lẻ lần (a hàng) và cột nào bị đảo lẻ lần (b cột): số đèn sáng = a·(C − b) + (R − a)·b."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 10⁹, Q ≤ 10⁵. Bảng có tới 10¹⁸ đèn.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ số hàng tới 10⁹: không dùng mảng đánh dấu được. Lưu các chỉ số hàng vào vector rồi sắp xếp để đếm số lần mỗi hàng xuất hiện."
+      - "a = số hàng xuất hiện lẻ lần, b = số cột xuất hiện lẻ lần."
+      - "Đáp án a·(C − b) + (R − a)·b, dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm chẵn lẻ bằng sắp xếp (hoặc map), rồi áp công thức. O(Q log Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      "Chỉ cần tính chẵn lẻ" là một nhận xét mạnh. Bạn còn gặp bài nào chỉ cần biết chẵn/lẻ chưa?

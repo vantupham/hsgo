@@ -1,0 +1,86 @@
+id: hutbui
+title: Robot hút bụi
+summary: Mô phỏng robot trên lưới; trạng thái (ô, hướng) hữu hạn nên phải lặp lại, nhờ đó bỏ qua K tới 10¹⁸.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: HUTBUI.INP, output: HUTBUI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 10
+      1 1 E
+      ....
+      .#..
+      ....
+    out: |
+      3 1 W 9
+    note: "Robot đi hết hàng 1, gặp tường thì quay xuống, đi tới góc dưới phải, quay sang trái và đi về ô (3, 1)."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với dữ liệu của ví dụ, nếu K = 4 thì robot ở đâu, quay hướng nào, đã hút bao nhiêu ô?
+    answer: "1 4 S 4"
+    verify: { input: "3 4 4\n1 1 E\n....\n.#..\n....\n" }
+    hints:
+      - "Bước thứ 4 robot không đi được (hết phòng) nên quay phải."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C ≤ 50, K ≤ 10⁵.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxRC", "50", "--maxK", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hướng mã hóa 0..3 = N, E, S, W; quay phải là d = (d + 1) % 4."
+      - "Đánh dấu ô đã đi qua bằng mảng hai chiều để đếm số ô khác nhau."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng đủ K bước.
+
+  - id: lap-lai
+    type: choice
+    title: Trạng thái lặp lại
+    prompt: |
+      "Trạng thái" của robot là bộ (hàng, cột, hướng). Có tối đa bao nhiêu trạng thái khác nhau?
+    choices: ["R · C", "4 · R · C", "K", "Vô số"]
+    answer: 1
+    explain: "Bước tiếp theo chỉ phụ thuộc trạng thái hiện tại. Sau tối đa 4RC bước, một trạng thái lặp lại và từ đó robot đi vòng mãi theo một chu kỳ. Các ô đi qua trong chu kỳ đều đã được đếm trước khi lặp lại."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000, K ≤ 10¹⁸.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Mảng `first[trạng thái]` = bước đầu tiên gặp trạng thái đó (đánh số trạng thái ((hàng·C + cột)·4 + hướng))."
+      - "Gặp lại trạng thái ở bước t, lần đầu ở bước t₀: chu kỳ L = t − t₀; chỉ cần đi thêm (K − t) mod L bước."
+      - "Đếm ô đã hút trong lúc mô phỏng (trước khi lặp): các bước sau không thêm ô mới."
+    solution:
+      file: full.cpp
+      text: |
+        Phát hiện chu trình trên không gian trạng thái (ô, hướng): mô phỏng tối đa 4RC bước, rồi bỏ qua các chu kỳ trọn vẹn.
+        Giống bài Truyền tin nhưng "đỉnh" của đồ thị hàm là trạng thái chứ không phải một con số.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi bài cho số bước rất lớn, bạn kiểm tra điều gì để biết có thể dùng chu kỳ?

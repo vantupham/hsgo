@@ -1,0 +1,96 @@
+id: xoayanh
+title: Xoay ảnh
+summary: Biến đổi mảng hai chiều, rồi gộp một triệu thao tác thành một trong tám phép đối xứng.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: XOAYANH.INP, output: XOAYANH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 3
+      abc
+      def
+      RH
+    out: |
+      ad
+      be
+      cf
+  - in: |
+      2 3
+      abc
+      def
+      HR
+    out: |
+      fc
+      eb
+      da
+    note: "Cùng hai thao tác nhưng khác thứ tự cho kết quả khác nhau."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dem-rieng.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ảnh 1 × 3 `abc`, thao tác `RR`. Kết quả là gì? (nhập các dòng cách nhau bằng dấu cách)
+    answer: "cba"
+    verify: { input: "1 3\nabc\nRR\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C ≤ 100, M ≤ 100.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxRC", "100", "--maxM", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Xoay phải ảnh R × C được ảnh C × R; điểm (i, j) chuyển tới (j, R − 1 − i)."
+      - "Lật ngang: đảo mỗi dòng. Lật dọc: đảo thứ tự các dòng."
+      - "Thực hiện từng thao tác: tối đa 100 × 10⁴ = 10⁶ phép gán."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cài từng phép biến đổi trên mảng xâu và thực hiện lần lượt.
+
+  - id: nhom
+    type: choice
+    title: Bao nhiêu kết quả khác nhau?
+    prompt: |
+      Với một ảnh cho trước, mọi dãy thao tác R, L, H, V (dài bao nhiêu cũng được) cho ra tối đa bao nhiêu ảnh khác nhau?
+    choices: ["4", "8", "16", "Vô số"]
+    answer: 1
+    explain: "Mọi dãy thao tác tương đương \"lật ngang 0 hoặc 1 lần rồi xoay phải k lần\" (k = 0..3): 2 × 4 = 8 khả năng. Chỉ cần theo dõi (k, lật) khi đọc dãy thao tác, cuối cùng mới biến đổi ảnh."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000, M ≤ 10⁶. Thực hiện từng thao tác cần tới 10¹² phép gán.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Biểu diễn trạng thái: ảnh hiện tại = xoay phải k lần (ảnh gốc sau khi lật ngang f lần)."
+      - "R: k + 1. L: k + 3. H: lật ngang sau khi xoay k lần bằng xoay −k lần sau khi lật, nên (k, f) → (−k, f ⊕ 1)."
+      - "V bằng H rồi xoay 180°: (k, f) → (2 − k, f ⊕ 1). Mọi phép tính k lấy mod 4. Thử lại bằng lời giải subtask 1 với ảnh nhỏ."
+    solution:
+      file: full.cpp
+      text: |
+        Gộp cả dãy thành một cặp (k, f) trong O(M), rồi chỉ lật tối đa 1 lần và xoay tối đa 3 lần: O(M + R·C).
+        Các quy tắc gộp đến từ việc lật làm đảo chiều xoay: H ∘ xoay^k = xoay^(−k) ∘ H.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã kiểm tra quy tắc gộp thao tác như thế nào? Vì sao không thể chỉ đếm số lần xoay và số lần lật?
