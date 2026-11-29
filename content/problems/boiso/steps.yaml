@@ -1,0 +1,113 @@
+id: boiso
+title: Đếm bội số
+summary: Từ duyệt trâu tới công thức O(1), và cái bẫy chia nguyên với số âm trong C++.
+topics: [vao-ra, so-hoc]
+level: Nền tảng
+files: { input: BOISO.INP, output: BOISO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      1 10 3
+      0 10 5
+    out: |
+      3
+      3
+    note: "Trong [1, 10]: 3, 6, 9. Trong [0, 10]: 0, 5, 10."
+  - in: |
+      1
+      -7 7 2
+    out: |
+      7
+    note: "−6, −4, −2, 0, 2, 4, 6."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-a0.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với A = −10, B = −1, K = 4, đáp án là bao nhiêu?
+    answer: "2"
+    verify: { input: "1\n-10 -1 4\n" }
+    hints:
+      - "Liệt kê các số trong [−10, −1] chia hết cho 4."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 0 ≤ A ≤ B ≤ 10⁶, Q ≤ 10.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--minA", "0", "--maxB", "1000000", "--maxK", "1000000", "--maxQ", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi x từ A tới B, đếm các x có `x % K == 0`."
+      - "Tối đa 10 câu hỏi × 10⁶ số = 10⁷ phép tính."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt trâu từng số trong đoạn. Đúng và đủ nhanh khi đoạn ngắn.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** 0 ≤ A ≤ B ≤ 10¹⁸, Q ≤ 10⁵. Không thể duyệt từng số nữa.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--minA", "0", "--maxB", "1000000000000000000", "--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Trong đoạn [1, X] có bao nhiêu bội của K? Còn đoạn [0, X]?"
+      - "Số bội trong [A, B] = số bội trong [0, B] − số bội trong [0, A − 1]."
+      - "Cẩn thận khi A = 0: đoạn [0, −1] rỗng, có 0 bội."
+    solution:
+      file: sub2.cpp
+      text: |
+        Trong [0, X] (X ≥ 0) có `X / K + 1` bội của K (tính cả 0). Lấy hiệu cho [0, B] và [0, A − 1],
+        xử lý riêng A = 0. Công thức O(1) cho mỗi câu hỏi.
+
+  - id: chia-am
+    type: choice
+    title: Chia số âm trong C++
+    prompt: |
+      Trong C++, biểu thức `(-7) / 2` cho kết quả bao nhiêu?
+    choices: ["−4 (làm tròn xuống)", "−3 (làm tròn về phía 0)", "−3,5", "Lỗi biên dịch"]
+    answer: 1
+    explain: "Phép chia số nguyên trong C++ bỏ phần thập phân, tức làm tròn về phía 0. Nhưng công thức đếm bội cần làm tròn **xuống** (−4). Phải tự viết hàm chia làm tròn xuống khi số bị chia âm."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** −10¹⁸ ≤ A ≤ B ≤ 10¹⁸, Q ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Gọi f(X) = số bội của K trong (−∞, X] tính từ một mốc cố định: f(X) = ⌊X / K⌋."
+      - "Đáp án = ⌊B / K⌋ − ⌊(A − 1) / K⌋ cho mọi A, B, kể cả âm."
+      - "Viết hàm `floorDiv(a, k)`: lấy `a / k`, nếu a âm và không chia hết thì trừ thêm 1."
+    solution:
+      file: full.cpp
+      text: |
+        Dùng hàm chia làm tròn xuống `floorDiv`. Khi đó công thức ⌊B/K⌋ − ⌊(A−1)/K⌋ đúng cho mọi dấu,
+        và tự xử lý luôn trường hợp A = 0 của subtask 2.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ghi lại quy tắc chia số nguyên âm của C++ và cách bạn tránh bẫy này.

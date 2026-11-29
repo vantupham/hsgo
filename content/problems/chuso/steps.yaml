@@ -1,0 +1,109 @@
+id: chuso
+title: Đếm chữ số
+summary: Tách chữ số bằng chia lấy dư, xử lý trường hợp N = 0 và số quá lớn phải đọc bằng xâu.
+topics: [vao-ra, xau]
+level: Nền tảng
+files: { input: CHUSO.INP, output: CHUSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2026
+    out: |
+      4 10
+  - in: |
+      1000000000000000000
+    out: |
+      19 1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-while.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = `90807`, file kết quả cần ghi gì?
+    answer: "5 24"
+    verify: { input: "90807\n" }
+    hints:
+      - "Đếm cả các chữ số 0."
+
+  - id: so-khong
+    type: choice
+    title: Trường hợp N = 0
+    prompt: |
+      Đoạn code sau cho kết quả gì khi N = 0?
+      ```cpp
+      int cnt = 0;
+      while (n > 0) { cnt++; n /= 10; }
+      ```
+    choices: ["cnt = 0 (sai, số 0 có 1 chữ số)", "cnt = 1 (đúng)", "Vòng lặp chạy mãi"]
+    answer: 0
+    explain: "Vòng while không chạy lần nào. Dùng `do { … } while (n > 0);` để thân vòng lặp chạy ít nhất một lần, hoặc xử lý riêng N = 0."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** 0 ≤ N ≤ 10⁹.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--max", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chữ số cuối của n là `n % 10`; bỏ chữ số cuối bằng `n /= 10`."
+      - "Lặp cho tới khi n bằng 0, mỗi lần đếm và cộng chữ số cuối."
+      - "Đừng quên N = 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tách chữ số bằng `% 10` và `/ 10`. Dùng `do … while` để N = 0 vẫn được đếm là một chữ số.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 0 ≤ N ≤ 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--max", "1000000000000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "10¹⁸ vượt int nhưng vừa long long (tối đa ≈ 9,2·10¹⁸)."
+      - "Đọc bằng `%lld`."
+    solution:
+      file: sub2.cpp
+      text: |
+        Cùng cách làm, chỉ đổi kiểu sang `long long`.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N có tối đa 10⁵ chữ số — không kiểu số nguyên nào chứa được.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxLen", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Không cần biết giá trị N, chỉ cần các chữ số của nó."
+      - "Đọc N như một xâu ký tự (`string` hoặc mảng `char`)."
+      - "Số chữ số là độ dài xâu; chữ số thứ i là `s[i] - '0'`."
+    solution:
+      file: full.cpp
+      text: |
+        Đọc N như xâu ký tự: số chữ số là độ dài xâu, tổng chữ số là tổng `s[i] - '0'`. Cách này đúng cho mọi độ dài.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi đề cho số rất lớn, bạn nhận ra lúc nào nên đọc nó như một xâu?

@@ -1,0 +1,118 @@
+id: tiendien
+title: Tiền điện bậc thang
+summary: Rẽ nhánh theo bậc, tránh tràn số int và đọc/ghi nhanh một triệu số.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: TIENDIEN.INP, output: TIENDIEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1
+      120
+    out: |
+      213500
+      213500
+  - in: |
+      3
+      0
+      50
+      401
+    out: |
+      0
+      85000
+      930500
+      1015500
+    note: "Hộ 401 kWh: 50·1700 + 50·1750 + 100·2050 + 100·2600 + 100·2900 + 1·3000 = 930 500."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một hộ dùng **250 kWh**. Hộ đó phải trả bao nhiêu đồng?
+    answer: "507500"
+    verify: { input: "1\n250\n", line: 1 }
+    hints:
+      - "Tách 250 kWh thành các phần: 50 kWh bậc 1, 50 kWh bậc 2, 100 kWh bậc 3 và phần còn lại ở bậc 4."
+      - "50·1700 + 50·1750 + 100·2050 + 50·2600."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N = 1, k ≤ 1000. File kết quả vẫn có 2 dòng: tiền của hộ đó và tổng tiền (bằng nhau).
+    samples: [1]
+    tests: { group: 1, count: 20 }
+    validator_args: ["--maxN", "1", "--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng chuỗi if … else if … theo từng mốc 50, 100, 200, 300, 400."
+      - "Với k trong bậc 3: tiền = 50·1700 + 50·1750 + (k − 100)·2050."
+      - "Kiểm tra cẩn thận các giá trị đúng bằng mốc: k = 50, 100, 200…"
+    solution:
+      file: sub1.cpp
+      text: |
+        Rẽ nhánh theo bậc. Với k ≤ 1000, tiền tối đa khoảng 2,8 triệu nên kiểu `int` vẫn đủ.
+
+  - id: kieu-du-lieu
+    type: choice
+    title: Chọn kiểu dữ liệu
+    prompt: |
+      Ở subtask 3, mỗi hộ có thể dùng tới 10⁹ kWh và có tới 10⁶ hộ. Tổng tiền cần kiểu dữ liệu nào?
+    choices: ["int (tối đa ≈ 2,1·10⁹)", "long long (tối đa ≈ 9,2·10¹⁸)", "double", "unsigned int"]
+    answer: 1
+    explain: "Một hộ có thể trả ≈ 3·10¹², tổng ≈ 3·10¹⁸: vượt xa int nhưng vẫn nằm trong long long. double chỉ chính xác khoảng 15–16 chữ số nên có thể sai ở hàng đơn vị."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, k ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "100000", "--maxK", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tiền một hộ có thể tới 3·10⁹, đã vượt giới hạn của int."
+      - "Dùng long long cho tiền từng hộ, cho tổng, và cả cho phép nhân (k − 400) · 3000."
+      - "Viết hàm `long long tien(long long k)` rồi gọi trong vòng lặp N lần."
+    solution:
+      file: full.cpp
+      text: |
+        Viết hàm tính tiền một hộ, dùng mảng mốc và mảng đơn giá thay cho chuỗi if dài: với mỗi bậc,
+        lượng điện rơi vào bậc đó là `min(k, mốc trên) − mốc dưới`. Mọi biến tiền dùng `long long`.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, k ≤ 10⁹.
+
+      Đọc một triệu số và in một triệu dòng: cách đọc/ghi bắt đầu ảnh hưởng tới thời gian.
+    samples: [1, 2]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxN", "1000000", "--maxK", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Nếu chương trình quá thời gian, thủ phạm thường là cin/cout hoặc endl."
+      - "Dùng scanf/printf, hoặc thêm `ios::sync_with_stdio(false); cin.tie(nullptr);` và in '\\n' thay cho endl."
+      - "Trên trình duyệt, cin chậm hơn scanf nhiều lần; scanf là lựa chọn an toàn."
+    solution:
+      file: full.cpp
+      text: |
+        Thuật toán giống subtask 2; chỉ cần đọc bằng `scanf("%lld")` và in bằng `printf`.
+        Tổng tiền tối đa khoảng 3·10¹⁸, vẫn vừa `long long`.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lần sau gặp đề có số lớn và dữ liệu nhiều, bạn sẽ kiểm tra những gì trước khi nộp?

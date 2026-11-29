@@ -1,0 +1,110 @@
+id: nhietdo
+title: Thống kê nhiệt độ
+summary: Tìm max/min và vị trí trong một lần duyệt, tránh khởi tạo sai và làm tròn sai với số âm.
+topics: [vao-ra, mo-phong]
+level: Nền tảng
+files: { input: NHIETDO.INP, output: NHIETDO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      4 7 4 7 2
+    out: |
+      7 2 2 5 4
+  - in: |
+      3
+      -5 -2 -4
+    out: |
+      -2 2 -5 1 -4
+    note: "Tổng −11, trung bình −3,67, làm tròn xuống thành −4."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-max0.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chia.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 4 và các số đo `3 -1 3 -1`, file kết quả cần ghi gì?
+    answer: "3 1 -1 4 1"
+    verify: { input: "4\n3 -1 3 -1\n" }
+    hints:
+      - "Max là 3, xuất hiện ở vị trí 1 và 3: lấy vị trí đầu tiên."
+      - "Min là −1, xuất hiện ở vị trí 2 và 4: lấy vị trí cuối cùng."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, mọi số đo không âm.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--lo", "0", "--hi", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt một lần, cập nhật max, min và tổng."
+      - "Vị trí đầu tiên của max: chỉ cập nhật khi gặp số **lớn hơn hẳn**. Vị trí cuối của min: cập nhật cả khi **bằng**."
+    solution:
+      file: sub2.cpp
+      text: |
+        Một vòng lặp: so sánh `>` cho max (giữ vị trí đầu) và `<=` cho min (lấy vị trí cuối).
+
+  - id: khoi-tao
+    type: choice
+    title: Khởi tạo max
+    prompt: |
+      Bạn khởi tạo `mx = 0` rồi duyệt dãy để tìm max. Với dãy nào thì kết quả sai?
+    choices: ["5 3 8", "0 0 0", "−5 −2 −4", "Không bao giờ sai"]
+    answer: 2
+    explain: "Khi mọi số đều âm, không số nào lớn hơn 0 nên mx vẫn bằng 0, một giá trị không có trong dãy. Hãy khởi tạo bằng phần tử đầu tiên (hoặc giá trị rất nhỏ như LLONG_MIN)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, −1000 ≤ aᵢ ≤ 1000. Giờ có số âm.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "1000", "--lo", "-1000", "--hi", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Khởi tạo max và min bằng phần tử đầu tiên."
+      - "Trung bình làm tròn xuống: `sum / n` của C++ làm tròn về 0, sai khi sum âm."
+      - "Nếu sum âm và không chia hết cho n thì trừ thêm 1."
+    solution:
+      file: sub2.cpp
+      text: |
+        Khởi tạo bằng phần tử đầu. Trung bình: dùng `floor` trên số thực (an toàn khi số nhỏ) hoặc tự làm tròn xuống với số nguyên.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, −10⁹ ≤ aᵢ ≤ 10⁹.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tổng có thể tới 10¹⁵: cần long long."
+      - "Với tổng lớn, `double` có thể làm tròn sai; hãy làm tròn xuống bằng số nguyên."
+      - "Đọc một triệu số: dùng scanf."
+    solution:
+      file: full.cpp
+      text: |
+        Không cần lưu mảng: đọc tới đâu cập nhật tới đó. Tổng dùng `long long`; trung bình làm tròn xuống bằng
+        phép chia nguyên kèm điều chỉnh khi tổng âm, tránh sai số của `double`.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Liệt kê các "bẫy" của bài này mà bạn suýt mắc.

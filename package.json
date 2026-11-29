@@ -8,8 +8,7 @@
     "dev": "npm run prepare && astro dev",
     "build": "npm run prepare && astro build",
     "validate": "node scripts/build-problems.mjs --validate",
-    "preview": "astro preview",
-    "pack": "node scripts/build-problems.mjs --validate --pack"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",

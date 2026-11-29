@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Workspace from '../../components/Workspace.jsx';
+import TestPackButton from '../../components/TestPackButton.jsx';
 import { loadProblems } from '../../lib/problems.js';
 import { TOPICS } from '../../data/topics.js';
 
@@ -26,12 +27,7 @@ const topics = TOPICS.filter((t) => problem.topics.includes(t.slug));
         <div class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-muted">
           <span>Vào: {problem.files.input}</span><span>Ra: {problem.files.output}</span><span>Bộ nhớ: {problem.memoryLimitMb} MB</span>
         </div>
-        {problem.testPackMb != null && (
-          <a href={`${base}problems/${problem.slug}/${problem.slug}-tests.zip`} download class="inline-flex items-center gap-1.5 text-sm text-accent hover:underline">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>
-            Bộ test cỡ thật + script chấm bằng g++ (.zip, {problem.testPackMb} MB)
-          </a>
-        )}
+        <TestPackButton client:only="preact" problem={problem} />
       </div>
       <div class="prose-hs" set:html={problem.statementHtml} />
       <h2 class="mt-6 mb-3 text-base font-semibold">Ví dụ</h2>

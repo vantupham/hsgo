@@ -45,6 +45,7 @@ npm run validate   # kiểm tra chéo mọi bài bằng trình dịch C++ của 
 
 Test **không** lưu trong repo: bộ sinh test và lời giải chuẩn được dịch thành `.wasm` (thư mục `public/problems/`,
 sinh khi build), trình duyệt tự sinh test theo seed cố định và tính đáp án ngay trên máy học sinh.
+Bộ test .zip cỡ thật (kèm script chấm bằng g++) cũng được tạo ngay trên trình duyệt khi học sinh bấm tải.
 
 ## Nguyên tắc nội dung
 

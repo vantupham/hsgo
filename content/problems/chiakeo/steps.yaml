@@ -1,0 +1,107 @@
+id: chiakeo
+title: Chia kẹo vòng tròn
+summary: Từ mô phỏng từng viên, từng lượt tới công thức cấp số cộng và tìm kiếm nhị phân.
+topics: [vao-ra, so-hoc]
+level: Chuẩn HSG
+files: { input: CHIAKEO.INP, output: CHIAKEO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      10 3
+    out: |
+      5 2 3
+    note: "Lượt 1→bạn 1 (1), lượt 2→bạn 2 (2), lượt 3→bạn 3 (3), lượt 4→bạn 1 (4). Vừa hết 10 viên."
+  - in: |
+      20 4
+    out: |
+      6 7 3 4
+    note: "Năm lượt đầu dùng 15 viên; lượt 6 thuộc bạn 2 nhưng chỉ còn 5 viên."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 7, K = 2, file kết quả cần ghi gì?
+    answer: "4 3"
+    verify: { input: "7 2\n" }
+    hints:
+      - "Lượt 1: bạn 1 nhận 1. Lượt 2: bạn 2 nhận 2. Lượt 3: bạn 1 nhận 3. Còn lại bao nhiêu?"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, K ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000000", "--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Có thể phát từng viên một, nhớ đang ở lượt mấy và lượt đó đã phát được bao nhiêu viên."
+      - "Khi số viên đã phát trong lượt bằng số thứ tự lượt, chuyển sang bạn kế tiếp: `kid = kid % K + 1`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng viên kẹo: O(N), đủ nhanh với N ≤ 10⁶.
+
+  - id: uoc-luong
+    type: choice
+    title: Có bao nhiêu lượt?
+    prompt: |
+      Với N = 10¹², việc phát kẹo kéo dài khoảng bao nhiêu **lượt**?
+    choices: ["≈ 10¹²", "≈ 10⁶ (vì 1 + 2 + … + t ≈ t²/2)", "≈ 40 (log N)", "≈ 10⁵"]
+    answer: 1
+    explain: "t lượt phát tổng cộng t(t+1)/2 viên. t(t+1)/2 ≈ 10¹² cho t ≈ 1,4·10⁶. Mô phỏng theo lượt thay vì theo viên nhanh hơn rất nhiều."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10¹², K ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "1000000000000", "--maxK", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Phát nguyên một lượt mỗi bước: lượt i cho min(i, số còn lại) viên."
+      - "Số lượt chỉ khoảng √(2N) ≈ 1,4·10⁶."
+      - "Số kẹo mỗi bạn có thể vượt int: dùng long long."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mô phỏng theo lượt: O(√N + K).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸, K ≤ 10⁵. Số lượt có thể tới 1,4·10⁹.
+    samples: [1, 2]
+    tests: { group: 3, count: 8 }
+    validator_args: ["--maxN", "1000000000000000000", "--maxK", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tìm số lượt t được phát đủ: t lớn nhất với t(t+1)/2 ≤ N (tìm kiếm nhị phân, hoặc căn bậc hai rồi chỉnh)."
+      - "Bạn j nhận các lượt j, j + K, j + 2K, … ≤ t: một cấp số cộng có m = (t − j)/K + 1 số hạng (nếu t ≥ j)."
+      - "Tổng cấp số cộng = m·j + K·m(m−1)/2. Phần dư N − t(t+1)/2 thuộc bạn của lượt t + 1."
+    solution:
+      file: full.cpp
+      text: |
+        Tìm kiếm nhị phân số lượt đủ t, rồi tính trực tiếp tổng cấp số cộng cho từng bạn: O(log N + K).
+        Kiểm tra tràn số: t ≤ 2·10⁹ nên t(t+1)/2 vẫn vừa long long.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ba lời giải O(N), O(√N), O(log N + K) cho bạn bài học gì về việc "gom" các bước lặp lại?

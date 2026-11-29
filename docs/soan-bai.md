@@ -25,7 +25,7 @@ content/problems/doikenh/
 
 | type | Học sinh làm gì | Trường cần có |
 | --- | --- | --- |
-| `quiz` | Nhập đáp án ngắn | `prompt`, `answer` |
+| `quiz` | Nhập đáp án ngắn | `prompt`, `answer`, nên có `verify: { input, line? }` để đối chiếu đáp án với lời giải chuẩn |
 | `choice` | Chọn một phương án | `prompt`, `choices`, `answer` (chỉ số từ 0), `explain` |
 | `testcase` | Tự viết một input cho ra đáp án cho trước | `prompt`, `validator_args`, `target` |
 | `code` | Viết chương trình cho một subtask | `weight`, `samples`, `tests: {group, count}`, `validator_args`, `time_limit_ms`, `hints` (3 tầng), `solution: {file, text}` |
@@ -34,6 +34,12 @@ content/problems/doikenh/
 Khối `solutions:` khai báo lời giải nào phải **qua** (`pass`) hoặc phải **trượt** (`fail`) ở bậc nào,
 ví dụ `sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }`. Nếu lời giải chậm vẫn qua được bậc khó,
 nghĩa là test chưa đủ mạnh và lệnh kiểm tra sẽ báo lỗi.
+
+Nên thêm **lời giải sai cố ý** cho các bẫy của bài (ví dụ `loi-while.cpp` sai khi N = 0) với `fail: [...]`,
+để chắc chắn bộ test bắt được lỗi đó. Không đặt các file này vào `solution.file` của bậc nào.
+
+Mọi đáp án tính tay (ví dụ trong đề, đáp án bậc `quiz`) đều phải được đối chiếu: ví dụ được kiểm tra tự động,
+bậc `quiz` cần trường `verify`. Kinh nghiệm: lỗi tính tay xảy ra thường xuyên hơn ta nghĩ.
 
 ## Kiểm tra trước khi gửi
 
@@ -46,6 +52,12 @@ npm run dev                 # mở http://localhost:4321/hsgo/bai/doikenh/ để
 Lệnh kiểm tra dịch mọi file bằng trình dịch C++ của máy và xác nhận:
 dữ liệu sinh ra hợp lệ, lời giải chuẩn khớp mọi ví dụ trong đề, từng lời giải subtask qua/trượt đúng như khai báo.
 GitHub Actions chạy lại bước này trước mỗi lần phát hành; bài không đạt sẽ không được đưa lên.
+
+## Bộ test .zip
+
+Nút "Tải bộ test" trên trang bài tạo file .zip **ngay trên trình duyệt** (sinh test bằng `gen.wasm`, đáp án bằng
+`ref.wasm`), kèm `cham.sh` (macOS/Linux) và `cham.ps1`/`cham.bat` (Windows). Không lưu file zip trên máy chủ.
+Mẫu script nằm trong `scripts/testpack/`.
 
 ## Trên trình duyệt chấm như thế nào
 

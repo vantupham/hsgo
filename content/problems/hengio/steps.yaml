@@ -1,0 +1,121 @@
+id: hengio
+title: Đồng hồ hẹn giờ
+summary: Đọc giờ dạng hh:mm:ss, in đủ chữ số 0, và thay vòng lặp từng giây bằng chia lấy dư.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: HENGIO.INP, output: HENGIO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      09:15:00
+      3000
+    out: |
+      10:05:00 0
+  - in: |
+      23:59:30
+      45
+    out: |
+      00:00:15 1
+  - in: |
+      00:00:00
+      1000000000000000000
+    out: |
+      01:46:40 11574074074074
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bây giờ là `22:30:00`, hẹn sau T = 7200 giây. File kết quả cần ghi gì?
+    answer: "00:30:00 1"
+    verify: { input: "22:30:00\n7200\n" }
+    hints:
+      - "7200 giây là 2 giờ."
+      - "22:30 + 2 giờ đi qua nửa đêm một lần."
+
+  - id: dinh-dang
+    type: choice
+    title: In đủ hai chữ số
+    prompt: |
+      Biến h = 7, m = 5, s = 3. Lệnh nào in ra đúng `07:05:03`?
+    choices:
+      - "`printf(\"%d:%d:%d\", h, m, s)`"
+      - "`printf(\"%2d:%2d:%2d\", h, m, s)`"
+      - "`printf(\"%02d:%02d:%02d\", h, m, s)`"
+      - "`cout << h << ':' << m << ':' << s`"
+    answer: 2
+    explain: "`%02d` in số với độ rộng 2, thêm 0 vào bên trái. `%2d` thêm dấu cách (` 7: 5: 3`). Với cout có thể dùng `setw(2) << setfill('0')`."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** T ≤ 3600 và chuông reo trong cùng ngày.
+
+      Mẹo đọc giờ: `scanf("%d:%d:%d", &h, &m, &s)` tự bỏ qua dấu hai chấm.
+    samples: [1]
+    tests: { group: 1, count: 10 }
+    validator_args: ["--maxT", "3600", "--sameDay"]
+    time_limit_ms: 1000
+    hints:
+      - "Có thể mô phỏng: tăng giây lên 1, T lần."
+      - "Khi giây bằng 60 thì về 0 và tăng phút; tương tự với phút và giờ."
+      - "In bằng `%02d` để đủ hai chữ số."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng giây với các phép "tràn" 60 giây → 1 phút, 60 phút → 1 giờ, 24 giờ → sang ngày mới.
+        Đúng nhưng mất T bước, chỉ dùng được khi T nhỏ.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** T ≤ 10⁹. Mô phỏng từng giây có thể tới một tỉ bước.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxT", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đổi giờ hiện tại ra số giây kể từ 00:00:00 của ngày hôm nay."
+      - "Cộng T. Một ngày có 86400 giây: số lần qua nửa đêm = tổng / 86400."
+      - "Phần dư tổng % 86400 đổi ngược lại ra giờ, phút, giây."
+    solution:
+      file: sub2.cpp
+      text: |
+        Đổi ra giây: `tot = h·3600 + m·60 + s + T`. Số ngày `tot / 86400`, giờ trong ngày `tot % 86400`.
+        Với T ≤ 10⁹, `tot` < 2,1·10⁹ nên `int` vẫn đủ.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** T ≤ 10¹⁸.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: ["--maxT", "1000000000000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "T có thể tới 10¹⁸, vượt int."
+      - "Đọc T bằng `%lld`, dùng long long cho tổng."
+      - "Cẩn thận: `h * 3600` vẫn tính bằng int; viết `h * 3600LL` để an toàn."
+    solution:
+      file: full.cpp
+      text: |
+        Giống subtask 2 nhưng mọi phép tính với T dùng `long long`. Tổng tối đa ≈ 10¹⁸ + 86 400, vẫn vừa long long.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi nào nên mô phỏng từng bước, khi nào nên tìm công thức? Viết một câu từ bài này.

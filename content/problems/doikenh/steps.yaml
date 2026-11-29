@@ -53,6 +53,7 @@ steps:
       Với **ví dụ 1** ở đề bài, TV chuyển kênh bao nhiêu lần và dừng ở kênh nào?
       Nhập đúng như file kết quả: hai số *k c* cách nhau một dấu cách.
     answer: "2 1"
+    verify: { input: "3 4\n2 3\n3 1\n2 4\n1\n2\n" }
     hints:
       - "Bắt đầu ở kênh 2. Ai ghét kênh 2? Trong số đó ai ngồi gần TV nhất?"
       - "Lần 1: kênh 2 → 3 (người 1). Tiếp tục với kênh 3."

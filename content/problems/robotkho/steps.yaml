@@ -56,6 +56,7 @@ steps:
       Với **ví dụ 2** (bản đồ `.#.` / `...`, lệnh `*U`), có bao nhiêu ô xuất phát?
       Hãy tự đếm trên giấy trước khi nhập.
     answer: "3"
+    verify: { input: "2 3 2\n.#.\n...\n*U\n" }
     hints:
       - "Lệnh cuối là U. Robot phải đứng ở ô nào trước lệnh U để đi lên được?"
       - "Trước lệnh U, robot phải ở (2, 1) hoặc (2, 3). Ô nào đi một bước (lệnh *) tới được hai ô đó?"

@@ -6,7 +6,6 @@ import { marked } from 'marked';
 import { TOPICS } from '../data/topics.js';
 
 const DIR = path.resolve('content/problems');
-const PUB = path.resolve('public/problems');
 const md = (s) => (s ? marked.parse(String(s)) : '');
 const mdInline = (s) => (s ? marked.parseInline(String(s)) : '');
 
@@ -67,10 +66,6 @@ export function loadProblems() {
       steps,
       totalWeight: steps.reduce((a, s) => a + (s.weight ?? 0), 0),
       template: template(spec.files),
-      testPackMb: (() => {
-        const z = path.join(PUB, slug, `${slug}-tests.zip`);
-        return fs.existsSync(z) ? +(fs.statSync(z).size / 1e6).toFixed(1) : null;
-      })(),
     };
   });
   return cache;

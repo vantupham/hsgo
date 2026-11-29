@@ -38,6 +38,7 @@ steps:
     prompt: |
       Với N = 3 và độ cao `2 1 2`, cần ít nhất bao nhiêu lượt in?
     answer: "3"
+    verify: { input: "3 0\n2 1 2\n" }
     hints:
       - "Thử bắt đầu bằng một lượt in phủ cả 3 ô."
       - "In [1..3] dày 1 → 1 1 1. Ô 1 và ô 3 còn thiếu 1 nhưng không liền nhau."
