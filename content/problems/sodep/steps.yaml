@@ -1,0 +1,88 @@
+id: sodep
+title: Số đẹp
+summary: Từ duyệt trâu tới một quan sát về chữ số hàng đơn vị, giúp đếm tới 10¹⁸ trong tích tắc.
+topics: [vao-ra, so-hoc]
+level: Chuẩn HSG
+files: { input: SODEP.INP, output: SODEP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      19
+      100
+      2026
+    out: |
+      1
+      9
+      202
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-n10.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Trong đoạn [1, 50] có bao nhiêu số đẹp?
+    answer: "4"
+    verify: { input: "1\n50\n" }
+    hints:
+      - "Liệt kê: 19, 28, …"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, Q ≤ 10.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000", "--maxQ", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm tính tổng chữ số của x."
+      - "Duyệt x từ 1 tới N, đếm các x có tổng chữ số chia hết cho 10. Tối đa 10 × 10⁶ × 7 phép tính."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt trâu: với mỗi x tính tổng chữ số rồi kiểm tra chia hết cho 10.
+
+  - id: quan-sat
+    type: choice
+    title: Quan sát
+    prompt: |
+      Xét 10 số liên tiếp 10k, 10k + 1, …, 10k + 9 (cùng các chữ số phía trước, chữ số hàng đơn vị chạy từ 0 tới 9).
+      Trong nhóm này có bao nhiêu số có tổng chữ số chia hết cho 10?
+    choices: ["Không có hoặc nhiều số, tùy k", "Đúng 1 số", "Đúng 2 số", "Luôn là số 10k"]
+    answer: 1
+    explain: "Gọi S là tổng các chữ số của k. Tổng chữ số của 10k + d là S + d với d = 0..9: mười số liên tiếp, nên đúng một số chia hết cho 10."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸, Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chia [0, N] thành các nhóm 10 số [10k, 10k + 9]: có N / 10 nhóm trọn vẹn, mỗi nhóm đúng một số đẹp."
+      - "Nhóm cuối [10·(N/10), N] có thể chưa đủ 10 số: duyệt trực tiếp tối đa 10 số đó."
+      - "Nhóm đầu [0, 9] chứa số 0 (tổng chữ số 0, chia hết cho 10) nhưng 0 không thuộc [1, N]: trừ đi 1."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm trong [0, N]: `N/10` nhóm trọn vẹn đóng góp `N/10` số đẹp; duyệt tay nhóm cuối (≤ 10 số); cuối cùng trừ 1 cho số 0.
+        Mỗi câu hỏi tốn khoảng 10 × 19 phép tính.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Quan sát "mỗi nhóm 10 số có đúng một số đẹp" đến từ đâu? Hãy viết cách bạn có thể tự phát hiện ra nó (gợi ý: in kết quả trâu với N nhỏ).

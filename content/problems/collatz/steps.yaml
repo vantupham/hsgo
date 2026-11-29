@@ -1,0 +1,90 @@
+id: collatz
+title: Dãy Collatz
+summary: Vòng lặp while và giá trị trung gian vượt int dù dữ liệu vào rất nhỏ.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: COLLATZ.INP, output: COLLATZ.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      6
+      1
+      27
+    out: |
+      8 16
+      0 1
+      111 9232
+    note: "Với n = 1, dãy đã ở 1: 0 bước."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với n = 7, file kết quả ghi gì? (số bước, giá trị lớn nhất)
+    answer: "16 52"
+    verify: { input: "1\n7\n" }
+    hints:
+      - "7 → 22 → 11 → 34 → 17 → 52 → …"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** n ≤ 1000, Q ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxN", "1000", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng vòng lặp `while (n != 1)`, mỗi lần đếm một bước và cập nhật giá trị lớn nhất."
+      - "Giá trị lớn nhất phải tính cả chính n ban đầu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng trực tiếp. Với n ≤ 1000, giá trị lớn nhất trên đường đi chỉ khoảng 250 000 nên `int` đủ.
+
+  - id: tran-so
+    type: choice
+    title: Giá trị lớn tới đâu?
+    prompt: |
+      Với n = 159487 ≤ 10⁶, giá trị lớn nhất trên đường đi là khoảng 1,7·10¹⁰. Dùng `int` thì chuyện gì xảy ra?
+    choices: ["Chương trình báo lỗi tràn số", "Giá trị bị tràn thành số sai (có thể âm) và chương trình cho kết quả sai hoặc lặp mãi", "Không sao, int tự mở rộng"]
+    answer: 1
+    explain: "Tràn số trong C++ không báo lỗi. 3n + 1 vượt 2,1·10⁹ sẽ thành số sai, dãy đi lạc và có thể không bao giờ về 1. Dùng long long."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** n ≤ 10⁶, Q ≤ 10⁵. Dữ liệu vào đều nhỏ hơn 10⁶, nhưng…
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000000", "--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thuật toán như subtask 1, nhưng giá trị trên đường đi vượt int."
+      - "Dùng long long cho biến đang biến đổi và cho giá trị lớn nhất."
+      - "Mỗi câu hỏi tối đa khoảng 500 bước: 10⁵ câu hỏi vẫn kịp. Đọc/ghi bằng scanf/printf."
+    solution:
+      file: full.cpp
+      text: |
+        Mô phỏng trực tiếp với `long long` là đủ (tối đa khoảng 500 bước mỗi câu hỏi).
+
+        **Mở rộng:** lời giải dưới đây còn **ghi nhớ kết quả**: tính sẵn `steps[n]` và `mx[n]` cho mọi n ≤ 10⁶ theo thứ tự tăng dần;
+        từ n chỉ cần đi tới khi gặp số nhỏ hơn n (đã tính xong). Kỹ thuật này sẽ quay lại ở chủ đề Quy hoạch động.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Dữ liệu vào nhỏ nhưng giá trị trung gian lại rất lớn. Lần sau bạn sẽ kiểm tra điều gì trước khi chọn kiểu dữ liệu?

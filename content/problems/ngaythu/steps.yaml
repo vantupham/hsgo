@@ -1,0 +1,118 @@
+id: ngaythu
+title: Ngày trong tuần
+summary: Đọc ngày dạng d/m/y, quy tắc năm nhuận, và đếm số năm nhuận bằng công thức thay vì vòng lặp.
+topics: [vao-ra, so-hoc]
+level: Nền tảng
+files: { input: NGAYTHU.INP, output: NGAYTHU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      01/01/2000
+      29/02/2000
+      1/3/2100
+    out: |
+      T7
+      T3
+      T2
+  - in: |
+      2
+      2/9/1945
+      31/12/1000000000
+    out: |
+      CN
+      CN
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-nhuan.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ngày 29/11/2026 là thứ mấy? Nhập đúng như file kết quả (T2 … T7 hoặc CN).
+    answer: "CN"
+    verify: { input: "1\n29/11/2026\n" }
+    hints:
+      - "Có thể đếm từ 01/01/2026. Năm 2026 không nhuận."
+      - "Hoặc dùng lịch trên điện thoại để kiểm tra, rồi nghĩ cách để máy tính làm điều đó."
+
+  - id: nam-nhuan
+    type: choice
+    title: Năm nhuận
+    prompt: |
+      Năm nào dưới đây **không** phải năm nhuận?
+    choices: ["2000", "2024", "2100", "2400"]
+    answer: 2
+    explain: "2100 chia hết cho 100 nhưng không chia hết cho 400. Điều kiện đúng: `(y % 4 == 0 && y % 100 != 0) || y % 400 == 0`."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 2000 ≤ năm ≤ 2100, Q ≤ 100.
+
+      Mẹo đọc ngày: `scanf("%d/%d/%d", &d, &m, &y)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--minY", "2000", "--maxY", "2100", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm số ngày từ 01/01/2000 tới ngày cần hỏi, rồi lấy phần dư khi chia cho 7."
+      - "Cộng 365 hoặc 366 cho mỗi năm trọn vẹn, rồi số ngày của các tháng trước, rồi d − 1."
+      - "Phần dư 0 ứng với thứ Bảy (như 01/01/2000), 1 là Chủ nhật, 2 là thứ Hai…"
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm số ngày kể từ 01/01/2000 rồi chia lấy dư cho 7. Cẩn thận tháng 2 của năm nhuận và năm 2100 không nhuận.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 1 ≤ năm ≤ 10⁵, Q ≤ 1000. Có cả những năm trước 2000.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxY", "100000", "--maxQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm ngược về trước năm 2000 dễ nhầm. Thay vào đó hãy chọn mốc 01/01/0001."
+      - "Ngày 01/01/0001 là thứ Hai (có thể tự suy ra từ 01/01/2000 là thứ Bảy)."
+      - "Vòng lặp qua tối đa 10⁵ năm cho mỗi câu hỏi: 10⁸ phép tính, vẫn kịp."
+    solution:
+      file: sub2.cpp
+      text: |
+        Chọn mốc 01/01/0001 (thứ Hai) để mọi khoảng cách đều dương, tránh chia lấy dư số âm. Cộng dồn từng năm như subtask 1.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** năm ≤ 10⁹, Q ≤ 10⁵. Vòng lặp theo năm quá chậm.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Trong các năm 1 … Y có bao nhiêu năm chia hết cho 4? cho 100? cho 400?"
+      - "Số năm nhuận trong 1 … Y là Y/4 − Y/100 + Y/400."
+      - "Số ngày của các năm trước năm y: 365·(y−1) + số năm nhuận trong 1 … y−1. Dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm năm nhuận bằng công thức bao hàm – loại trừ: Y/4 − Y/100 + Y/400. Tổng số ngày kể từ 01/01/0001
+        tính trong O(1), lớn tới khoảng 3,7·10¹¹ nên cần `long long`.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Chọn "mốc" tính toán khéo léo đã giúp bài này đơn giản hơn thế nào?

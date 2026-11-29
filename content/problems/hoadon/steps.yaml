@@ -1,0 +1,93 @@
+id: hoadon
+title: Hóa đơn VAT
+summary: Tính tiền với số lớn và làm tròn chính xác bằng số nguyên thay vì số thực.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: HOADON.INP, output: HOADON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      150 3
+      25 1
+    out: |
+      475 523
+    note: "Tiền hàng 475 đồng; kèm thuế 522,5 đồng, làm tròn lên 523."
+  - in: |
+      1
+      5 1
+    out: |
+      5 6
+    note: "5 đồng kèm 10% thuế là 5,5 đồng, làm tròn lên 6."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-double.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hóa đơn có một mặt hàng giá 25 đồng, số lượng 3. File kết quả cần ghi gì?
+    answer: "75 83"
+    verify: { input: "1\n25 3\n" }
+    hints:
+      - "Tiền hàng 75 đồng; thêm 10% là 82,5 đồng."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 100, pᵢ ≤ 1000, qᵢ ≤ 100.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100", "--maxP", "1000", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Tiền kèm thuế = S · 11 / 10. Có thể tránh số thực hoàn toàn."
+      - "Làm tròn x/10 tới số nguyên gần nhất (0,5 làm tròn lên) bằng số nguyên: (x + 5) / 10."
+      - "Vậy đáp án là (11·S + 5) / 10."
+    solution:
+      file: sub1.cpp
+      text: |
+        Không dùng số thực: làm tròn S·11/10 theo quy tắc 0,5 lên bằng `(11 * S + 5) / 10`.
+
+  - id: so-thuc
+    type: choice
+    title: Số thực có chính xác không?
+    prompt: |
+      Trong C++, `0.1 + 0.2 == 0.3` cho kết quả gì?
+    choices: ["true", "false", "Lỗi biên dịch"]
+    answer: 1
+    explain: "0,1 và 0,2 không biểu diễn chính xác trong hệ nhị phân, tổng là 0,30000000000000004. Với tiền tệ hoặc bài cần làm tròn chính xác, hãy tính bằng số nguyên (đơn vị nhỏ nhất)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, pᵢ ≤ 10⁹, qᵢ ≤ 10⁴, tiền hàng ≤ 10¹⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "pᵢ·qᵢ tới 10¹³ và tổng tới 10¹⁵: dùng long long, và nhân trong long long."
+      - "Nếu dùng `S * 1.1` với S cỡ 10¹⁵, số thực double chỉ chính xác khoảng 16 chữ số: kết quả có thể lệch 1 đồng."
+      - "11·S ≤ 1,1·10¹⁶ vẫn vừa long long, nên công thức số nguyên vẫn dùng được."
+    solution:
+      file: full.cpp
+      text: |
+        Giữ công thức số nguyên `(11 * S + 5) / 10` với `long long`. Lời giải dùng `llround(S * 1.1)`
+        cho kết quả đúng với số nhỏ nhưng sai với một số tổng lớn: số double gần 1,1 nhất lớn hơn 1,1 một chút,
+        nên với tổng cỡ 10¹⁵ có phần lẻ đúng ,4 đồng, sai số đẩy lên ,5 và bị làm tròn lên.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi nào nên tránh số thực? Ghi lại mẹo làm tròn bằng số nguyên.

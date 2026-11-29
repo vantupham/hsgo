@@ -1,0 +1,115 @@
+id: tamgiac
+title: Phân loại tam giác
+summary: Rẽ nhánh đúng thứ tự, tam giác suy biến, và bình phương tràn cả long long.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: TAMGIAC.INP, output: TAMGIAC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 4 5
+      2 2 2
+      5 3 5
+      1 2 3
+      4 5 6
+    out: |
+      VUONG
+      DEU
+      CAN
+      KHONG
+      THUONG
+    note: "1 + 2 = 3 nên bộ (1, 2, 3) không tạo thành tam giác."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1-int.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-suy-bien.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với bộ `13 5 12`, cần in gì?
+    answer: "VUONG"
+    verify: { input: "1\n13 5 12\n" }
+    hints:
+      - "Sắp xếp lại ba cạnh trước khi kiểm tra: 5, 12, 13."
+
+  - id: thu-tu
+    type: choice
+    title: Thứ tự kiểm tra
+    prompt: |
+      Vì sao nên kiểm tra "có phải tam giác không" **trước** các loại khác?
+    choices:
+      - "Vì bộ 1 1 2 có hai cạnh bằng nhau nhưng không phải tam giác, nếu kiểm tra cân trước sẽ in sai CAN"
+      - "Vì kiểm tra tam giác chạy nhanh hơn"
+      - "Thứ tự không quan trọng"
+    answer: 0
+    explain: "Các điều kiện đều, cân, vuông chỉ có nghĩa khi ba đoạn đã tạo thành tam giác. Đặt kiểm tra KHONG lên đầu chuỗi if … else if."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** a, b, c ≤ 1000, Q ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxS", "1000", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp ba cạnh tăng dần thành x ≤ y ≤ z: khi đó chỉ cần kiểm tra x + y > z."
+      - "Tổng hai cạnh **bằng** cạnh thứ ba thì không phải tam giác (ba điểm thẳng hàng)."
+      - "Tam giác vuông: x² + y² = z² với z là cạnh lớn nhất."
+    solution:
+      file: sub1-int.cpp
+      text: |
+        Sắp xếp ba cạnh, rồi một chuỗi if … else if theo thứ tự: KHONG, DEU, CAN, VUONG, THUONG.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** a, b, c ≤ 10⁹, Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxS", "1000000000", "--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "z² có thể tới 10¹⁸, vượt int."
+      - "Dùng long long cho cạnh và bình phương; đọc bằng scanf."
+    solution:
+      file: sub2.cpp
+      text: |
+        Như subtask 1, nhưng dùng `long long`: bình phương ≤ 10¹⁸ và tổng hai bình phương ≤ 2·10¹⁸ vẫn vừa.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** a, b, c ≤ 10¹⁸. Bình phương có thể tới 10³⁶, vượt cả long long.
+    samples: [1]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tràn số không báo lỗi: kết quả bị 'quay vòng' và có thể vô tình bằng nhau."
+      - "GCC/Clang có kiểu `__int128` (tới ≈ 1,7·10³⁸), đủ chứa bình phương của 10¹⁸."
+      - "Ép kiểu trước khi nhân: `(__int128)x * x`. Tổng x + y vẫn vừa long long (≤ 2·10¹⁸)."
+    solution:
+      file: full.cpp
+      text: |
+        Tính bình phương bằng `__int128`. Chú ý: dùng long long thì phép so sánh tràn số vẫn đúng với tam giác vuông thật,
+        nhưng **sai** với một số tam giác thường (tổng bình phương trùng nhau sau khi tràn), nên bộ test có những trường hợp đó.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao tràn số nguy hiểm hơn lỗi biên dịch? Làm sao bạn phát hiện nó khi tự kiểm tra?

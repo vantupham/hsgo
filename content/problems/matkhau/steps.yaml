@@ -1,0 +1,119 @@
+id: matkhau
+title: Kiểm tra mật khẩu
+summary: Đọc cả dòng có dấu cách bằng getline, phân loại ký tự, và cái bẫy getline ngay sau cin.
+topics: [vao-ra, xau]
+level: Nền tảng
+files: { input: MATKHAU.INP, output: MATKHAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      abc
+      Abcdef12!
+      Hcm_2026
+    out: |
+      1
+      5
+      5
+  - in: |
+      2
+      Mat khau 2026
+      a b
+    out: |
+      4
+      1
+    note: "Dấu cách không phải ký tự đặc biệt. `Mat khau 2026` dài 13, có chữ thường, chữ hoa, chữ số: 4 điểm."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  loi-cin.cpp: { pass: [sub1], fail: [sub2] }
+  loi-getline.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mật khẩu `P@ss word` được mấy điểm?
+    answer: "4"
+    verify: { input: "1\nP@ss word\n" }
+    hints:
+      - "Đếm độ dài, tính cả dấu cách."
+      - "Có chữ số nào không?"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** không có dấu cách, Q ≤ 100, mỗi mật khẩu dài ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxQ", "100", "--maxLen", "100", "--noSpace"]
+    time_limit_ms: 1000
+    hints:
+      - "Không có dấu cách nên đọc bằng `cin >> s` là đủ."
+      - "Dùng các hàm `islower`, `isupper`, `isdigit` trong `<cctype>`; còn lại là ký tự đặc biệt."
+      - "Mỗi tiêu chí là một biến bool; điểm = tổng các bool (true = 1)."
+    solution:
+      file: full.cpp
+      text: |
+        Duyệt từng ký tự, bật các cờ chữ thường / chữ hoa / chữ số / đặc biệt. Điểm là số cờ bật cộng thêm 1 nếu độ dài ≥ 8.
+
+  - id: doc-dong
+    type: choice
+    title: Đọc dòng có dấu cách
+    prompt: |
+      File có dòng đầu `2`, rồi hai dòng `Mat khau` và `Hcm_2026`. Đoạn code sau đọc được gì vào s ở lần lặp đầu tiên?
+      ```cpp
+      int q; cin >> q;
+      while (q--) { string s; getline(cin, s); ... }
+      ```
+    choices: ["`Mat khau`", "`Mat`", "Xâu rỗng", "`2`"]
+    answer: 2
+    explain: "`cin >> q` dừng ngay sau số 2, để lại ký tự xuống dòng. getline đầu tiên đọc phần còn lại của dòng đó: xâu rỗng. Cần gọi thêm `getline(cin, s)` (hoặc `cin.ignore()`) một lần sau khi đọc Q."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 1000, mỗi mật khẩu dài ≤ 1000, **có thể có dấu cách**.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxQ", "1000", "--maxLen", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "`cin >> s` dừng ở dấu cách: phải đọc cả dòng bằng `getline(cin, s)`."
+      - "Nhớ bỏ ký tự xuống dòng còn sót sau khi đọc Q."
+      - "Dấu cách không tính là ký tự đặc biệt."
+    solution:
+      file: full.cpp
+      text: |
+        Đọc Q bằng `cin`, gọi `getline` một lần để bỏ phần cuối dòng, rồi đọc từng mật khẩu bằng `getline`.
+        Bỏ ký tự `\r` cuối dòng nếu có (file soạn trên Windows).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁵, tổng độ dài ≤ 2·10⁶.
+    samples: [1, 2]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxQ", "100000", "--maxTotal", "2000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thuật toán không đổi; chỉ cần đọc/ghi nhanh."
+      - "Thêm `ios::sync_with_stdio(false); cin.tie(nullptr);` và in `'\\n'` thay cho `endl`."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng lời giải, kèm tăng tốc nhập/xuất của iostream.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ghi lại quy tắc: khi nào dùng `cin >>`, khi nào dùng `getline`, và cần chú ý gì khi dùng chung.
