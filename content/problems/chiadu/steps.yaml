@@ -1,0 +1,114 @@
+id: chiadu
+title: Đoán sĩ số
+summary: Ghép lần lượt từng điều kiện chia dư (thặng dư Trung Hoa); khi các mᵢ có ước chung phải kiểm tra điều kiện có nghiệm.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: CHIADU.INP, output: CHIADU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      3 2
+      5 3
+      7 2
+    out: |
+      23
+    note: "23 = 3 · 7 + 2 = 5 · 4 + 3 = 7 · 3 + 2."
+  - in: |
+      2
+      4 1
+      6 2
+    out: |
+      -1
+    note: "x chia 4 dư 1 thì x lẻ, nhưng x chia 6 dư 2 thì x chẵn."
+  - in: |
+      2
+      1000000000 999999999
+      999999999 0
+    out: |
+      999999999
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub2], fail: [sub3] }
+  loi-vo-nghiem.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Xếp hàng 4 thừa 1, xếp hàng 6 thừa 3. Sĩ số nhỏ nhất là bao nhiêu?
+    answer: "9"
+    verify: { input: "2\n4 1\n6 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** BCNN các mᵢ ≤ 10⁶. Thử lần lượt x = 0, 1, 2, …
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Nếu x thỏa mãn thì x + BCNN cũng thỏa mãn. Vậy nếu có nghiệm, nghiệm nhỏ nhất nhỏ hơn BCNN: thử x từ 0 tới BCNN − 1, không thấy thì in −1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử hết trong một chu kỳ BCNN: dùng làm lời giải trâu.
+
+  - id: ghep
+    type: choice
+    title: Ghép hai điều kiện
+    prompt: |
+      Đã biết x ≡ a (mod M). Viết x = a + M · t. Điều kiện x ≡ r (mod m) trở thành:
+    choices: ["M · t ≡ r − a (mod m)", "t ≡ r (mod m)", "M · t ≡ r (mod a)", "a · t ≡ r − M (mod m)"]
+    answer: 0
+    explain: "Thay x = a + M · t vào x ≡ r (mod m) được M · t ≡ r − a. Khi gcd(M, m) = 1, t = (r − a) · M⁻¹ mod m. Khi g = gcd(M, m) > 1, phải có g chia hết r − a (nếu không thì vô nghiệm), rồi chia cả hai vế cho g."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** các mᵢ đôi một nguyên tố cùng nhau (luôn có nghiệm).
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--coprime"]
+    time_limit_ms: 1000
+    hints:
+      - "Bắt đầu a = 0, M = 1. Với mỗi (m, r): tìm t = (r − a) · M⁻¹ mod m (nghịch đảo bằng Euclid mở rộng), rồi a = a + M · t, M = M · m."
+      - "(r − a) có thể âm: lấy theo mod m bằng ((r − a % m) % m + m) % m. Mọi tích đều < 10¹⁸ vì M · m không vượt BCNN."
+    solution:
+      file: sub2.cpp
+      text: |
+        Thặng dư Trung Hoa cho modulo nguyên tố cùng nhau: O(N log m).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** các mᵢ có thể có ước chung; hệ có thể vô nghiệm.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "g = gcd(M, m). Nếu (r − a) mod m không chia hết cho g thì in −1."
+      - "Chia cho g: (M / g) · t ≡ (r − a) / g (mod m / g), giải như subtask 2 với modulo m / g."
+      - "Modulo mới là BCNN = M · (m / g)."
+    solution:
+      file: full.cpp
+      text: |
+        Ghép tổng quát: O(N log m).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải trâu ở subtask 1 vừa tìm nghiệm vừa phát hiện vô nghiệm. Bạn đã dùng nó để kiểm tra lời giải ghép trên những hệ nào (có ước chung, vô nghiệm, m = 1, …)?

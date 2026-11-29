@@ -1,0 +1,85 @@
+id: demnt
+title: Số ước nguyên tố
+summary: Sàng đếm ω(n) — mỗi số nguyên tố p cộng 1 cho mọi bội của nó; nhanh hơn hẳn phân tích từng số.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: DEMNT.INP, output: DEMNT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      30
+    out: |
+      1 16 12 1 0 0 0 0 0
+    note: "Chỉ có 30 = 2 · 3 · 5 có ba ước nguyên tố; số 1 không có ước nguyên tố nào."
+  - in: |
+      20000000
+    out: |
+      1 1271339 4899326 7187515 4912636 1536136 187066 5971 10
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-so-mu.cpp: { fail: [sub1] }
+  loi-mot.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 12. Viết dòng kết quả (9 số cách nhau một dấu cách).
+    answer: "1 8 3 0 0 0 0 0 0"
+    verify: { input: "12\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵. Phân tích từng số.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng lại cách phân tích thừa số của bài Phân tích thừa số nguyên tố, nhưng chỉ đếm số ước nguyên tố khác nhau (không đếm số mũ)."
+      - "Đừng quên n = 1 (ω(1) = 0)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Phân tích từng số: O(N √N).
+
+  - id: sang-dem
+    type: choice
+    title: Sàng đếm
+    prompt: |
+      Duyệt p tăng dần từ 2, w[] ban đầu toàn 0. Khi gặp p mà w[p] vẫn bằng 0, vì sao p chắc chắn là số nguyên tố?
+    choices: ["Mọi số nguyên tố nhỏ hơn p đã cộng vào w của các bội của chúng; w[p] = 0 nghĩa là không số nguyên tố nhỏ hơn nào chia hết p", "Vì p lẻ", "Vì w[p] = 0 nghĩa là p không có ước", "Không chắc chắn, phải kiểm tra lại bằng thử ước"]
+    answer: 0
+    explain: "Đây là ý của sàng Eratosthenes, chỉ thay việc 'gạch' bằng 'cộng 1'. Mỗi p nguyên tố chạm tới N / p bội, tổng cộng N · (1/2 + 1/3 + 1/5 + …) ≈ N · log log N phép cộng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁷. Sàng một lần, mảng `unsigned char w[20000001]`.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "for p = 2..N: nếu w[p] == 0 thì với mọi j = p, 2p, 3p, … ≤ N: w[j]++."
+      - "Rồi đếm: dem[w[i]]++ với i = 1..N (w[1] = 0)."
+      - "Mảng char (1 byte mỗi số) đủ vì ω(n) ≤ 8; mảng int sẽ tốn 80 MB."
+    solution:
+      file: full.cpp
+      text: |
+        Sàng đếm ω: O(N log log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Sàng đếm này chỉ cộng 1 cho mỗi ước nguyên tố. Muốn tính Ω(n) (đếm cả số mũ: Ω(8) = 3) bằng sàng, bạn cần sửa gì?

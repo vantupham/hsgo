@@ -1,0 +1,83 @@
+id: hoanhao
+title: Số hoàn hảo
+summary: Sàng tổng ước — mỗi i cộng mình vào các bội của nó; tổng số bước là chuỗi điều hòa N · ln N.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: HOANHAO.INP, output: HOANHAO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      30
+    out: |
+      23 2 5
+    note: "Hai số hoàn hảo 6 và 28; năm số dư 12, 18, 20, 24, 30."
+  - in: |
+      10000000
+    out: |
+      7523259 4 2476737
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-gom-n.cpp: { fail: [sub1] }
+  loi-chinh-phuong.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 12. Viết dòng kết quả (ba số cách nhau một dấu cách).
+    answer: "10 1 1"
+    verify: { input: "12\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁴. Tính s(n) cho từng n.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "10000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tổng mọi ước (duyệt theo cặp tới √n, cẩn thận số chính phương), rồi trừ đi chính n."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tổng ước từng số: O(N √N).
+
+  - id: dieu-hoa
+    type: choice
+    title: Sàng tổng ước nhanh cỡ nào?
+    prompt: |
+      Với mỗi i từ 1 tới N, cộng i vào mọi bội 2i, 3i, … ≤ N. Tổng số phép cộng xấp xỉ:
+    choices: ["N · ln N (khoảng 1.6 · 10⁸ với N = 10⁷)", "N²", "N · √N", "N"]
+    answer: 0
+    explain: "i có khoảng N / i bội không vượt N. Tổng N / 1 + N / 2 + … + N / N = N · (1 + 1/2 + … + 1/N) ≈ N · ln N. Chuỗi điều hòa tăng rất chậm: ln(10⁷) ≈ 16."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁷. Sàng tổng ước thật sự cho mọi số tới N.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Mảng `int s[10000001]` toàn cục. Với i = 1..N / 2: cho j = 2i, 3i, … ≤ N làm s[j] += i (bắt đầu từ 2i để không cộng chính j)."
+      - "s(n) < 4.5 · n với n ≤ 10⁷ nên int là đủ."
+    solution:
+      file: full.cpp
+      text: |
+        Sàng tổng ước: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trong 10⁷ số đầu tiên chỉ có 4 số hoàn hảo (6, 28, 496, 8128). Bạn có thể dùng mảng s của bài này để tìm các cặp số thân thiết (a ≠ b, s(a) = b, s(b) = a) như thế nào?

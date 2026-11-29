@@ -1,0 +1,90 @@
+id: thaplt
+title: Tháp lũy thừa
+summary: Hạ số mũ b^c theo modulo p − 1 nhờ định lý Fermat nhỏ; riêng trường hợp p chia hết a thì đáp án là 0.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: THAPLT.INP, output: THAPLT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      2 3 2 7
+      4 3 1 2
+      3 5 1 2
+    out: |
+      1
+      0
+      1
+    note: "2^(3^2) = 2⁹ = 512 = 7 · 73 + 1. 4³ chẵn nên chia 2 dư 0."
+  - in: |
+      1
+      123456789 987654321 1000000000000000000 998244353
+    out: |
+      541106294
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chia-het.cpp: { fail: [sub1] }
+  loi-mod-p.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính 3^(2^3) mod 5.
+    answer: "1"
+    verify: { input: "1\n3 2 3 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 1000, b^c ≤ 10⁶. Tính số mũ E = b^c trực tiếp.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Nhân b với chính nó c lần được E (không quá 10⁶), rồi dùng lũy thừa nhanh a^E mod p của bài Lũy thừa theo modulo."
+      - "a tới 10¹⁸: lấy a % p trước khi nhân."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tính thẳng số mũ, rồi lũy thừa nhanh.
+
+  - id: fermat
+    type: choice
+    title: Hạ số mũ
+    prompt: |
+      p nguyên tố, p không chia hết a. Theo định lý Fermat nhỏ a^(p−1) ≡ 1 (mod p). Vậy a^E mod p bằng:
+    choices: ["a^(E mod (p − 1)) mod p", "a^(E mod p) mod p", "a^(E / (p − 1)) mod p", "(a mod p)^E, không rút gọn được E"]
+    answer: 0
+    explain: "Viết E = k · (p − 1) + r thì a^E = (a^(p−1))^k · a^r ≡ 1^k · a^r. Chu kỳ là p − 1, không phải p. Nhưng nếu p chia hết a thì a^E ≡ 0 với mọi E ≥ 1, còn công thức trên có thể cho a^0 = 1 khi r = 0."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** a, b, c ≤ 10¹⁸, Q ≤ 10⁵. Tính E mod (p − 1) bằng lũy thừa nhanh theo modulo p − 1.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "E mod (p − 1) = (b mod (p − 1))^c mod (p − 1): gọi luyThua(b, c, p − 1). Với p = 2 thì modulo là 1 và mọi số dư bằng 0 — hàm luyThua phải trả về 1 % m."
+      - "Trước hết: nếu a % p == 0 thì in 0 (vì b^c ≥ 1)."
+    solution:
+      file: full.cpp
+      text: |
+        Hai lần lũy thừa nhanh: O(log c + log p) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu p không phải số nguyên tố (ví dụ p = 10⁹), định lý Fermat không dùng được. Bạn có biết định lý nào tổng quát hơn (gợi ý: hàm Euler φ của bài Phân số tối giản)? Nó cần thêm điều kiện gì?

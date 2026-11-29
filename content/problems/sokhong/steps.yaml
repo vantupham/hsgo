@@ -1,0 +1,120 @@
+id: sokhong
+title: Số 0 tận cùng
+summary: Công thức Legendre cho số mũ của p trong N!; với cơ số B = Π pᵉ, đáp án là min ⌊v_p / e⌋. Chia N dần cho p để không tràn.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: SOKHONG.INP, output: SOKHONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      10 10
+      1000000000000000000 10
+    out: |
+      2
+      249999999999999995
+    note: "10! = 3628800."
+  - in: |
+      3
+      5 2
+      0 7
+      1000000000000000000 999983
+    out: |
+      3
+      0
+      1000018000324
+    note: "5! = 120 = 1111000 (cơ số 2); 0! = 1."
+  - in: |
+      2
+      5 4
+      12 12
+    out: |
+      1
+      5
+    note: "5! = 120 = 1320 (cơ số 4): mỗi chữ số 0 cần hai thừa số 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tran.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mu.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      100! có bao nhiêu chữ số 0 tận cùng trong hệ thập phân?
+    answer: "24"
+    verify: { input: "1\n100 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** B = 10.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--ten"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi chữ số 0 tận cùng là một thừa số 10 = 2 · 5. Trong N! thừa số 2 nhiều hơn thừa số 5, nên chỉ cần đếm thừa số 5."
+      - "Số bội của 5 là ⌊N/5⌋, mỗi bội của 25 cho thêm một thừa số 5, bội của 125 thêm một nữa, …"
+      - "Không tính 5ᵏ (dễ tràn): lặp n = n / 5; dem += n cho tới khi n = 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm thừa số 5: O(log N).
+
+  - id: legendre
+    type: choice
+    title: Cơ số không nguyên tố
+    prompt: |
+      B = 12 = 2² · 3. N! có 10 thừa số 2 và 4 thừa số 3. Có bao nhiêu chữ số 0 tận cùng trong cơ số 12?
+    choices: ["4 = min(⌊10 / 2⌋, ⌊4 / 1⌋)", "5", "10", "4 vì min(10, 4) = 4, không cần chia"]
+    answer: 0
+    explain: "Mỗi chữ số 0 cần một thừa số 12, tức hai thừa số 2 và một thừa số 3. Có ⌊10 / 2⌋ = 5 cặp thừa số 2 và 4 thừa số 3: đủ cho 4 lần. Phương án cuối ra cùng con số nhưng sai cách: với B = 4 nó sẽ sai."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** B là số nguyên tố (tới 10⁶). Viết hàm `soMu(n, p)` = số mũ của p trong n!.
+    samples: [2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--prime"]
+    time_limit_ms: 1000
+    hints:
+      - "Công thức Legendre: ⌊n/p⌋ + ⌊n/p²⌋ + ⌊n/p³⌋ + …"
+      - "Với p = 999983 và n = 10¹⁸, p³ ≈ 10¹⁸ vẫn ≤ n; nếu vòng lặp nhân tiếp ra p⁴ thì tràn. Chia n cho p dần (n = n / p; v += n) thì không bao giờ tràn."
+    solution:
+      file: full.cpp
+      text: |
+        Legendre bằng phép chia liên tiếp: O(log N).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** B bất kỳ tới 10⁶. Phân tích B thành thừa số nguyên tố.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Phân tích B = Π pᵉ bằng cách thử ước tới √B (bài Phân tích thừa số nguyên tố)."
+      - "Đáp án = min theo mọi p của ⌊soMu(N, p) / e⌋."
+    solution:
+      file: full.cpp
+      text: |
+        Phân tích B + Legendre: O(√B + log N · số ước nguyên tố của B) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở subtask 1 ta bỏ qua thừa số 2 vì "chắc chắn nhiều hơn". Với cơ số B tổng quát, thừa số nào là "nút thắt" thì không đoán trước được. Hãy tìm một B mà nút thắt là thừa số nhỏ nhất của nó.
