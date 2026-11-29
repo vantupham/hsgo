@@ -1,36 +1,65 @@
 // Web Worker: chạy một chương trình .wasm đã biên dịch với hệ thống file ảo.
 // Mỗi lần chạy dùng một worker mới; luồng chính huỷ worker nếu quá thời gian.
-import { WASI, File, OpenFile, ConsoleStdout, PreopenDirectory } from '@bjorn3/browser_wasi_shim';
+import { WASI, File, OpenFile, ConsoleStdout, PreopenDirectory, wasi as W } from '@bjorn3/browser_wasi_shim';
 
-const MAX_TEXT = 1 << 20; // giữ tối đa 1 MB cho stdout/stderr
+// Bản gốc của browser_wasi_shim cấp phát lại và chép TOÀN BỘ file ở mỗi lần ghi thêm (O(n²)):
+// in 10^5 dòng mất vài giây. Thay bằng bộ đệm tăng gấp đôi (O(n) tổng cộng).
+OpenFile.prototype.fd_write = function (data) {
+  const f = this.file;
+  if (f.readonly) return { ret: W.ERRNO_BADF, nwritten: 0 };
+  const pos = Number(this.file_pos);
+  const end = pos + data.byteLength;
+  if (end > f.data.byteLength) {
+    let buf = f._hsgoBuf;
+    if (!buf || buf.buffer !== f.data.buffer || end > buf.byteLength) {
+      const grown = new Uint8Array(Math.max(end, (buf?.byteLength ?? 0) * 2, 1 << 16));
+      grown.set(f.data);
+      buf = grown;
+      f._hsgoBuf = grown;
+    }
+    f.data = buf.subarray(0, end);
+  }
+  f.data.set(data, pos);
+  this.file_pos = BigInt(end);
+  return { ret: 0, nwritten: data.byteLength };
+};
 
-function collector() {
-  const dec = new TextDecoder();
-  let text = '';
+const MAX_TEXT = 1 << 20;        // stdout/stderr hiển thị: tối đa 1 MB
+const MAX_CAPTURE = 64 << 20;    // khi cần lấy toàn bộ stdout (bộ sinh test): tối đa 64 MB
+
+function collector(limit) {
+  const chunks = [];
+  let size = 0;
   let truncated = false;
   return {
     write(buf) {
-      if (text.length < MAX_TEXT) text += dec.decode(buf, { stream: true });
-      else truncated = true;
+      if (size + buf.length > limit) { truncated = true; buf = buf.subarray(0, Math.max(0, limit - size)); }
+      if (buf.length) { chunks.push(buf.slice()); size += buf.length; }
     },
-    get text() { return truncated ? text + '\n…(đã cắt bớt)' : text; },
+    get text() {
+      const all = new Uint8Array(size);
+      let o = 0;
+      for (const c of chunks) { all.set(c, o); o += c.length; }
+      const t = new TextDecoder().decode(all);
+      return truncated ? t + '\n…(đã cắt bớt)' : t;
+    },
   };
 }
 
 self.onmessage = async ({ data }) => {
-  const { module, files = {}, stdin = '', memoryLimitMb = 256 } = data;
+  const { module, files = {}, stdin = '', args = [], memoryLimitMb = 256, captureStdout = false } = data;
   const enc = new TextEncoder();
   const inputNames = new Set(Object.keys(files));
   const dir = new PreopenDirectory('.', Object.entries(files).map(([n, t]) => [n, new File(enc.encode(t))]));
-  const out = collector();
-  const err = collector();
+  const out = collector(captureStdout ? MAX_CAPTURE : MAX_TEXT);
+  const err = collector(MAX_TEXT);
   const fds = [
     new OpenFile(new File(enc.encode(stdin))),
     new ConsoleStdout((b) => out.write(b)),
     new ConsoleStdout((b) => err.write(b)),
     dir,
   ];
-  const wasi = new WASI(['main'], [], fds, { debug: false });
+  const wasi = new WASI(['main', ...args.map(String)], [], fds, { debug: false });
   let inst;
   try {
     inst = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi.wasiImport });

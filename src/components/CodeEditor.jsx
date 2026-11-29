@@ -24,6 +24,9 @@ const baseTheme = EditorView.theme({
 /**
  * Trình soạn C++ (CodeMirror 6), tự đổi giao diện theo chế độ sáng/tối của trang.
  * Ctrl/Cmd + Enter gọi onRun.
+ * Trình soạn KHÔNG bị điều khiển từ ngoài: `value` chỉ là nội dung ban đầu.
+ * Muốn nạp nội dung khác (đổi bài, khôi phục mẫu) thì đổi `key` để tạo lại trình soạn.
+ * (Điều khiển hai chiều gây vòng lặp vô hạn khi người dùng xoá rồi dán thật nhanh.)
  */
 export default function CodeEditor({ value, onChange, onRun, minHeight = '420px' }) {
   const host = useRef(null);
@@ -57,14 +60,6 @@ export default function CodeEditor({ value, onChange, onRun, minHeight = '420px'
     window.addEventListener('hsgo-theme', sync);
     return () => { window.removeEventListener('hsgo-theme', sync); v.destroy(); };
   }, []);
-
-  // Nạp mã mới từ bên ngoài (ví dụ chọn bài mẫu khác)
-  useEffect(() => {
-    const v = view.current;
-    if (v && value !== v.state.doc.toString()) {
-      v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
-    }
-  }, [value]);
 
   return (
     <div ref={host} class="overflow-hidden rounded-xl border border-line" style={{ minHeight, height: minHeight }} />

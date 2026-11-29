@@ -1,6 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { TOPICS } from '../data/topics.js';
+import { topicsWithCounts, loadProblems } from '../lib/problems.js';
+import ProblemCard from '../components/ProblemCard.astro';
+import ProgressScript from '../components/ProgressScript.astro';
+const TOPICS = topicsWithCounts();
+const problems = loadProblems();
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const steps = [
   { t: 'Đọc hiểu', d: 'Tính tay một test nhỏ, trả lời câu hỏi về đề.' },
@@ -14,7 +18,7 @@ const steps = [
   <section class="grid items-center gap-10 py-6 lg:grid-cols-[1.2fr_1fr]">
     <div class="space-y-5">
       <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
-        <span class="h-1.5 w-1.5 rounded-full bg-warn"></span> Đang xây dựng · giai đoạn 0
+        <span class="h-1.5 w-1.5 rounded-full bg-warn"></span> Đang xây dựng · {problems.length} bài đầu tiên
       </span>
       <h1 class="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
         Luyện thi HSG Tin học<br /><span class="text-accent">từng bước, từng subtask</span>
@@ -23,7 +27,7 @@ const steps = [
         Mỗi bài được chia thành các bậc nhỏ như cách đề thi chia subtask. Viết C++, chấm ngay trên trình duyệt, không cần cài đặt.
       </p>
       <div class="flex flex-wrap gap-3">
-        <a href={`${base}thu-nghiem/`} class="btn btn-primary">Thử bộ chấm C++</a>
+        <a href={`${base}bai/`} class="btn btn-primary">Bắt đầu luyện tập</a>
         <a href="#chu-de" class="btn btn-ghost">Xem 14 chủ đề</a>
       </div>
     </div>
@@ -45,6 +49,11 @@ const steps = [
     </div>
   </section>
 
+  <section class="py-6">
+    <div class="mb-6"><h2 class="text-2xl font-bold tracking-tight">Bài mới</h2><p class="text-muted">Viết lại từ ý tưởng đề thi thành phố, chia nhỏ theo từng subtask.</p></div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard p={p} />)}</div>
+  </section>
+
   <section id="chu-de" class="scroll-mt-20 py-10">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-2">
       <div>
@@ -54,17 +63,20 @@ const steps = [
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {TOPICS.map((t) => (
-        <div class="card group p-5 transition-colors hover:border-accent">
+        <a href={`${base}chu-de/${t.slug}/`} class="card group block p-5 transition-colors hover:border-accent">
           <div class="mb-2 flex items-center justify-between">
             <span class="font-mono text-xs text-muted">Chủ đề {String(t.n).padStart(2, '0')}</span>
-            <span class="rounded-md bg-surface-2 px-2 py-0.5 text-xs text-muted">Sắp có</span>
+            {t.problems.length > 0
+              ? <span class="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">{t.problems.length} bài</span>
+              : <span class="rounded-md bg-surface-2 px-2 py-0.5 text-xs text-muted">Sắp có</span>}
           </div>
-          <h3 class="font-semibold">{t.name}</h3>
+          <h3 class="font-semibold group-hover:text-accent">{t.name}</h3>
           <p class="mt-1 text-sm text-muted">{t.skills}</p>
-          <div class="mt-4 h-1.5 rounded-full bg-surface-2"><div class="h-full w-0 rounded-full bg-accent"></div></div>
-          <div class="mt-1 text-xs text-muted">0 / 30 bài</div>
-        </div>
+          <div class="mt-4 h-1.5 rounded-full bg-surface-2"><div class="h-full rounded-full bg-accent" style={`width:${(t.problems.length / 30) * 100}%`}></div></div>
+          <div class="mt-1 text-xs text-muted">{t.problems.length} / 30 bài</div>
+        </a>
       ))}
     </div>
   </section>
+  <ProgressScript />
 </Base>

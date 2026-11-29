@@ -1,0 +1,170 @@
+id: robotkho
+title: Robot kho hàng
+summary: Đi ngược chuỗi lệnh trên tập ô, rồi tăng tốc bằng bitset.
+topics: [de-quy-quay-lui, quy-hoach-dong, ctdl-nang-cao]
+level: Nâng cao
+files: { input: ROBOTKHO.INP, output: ROBOTKHO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 3 2
+      .#.
+      ...
+      RU
+    out: |
+      1
+    note: "Chỉ có thể xuất phát từ ô (2, 2): sang phải tới (2, 3), lên trên tới (1, 3)."
+  - in: |
+      2 3 2
+      .#.
+      ...
+      *U
+    out: |
+      3
+    note: "Có thể xuất phát từ (1, 1), (1, 3) hoặc (2, 2)."
+  - in: |
+      4 5 4
+      ..#..
+      .....
+      .#.#.
+      .....
+      RDLU
+    out: |
+      2
+    note: "Robot đi một vòng ô vuông 2×2; chỉ có hai khối 2×2 toàn ô trống."
+  - in: |
+      4 5 4
+      ..#..
+      .....
+      .#.#.
+      .....
+      R*UL
+    out: |
+      7
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với **ví dụ 2** (bản đồ `.#.` / `...`, lệnh `*U`), có bao nhiêu ô xuất phát?
+      Hãy tự đếm trên giấy trước khi nhập.
+    answer: "3"
+    hints:
+      - "Lệnh cuối là U. Robot phải đứng ở ô nào trước lệnh U để đi lên được?"
+      - "Trước lệnh U, robot phải ở (2, 1) hoặc (2, 3). Ô nào đi một bước (lệnh *) tới được hai ô đó?"
+
+  - id: chieu-di
+    type: choice
+    title: Đi xuôi hay đi ngược?
+    prompt: |
+      Bài hỏi về ô **xuất phát**. Nếu biết tập ô robot có thể đứng **trước lệnh cuối cùng**, ta suy ra được gì?
+    choices:
+      - "Không suy ra được gì về ô xuất phát"
+      - "Suy ra được tập ô có thể đứng trước lệnh áp chót, rồi lùi dần về đầu chuỗi"
+      - "Chỉ suy ra được ô kết thúc"
+    answer: 1
+    explain: "Ô c hợp lệ trước lệnh k nếu c trống và có một hướng hợp với lệnh k đưa c tới một ô hợp lệ trước lệnh k+1. Đi ngược từ cuối chuỗi về đầu, tập cuối cùng thu được chính là các ô xuất phát."
+
+  - id: tao-test
+    type: testcase
+    title: Tự tạo test
+    prompt: |
+      Hãy viết một test có **R, C ≤ 3**, **M ≤ 3**, **không có `*`**, bản đồ có ít nhất một ô trống, mà đáp án là `0`.
+    validator_args: ["--maxRC", "3", "--maxM", "3", "--noStar"]
+    target: "0"
+    hints:
+      - "Robot có thể bị chặn bởi kệ hàng hoặc bởi biên kho."
+      - "Kho 1 × 1 và lệnh 'R' là một ý tưởng."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C, M ≤ 50, **không có `*`**.
+    samples: [1, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxRC", "50", "--maxM", "50", "--noStar"]
+    time_limit_ms: 1000
+    hints:
+      - "Không có `*` thì từ một ô xuất phát, đường đi được xác định duy nhất."
+      - "Thử mọi ô trống làm ô xuất phát và mô phỏng."
+      - "R·C·M ≤ 50³ ≈ 1,25·10⁵ phép tính."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi ô trống, mô phỏng chuỗi lệnh và dừng ngay khi đụng kệ hoặc ra ngoài. Đếm các ô đi hết chuỗi.
+
+  - id: uoc-luong-1
+    type: choice
+    title: Ước lượng khi có `*`
+    prompt: |
+      Nếu vẫn thử từng ô xuất phát nhưng phải thử **mọi cách hiểu** các lệnh `*`, với chuỗi có 30 dấu `*` thì một ô cần thử bao nhiêu cách?
+    choices: ["30", "4 × 30 = 120", "4³⁰ ≈ 10¹⁸", "30⁴"]
+    answer: 2
+    explain: "Mỗi `*` có 4 khả năng độc lập, nên có 4³⁰ cách. Không thể thử hết; cần xét tập ô cùng lúc thay vì từng đường đi."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C, M ≤ 100, có thể có `*`.
+    samples: [1, 2, 3, 4]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxRC", "100", "--maxM", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Gọi ok[k][r][c] = robot đứng ở (r, c) trước lệnh k có thể đi hết các lệnh từ k tới cuối."
+      - "ok[M] = mọi ô trống. ok[k][ô] = ô trống và có hướng d hợp với lệnh k sao cho ok[k+1][ô + d]."
+      - "Chỉ cần giữ hai lớp: lớp hiện tại và lớp tiếp theo. O(R·C·M) = 10⁶."
+    solution:
+      file: sub2.cpp
+      text: |
+        Quy hoạch động **ngược** trên tập ô: bắt đầu từ tập mọi ô trống (sau lệnh cuối),
+        lùi từng lệnh: ô c thuộc tập mới nếu c trống và đi theo một hướng hợp lệ của lệnh tới được tập cũ.
+        Đáp án là số ô của tập sau khi lùi hết M lệnh.
+
+  - id: uoc-luong-2
+    type: choice
+    title: Ước lượng subtask 3
+    prompt: |
+      Với R = C = 500, M = 5000, cách quy hoạch động ở subtask 2 cần khoảng bao nhiêu phép tính?
+    choices: ["2,5·10⁶", "1,25·10⁹", "2,5·10¹¹", "5·10⁷"]
+    answer: 1
+    explain: "R·C·M = 500·500·5000 = 1,25·10⁹, mỗi ô lại kiểm tra tới 4 hướng: quá chậm trong 1 giây. Cần xử lý nhiều ô cùng lúc."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 500, M ≤ 5000.
+    samples: [1, 2, 3, 4]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxRC", "500", "--maxM", "5000"]
+    time_limit_ms: 1500
+    hints:
+      - "Mỗi hàng của tập ô là một dãy 0/1 dài C ≤ 500. Có kiểu dữ liệu nào xử lý 64 ô một lúc?"
+      - "Dùng `bitset<512>` cho mỗi hàng. Lệnh R/L là phép dịch bit, lệnh U/D là lấy hàng kề, `*` là phép OR của cả bốn."
+      - "Nhớ AND với bitset ô trống của hàng sau mỗi bước. Độ phức tạp ≈ M·R·C/64 ≈ 2·10⁷."
+    solution:
+      file: full.cpp
+      text: |
+        Giữ ý quy hoạch động ngược, nhưng lưu mỗi hàng của tập ô bằng `bitset<512>` (bit j ứng với cột j).
+        Lệnh `R` (từ cột c sang c+1): tập mới = tập cũ dịch phải 1 bit. Lệnh `L`: dịch trái.
+        Lệnh `D`/`U`: lấy bitset của hàng dưới/trên. Lệnh `*`: OR cả bốn. Cuối cùng AND với ô trống.
+        Mỗi bước tốn R·C/64 phép tính máy thay vì R·C.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao bài này phải đi **ngược** chuỗi lệnh? Nếu đề hỏi ô kết thúc thay vì ô xuất phát thì lời giải thay đổi thế nào?

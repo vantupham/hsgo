@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProblemCard from '../../components/ProblemCard.astro';
+import ProgressScript from '../../components/ProgressScript.astro';
+import { loadProblems } from '../../lib/problems.js';
+const problems = loadProblems();
+---
+<Base title="Bài tập">
+  <h1 class="text-3xl font-bold tracking-tight">Bài tập</h1>
+  <p class="mt-1 mb-6 text-muted">{problems.length} bài · mỗi bài chia thành các bậc từ đọc hiểu tới subtask khó nhất.</p>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {problems.map((p) => <ProblemCard p={p} />)}
+  </div>
+  <ProgressScript />
+</Base>

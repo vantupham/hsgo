@@ -4,6 +4,7 @@ dist/
 .DS_Store
 # Trinh bien dich Clang WebAssembly duoc sinh khi build (khong dua vao git)
 public/clang/
+public/problems/
 # Tai lieu de thi cua So: KHONG BAO GIO dua len repo cong khai
 *.docx
 *.doc

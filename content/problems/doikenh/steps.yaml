@@ -1,0 +1,187 @@
+id: doikenh
+title: Đổi kênh TV
+summary: Mô phỏng việc giành điều khiển TV, nhận ra đồ thị hàm và phát hiện vòng lặp vô hạn.
+topics: [mo-phong, do-thi]
+level: Chuẩn HSG
+files: { input: DOIKENH.INP, output: DOIKENH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      2 3
+      3 1
+      2 4
+      1
+      2
+    out: |
+      2 1
+    note: "Kênh 2 bị người 1 và người 3 ghét; người 1 gần TV hơn nên chuyển sang kênh 3. Kênh 3 bị người 2 ghét, chuyển sang kênh 1. Không ai ghét kênh 1: dừng sau 2 lần."
+  - in: |
+      2 3
+      1 2
+      2 1
+      1
+      1
+    out: |
+      -1
+    note: "Kênh 1 → 2 → 1 → 2 … không bao giờ dừng."
+  - in: |
+      3 4
+      2 3
+      3 1
+      2 4
+      2
+      2
+      4
+    out: |
+      2 1
+      0 4
+    note: "Không ai ghét kênh 4 nên không cần chuyển."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3, sub4] }
+  sub1.cpp: { pass: [sub1] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  sub3.cpp: { pass: [sub1, sub2, sub3], fail: [sub4] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với **ví dụ 1** ở đề bài, TV chuyển kênh bao nhiêu lần và dừng ở kênh nào?
+      Nhập đúng như file kết quả: hai số *k c* cách nhau một dấu cách.
+    answer: "2 1"
+    hints:
+      - "Bắt đầu ở kênh 2. Ai ghét kênh 2? Trong số đó ai ngồi gần TV nhất?"
+      - "Lần 1: kênh 2 → 3 (người 1). Tiếp tục với kênh 3."
+
+  - id: ai-cam
+    type: choice
+    title: Ai cầm điều khiển?
+    prompt: |
+      Kênh đang chiếu bị người 4 và người 7 cùng ghét. Ai chuyển kênh?
+    choices:
+      - "Người 4"
+      - "Người 7"
+      - "Cả hai lần lượt chuyển"
+      - "Người có kênh thích nhỏ hơn"
+    answer: 0
+    explain: "Người có số thứ tự nhỏ hơn ngồi gần TV hơn, nên người 4 chuyển kênh. Người 7 không bao giờ có cơ hội với kênh này."
+
+  - id: tao-test
+    type: testcase
+    title: Tự tạo test
+    prompt: |
+      Hãy viết một bộ dữ liệu có **N ≤ 2**, **M ≤ 10**, **Q = 1** mà đáp án là `-1`.
+      Mục đích: tự thấy vì sao việc chuyển kênh có thể kéo dài mãi.
+    validator_args: ["--maxN", "2", "--maxM", "10", "--maxQ", "1"]
+    target: "-1"
+    hints:
+      - "Cần các kênh nối nhau thành một vòng tròn."
+      - "Hai người: một người ghét kênh x thích kênh y, người kia ghét y thích x."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000, Q = 1, **mỗi kênh bị ghét bởi tối đa một người**.
+
+      Khi mỗi kênh có tối đa một người ghét, biết kênh đang chiếu là biết ngay kênh tiếp theo.
+    samples: [2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "1000", "--maxQ", "1", "--unique"]
+    time_limit_ms: 1000
+    hints:
+      - "Nếu biết kênh đang chiếu, kênh tiếp theo có được xác định duy nhất không?"
+      - "Dùng mảng ánh xạ `nxt[c]` = kênh mà người ghét kênh c thích (0 nếu không ai ghét)."
+      - "Đi theo `nxt` và đếm. Nếu đã chuyển hơn M lần mà chưa dừng thì in -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lưu `nxt[b] = a` cho từng người. Bắt đầu từ P, đi theo `nxt` cho tới khi gặp kênh không ai ghét.
+        Vì chỉ có M kênh, nếu sau M lần chuyển mà chưa dừng thì một kênh đã lặp lại: in `-1`.
+
+  - id: uoc-luong
+    type: choice
+    title: Ước lượng
+    prompt: |
+      Đi theo mảng `nxt`, sau **tối đa bao nhiêu lần chuyển** mà TV vẫn chưa dừng thì ta chắc chắn việc chuyển kênh là vô hạn?
+    choices: ["N", "M", "N + M", "N × M"]
+    answer: 1
+    explain: "Sau M lần chuyển, TV đã đi qua M + 1 kênh, nên có một kênh lặp lại (nguyên lý Dirichlet). Từ đó trở đi mọi thứ lặp lại y hệt."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000, Q = 1. Bây giờ một kênh có thể bị **nhiều người** ghét.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "1000", "--maxQ", "1"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi lần chuyển, cần tìm người có số thứ tự nhỏ nhất ghét kênh hiện tại."
+      - "Duyệt từ người 1 đến người N, dừng ở người đầu tiên có bᵢ bằng kênh hiện tại."
+      - "Có tối đa M + 1 lần chuyển, mỗi lần duyệt N người: O(N × M) ≈ 10⁶ phép tính."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mô phỏng đúng như đề: mỗi lần chuyển duyệt danh sách từ đầu. Vẫn dùng mốc "quá M lần thì -1".
+        Độ phức tạp O(N × M), đủ nhanh khi N, M ≤ 1000.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 10⁵, Q = 1.
+
+      Cách duyệt của subtask 2 có thể cần tới 10¹⁰ phép tính. Cần một nhận xét mới.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxN", "100000", "--maxM", "100000", "--maxQ", "1"]
+    time_limit_ms: 1000
+    hints:
+      - "Người gần TV nhất ghét kênh c có thay đổi theo thời gian không?"
+      - "Không đổi. Tính sẵn `nxt[c]` chỉ từ người ghét c **đầu tiên** trong danh sách."
+      - "Sau đó đi theo `nxt` với mảng `visited`; gặp lại kênh đã thăm thì in -1. O(N + M)."
+    solution:
+      file: sub3.cpp
+      text: |
+        Chỉ người ghét kênh c có số thứ tự nhỏ nhất mới có tác dụng, và điều đó không phụ thuộc lúc nào TV chiếu kênh c.
+        Vậy mỗi kênh có tối đa một cạnh đi ra `c → nxt[c]`: đây là **đồ thị hàm**.
+        Đi từ P, đánh dấu kênh đã qua; gặp lại kênh đã đánh dấu nghĩa là có chu trình.
+
+  - id: sub4
+    type: code
+    title: Subtask 4 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N, M, Q ≤ 10⁵. Giờ có tới 10⁵ câu hỏi với các kênh ban đầu khác nhau.
+
+      Đi lại từ đầu cho mỗi câu hỏi có thể tốn 10¹⁰ phép tính.
+    samples: [1, 2, 3]
+    tests: { group: 4, count: 6 }
+    validator_args: ["--maxN", "100000", "--maxM", "100000", "--maxQ", "100000"]
+    time_limit_ms: 1500
+    hints:
+      - "Kết quả của kênh c liên quan thế nào tới kết quả của kênh nxt[c]?"
+      - "Nếu kênh nxt[c] dừng sau k lần ở kênh x thì kênh c dừng sau k + 1 lần, cũng ở x. Nếu nxt[c] lặp vô hạn thì c cũng vậy."
+      - "Tính sẵn kết quả cho mọi kênh bằng cách đi theo đường, lưu các kênh đã qua rồi gán ngược. Tránh đệ quy sâu."
+    solution:
+      file: full.cpp
+      text: |
+        Tính kết quả cho **mọi** kênh một lần, rồi trả lời mỗi câu hỏi trong O(1).
+        Với mỗi kênh chưa tính, đi theo `nxt` và lưu đường đi cho tới khi: gặp kênh dừng, gặp kênh đã tính xong,
+        hoặc gặp lại kênh trên chính đường đang đi (chu trình). Sau đó gán kết quả ngược dọc đường đi.
+        Dùng vòng lặp thay cho đệ quy vì đường đi có thể dài tới 10⁵.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Viết một câu về ý tưởng then chốt của bài này. Gợi ý: "Bài này thực chất là…"

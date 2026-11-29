@@ -1,26 +1,8 @@
 import { useState, useRef } from 'preact/hooks';
 import CodeEditor from './CodeEditor.jsx';
 import { PRESETS } from './lab-presets.js';
-import { getJudge, compareOutput, VERDICT_LABEL } from '../judge/judge.js';
-
-const VERDICT_STYLE = {
-  AC: 'bg-ok-soft text-ok',
-  WA: 'bg-bad-soft text-bad',
-  RE: 'bg-bad-soft text-bad',
-  TLE: 'bg-warn-soft text-warn',
-  MLE: 'bg-warn-soft text-warn',
-  CE: 'bg-ce-soft text-ce',
-  NO: 'bg-bad-soft text-bad',
-};
-const VERDICT_ICON = { AC: '✓', WA: '✗', RE: '!', TLE: '⏱', MLE: '▣', CE: '⚙', NO: '?' };
-
-function Verdict({ v }) {
-  return (
-    <span class={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${VERDICT_STYLE[v] || ''}`}>
-      <span aria-hidden="true">{VERDICT_ICON[v]}</span>{VERDICT_LABEL[v]}
-    </span>
-  );
-}
+import { getJudge, compareOutput } from '../judge/judge.js';
+import Verdict from './Verdict.jsx';
 
 // Cho phép kiểm thử tự động (Playwright) gọi bộ chấm trực tiếp
 if (typeof window !== 'undefined') window.hsgoJudge = getJudge();
@@ -167,7 +149,7 @@ export default function Lab() {
               {busy ? 'Đang chạy…' : 'Dịch và chạy'} <kbd class="rounded bg-black/15 px-1.5 text-[11px] font-mono">Ctrl+Enter</kbd>
             </button>
           </div>
-          <CodeEditor value={code} onChange={setCode} onRun={runCurrent} />
+          <CodeEditor key={presetId} value={code} onChange={setCode} onRun={runCurrent} />
         </div>
 
         <div class="space-y-4">

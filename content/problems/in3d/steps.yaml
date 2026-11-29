@@ -1,0 +1,151 @@
+id: in3d
+title: Máy in 3D
+summary: Đếm số thao tác tối thiểu khi các đoạn phải lồng nhau, từ chia để trị tới ngăn xếp đơn điệu.
+topics: [chia-de-tri, ngan-xep-hang-doi, ctdl-nang-cao]
+level: Chuẩn HSG
+files: { input: IN3D.INP, output: IN3D.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 0
+      2 3 0 1 1
+    out: |
+      3
+    note: "In đoạn [1..2] dày 2, in ô [2..2] dày 1, in đoạn [4..5] dày 1."
+  - in: |
+      6 0
+      1 3 1 3 2 0
+    out: |
+      4
+    note: "In [1..5] dày 1, in [2..2] dày 2, in [4..5] dày 1, in [4..4] dày 1."
+  - in: |
+      5 1
+      3 2 1 10
+    out: |
+      5
+    note: "Độ cao sinh ra: 3, 7, 5, 1, 3."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 3 và độ cao `2 1 2`, cần ít nhất bao nhiêu lượt in?
+    answer: "3"
+    hints:
+      - "Thử bắt đầu bằng một lượt in phủ cả 3 ô."
+      - "In [1..3] dày 1 → 1 1 1. Ô 1 và ô 3 còn thiếu 1 nhưng không liền nhau."
+
+  - id: hop-le
+    type: choice
+    title: Luật lồng nhau
+    prompt: |
+      Hai lượt in phủ đoạn [1..3] và đoạn [2..4]. Như vậy có hợp lệ không?
+    choices:
+      - "Hợp lệ, vì hai đoạn có chung ô 2 và 3"
+      - "Không hợp lệ, vì hai đoạn giao nhau một phần"
+      - "Hợp lệ nếu hai lượt in cùng độ dày"
+    answer: 1
+    explain: "[1..3] và [2..4] giao nhau ở [2..3] nhưng không đoạn nào chứa trọn đoạn kia, nên vi phạm luật. Cặp [1..4] và [2..3] thì hợp lệ (lồng nhau), [1..2] và [3..4] cũng hợp lệ (tách rời)."
+
+  - id: tao-test
+    type: testcase
+    title: Tự tạo test
+    prompt: |
+      Hãy viết một test với **T = 0**, **N ≤ 6**, trong dãy có **ít nhất một số 0 nằm giữa** (không ở hai đầu), mà đáp án là `4`.
+      Số 0 "cắt" dãy thành các phần độc lập: một lượt in không thể đi qua ô có độ cao 0.
+    validator_args: ["--maxN", "6", "--T", "0", "--zeroMiddle"]
+    target: "4"
+    hints:
+      - "Một đoạn có hai độ cao khác nhau như `1 2` cần mấy lượt in?"
+      - "Ví dụ ý tưởng: hai cụm hai ô, mỗi cụm cần 2 lượt, ngăn cách bởi số 0."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, T = 0.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--T", "0"]
+    time_limit_ms: 1000
+    hints:
+      - "Xét cả dãy. Ô thấp nhất cho biết điều gì về lượt in phủ rộng nhất?"
+      - "Nếu min của đoạn lớn hơn độ cao nền, cần một lượt in nâng cả đoạn lên bằng min. Các ô có độ cao bằng min chia đoạn thành các phần độc lập."
+      - "Viết hàm solve(l, r, nền): đếm 1 nếu min > nền, rồi gọi solve cho từng phần giữa các vị trí bằng min với nền = min."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chia để trị theo giá trị nhỏ nhất. Với đoạn [l, r] có độ cao nền `base`:
+        nếu `min > base` thì cần đúng một lượt in nâng cả đoạn lên `min`.
+        Các ô bằng `min` đã xong, chúng tách đoạn thành các phần nhỏ xử lý độc lập với nền mới là `min`.
+        Mỗi lần gọi tốn O(N), có tối đa N lần gọi: O(N²).
+
+  - id: uoc-luong
+    type: choice
+    title: Ước lượng
+    prompt: |
+      Với dãy **tăng dần** 1, 2, 3, …, N và N = 10⁵, cách chia theo min ở subtask 1 thực hiện khoảng bao nhiêu phép tính?
+    choices: ["≈ 10⁵", "≈ 1,7·10⁶ (N log N)", "≈ 5·10⁹ (N²/2)", "≈ 10¹⁵"]
+    answer: 2
+    explain: "Min luôn ở đầu đoạn, mỗi lần chỉ bỏ được 1 ô: N + (N−1) + … + 1 ≈ N²/2 = 5·10⁹, quá chậm. Đệ quy cũng sâu tới 10⁵ tầng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, T = 0.
+
+      Lưu ý: trên trình duyệt, đệ quy sâu quá khoảng 7.000 tầng sẽ tràn ngăn xếp. Hãy dùng ngăn xếp tự quản lý.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "100000", "--T", "0"]
+    time_limit_ms: 1000
+    hints:
+      - "Phần tốn thời gian là tìm vị trí min trong đoạn. Có cấu trúc nào trả lời 'min đoạn [l, r]' nhanh không?"
+      - "Bảng thưa (sparse table) hoặc cây phân đoạn trả lời min đoạn trong O(1) hoặc O(log N)."
+      - "Chỉ cần tách tại MỘT vị trí min: phần bên trái và bên phải nhận nền = h[min]. Dùng vector làm ngăn xếp các đoạn chờ xử lý."
+    solution:
+      file: sub2.cpp
+      text: |
+        Giữ ý chia để trị, nhưng tìm vị trí min bằng **bảng thưa** trong O(1) sau O(N log N) tiền xử lý.
+        Chỉ tách tại một vị trí min: nếu đoạn con còn ô bằng min thì nền của nó bằng min nên không bị đếm thêm.
+        Thay đệ quy bằng ngăn xếp các bộ (l, r, nền) để không tràn ngăn xếp.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁶, T = 1 (độ cao sinh bằng công thức).
+
+      Chú ý: A·hᵢ có thể tới 10¹⁸, cần dùng `long long`.
+    samples: [3]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxN", "5000000", "--T", "1"]
+    time_limit_ms: 1500
+    hints:
+      - "Đi từ trái sang phải. Khi gặp độ cao h, những lượt in 'đang mở' nào còn dùng được cho ô này?"
+      - "Giữ ngăn xếp các độ cao đang mở, tăng dần từ đáy lên đỉnh. Gặp h: bỏ mọi đỉnh lớn hơn h."
+      - "Sau khi bỏ, nếu đỉnh bằng h thì dùng lại lượt in cũ; nếu nhỏ hơn h (và h > 0) thì cần một lượt mới: đếm +1 và đẩy h vào."
+    solution:
+      file: full.cpp
+      text: |
+        **Ngăn xếp đơn điệu**: ngăn xếp chứa các độ cao của những lượt in còn có thể kéo dài sang phải, tăng dần từ đáy.
+        Gặp ô cao h: các lượt in cao hơn h phải kết thúc trước ô này, nên bị bỏ khỏi ngăn xếp.
+        Nếu đỉnh còn lại bằng h thì ô này nằm trong lượt in sẵn có; nếu nhỏ hơn thì phải mở lượt in mới.
+        Mỗi độ cao vào/ra ngăn xếp tối đa một lần: O(N), và không cần lưu cả dãy.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ba lời giải O(N²) → O(N log N) → O(N) khác nhau ở đâu? Viết một câu về ý tưởng giúp đạt O(N).

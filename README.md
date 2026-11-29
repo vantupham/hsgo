@@ -28,11 +28,23 @@ Lần đầu: vào **Settings → Pages → Build and deployment → Source: Git
 | --- | --- |
 | `clang-worker.js` | Tải Clang (có cache), biên dịch `clang++ -O2 -std=c++17` thành `.wasm` |
 | `run-worker.js` | Chạy `.wasm` với file `.INP/.OUT` ảo, phân loại lỗi chạy |
-| `judge.js` | API: `init`, `compile`, `run` (giới hạn thời gian/bộ nhớ), `compareOutput` |
+| `judge.js` | API: `init`, `compile`, `run` (giới hạn thời gian/bộ nhớ), `compareOutput`, `loadWasm` |
+| `problem-runner.js` | Chấm một bậc: sinh test, tính đáp án, tự đặt giới hạn thời gian |
 | `sysroot/` | `bits/stdc++.h` tự cung cấp và hàm thay thế cho exception |
 
 Giới hạn đã đo (giai đoạn 0): dịch ~0,5–1 s/bài; tính toán nhanh tương đương bản dịch gốc; `scanf` nhanh,
 `cin` chậm khoảng 3 lần khi đọc hàng triệu số; DFS đệ quy sâu tối đa ~7.000 tầng; không hỗ trợ exception.
+
+## Nội dung bài tập
+
+Bài nằm trong `content/problems/`. Cách soạn bài: xem [docs/soan-bai.md](docs/soan-bai.md).
+
+```bash
+npm run validate   # kiểm tra chéo mọi bài bằng trình dịch C++ của máy (CI cũng chạy bước này)
+```
+
+Test **không** lưu trong repo: bộ sinh test và lời giải chuẩn được dịch thành `.wasm` (thư mục `public/problems/`,
+sinh khi build), trình duyệt tự sinh test theo seed cố định và tính đáp án ngay trên máy học sinh.
 
 ## Nguyên tắc nội dung
 

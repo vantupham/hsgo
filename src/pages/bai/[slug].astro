@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import Workspace from '../../components/Workspace.jsx';
+import { loadProblems } from '../../lib/problems.js';
+import { TOPICS } from '../../data/topics.js';
+
+export function getStaticPaths() {
+  return loadProblems().map((p) => ({ params: { slug: p.slug }, props: { problem: p } }));
+}
+const { problem } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const topics = TOPICS.filter((t) => problem.topics.includes(t.slug));
+---
+<Base title={problem.title} description={problem.summary} wide>
+  <div class="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted">
+    <a href={`${base}bai/`} class="hover:text-accent">Bài tập</a><span>/</span><span class="text-ink">{problem.title}</span>
+  </div>
+  <div class="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <article class="card self-start p-6 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
+      <div class="mb-4 space-y-2">
+        <div class="flex flex-wrap gap-1.5">
+          <span class="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">{problem.level}</span>
+          {topics.map((t) => <a href={`${base}chu-de/${t.slug}/`} class="rounded-md bg-surface-2 px-2 py-0.5 text-xs text-muted hover:text-accent">{t.name}</a>)}
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">{problem.title}</h1>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-muted">
+          <span>Vào: {problem.files.input}</span><span>Ra: {problem.files.output}</span><span>Bộ nhớ: {problem.memoryLimitMb} MB</span>
+        </div>
+      </div>
+      <div class="prose-hs" set:html={problem.statementHtml} />
+      <h2 class="mt-6 mb-3 text-base font-semibold">Ví dụ</h2>
+      <div class="space-y-4">
+        {problem.samples.map((s, i) => (
+          <div class="rounded-xl border border-line">
+            <div class="grid grid-cols-2 divide-x divide-line">
+              <div class="p-3"><div class="mb-1 text-xs text-muted">{problem.files.input} · ví dụ {i + 1}</div><pre class="overflow-x-auto font-mono text-sm">{s.in.trimEnd()}</pre></div>
+              <div class="p-3"><div class="mb-1 text-xs text-muted">{problem.files.output}</div><pre class="overflow-x-auto font-mono text-sm">{s.out.trimEnd()}</pre></div>
+            </div>
+            {s.noteHtml && <div class="border-t border-line px-3 py-2 text-sm text-muted" set:html={s.noteHtml} />}
+          </div>
+        ))}
+      </div>
+    </article>
+    <section>
+      <Workspace client:only="preact" problem={problem} />
+    </section>
+  </div>
+</Base>

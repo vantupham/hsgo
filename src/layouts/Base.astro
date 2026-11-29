@@ -5,8 +5,9 @@ const { title, description = 'Luyện thi học sinh giỏi Tin học THPT TP.HC
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const path = Astro.url.pathname;
 const nav = [
-  { href: base, label: 'Chủ đề', match: (p: string) => p === base || p === base.slice(0, -1) },
-  { href: `${base}thu-nghiem/`, label: 'Thử nghiệm C++', match: (p: string) => p.startsWith(`${base}thu-nghiem`) },
+  { href: base, label: 'Chủ đề', match: (p: string) => p === base || p === base.slice(0, -1) || p.startsWith(`${base}chu-de`) },
+  { href: `${base}bai/`, label: 'Bài tập', match: (p: string) => p.startsWith(`${base}bai`) },
+  { href: `${base}thu-nghiem/`, label: 'Thử C++', match: (p: string) => p.startsWith(`${base}thu-nghiem`) },
 ];
 ---
 <!doctype html>

@@ -1,0 +1,19 @@
+<script>
+  // Điền tiến độ (lưu trong trình duyệt) vào các thẻ bài có data-progress
+  function fill() {
+    let data = { problems: {} };
+    try { data = JSON.parse(localStorage.getItem('hsgo-progress-v1') || '{"problems":{}}'); } catch {}
+    document.querySelectorAll<HTMLElement>('[data-progress]').forEach((el) => {
+      const steps = JSON.parse(el.dataset.steps || '[]');
+      const p = data.problems?.[el.dataset.progress!]?.steps ?? {};
+      const done = steps.filter((s: { id: string }) => p[s.id]?.done).length;
+      const score = steps.reduce((a: number, s: { id: string; weight: number }) => a + (p[s.id]?.done ? s.weight : 0), 0);
+      const bar = el.querySelector<HTMLElement>('[data-progress-bar]');
+      const label = el.querySelector<HTMLElement>('[data-progress-label]');
+      if (bar) bar.style.width = `${(done / steps.length) * 100}%`;
+      if (label && done > 0) label.textContent = done === steps.length ? `Hoàn thành · ${score} điểm` : `${done}/${steps.length} bậc · ${score} điểm`;
+    });
+  }
+  fill();
+  window.addEventListener('pageshow', fill);
+</script>

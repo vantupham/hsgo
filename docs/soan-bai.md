@@ -1,0 +1,54 @@
+# Hướng dẫn soạn một bài cho HSGO
+
+Mỗi bài là một thư mục trong `content/problems/<ma-bai>/` (chữ thường, không dấu). Mỗi bài nên được thêm bằng **một pull request**.
+
+```
+content/problems/doikenh/
+├─ problem.md          # đề bài (Markdown)
+├─ steps.yaml          # các bậc, ví dụ, gợi ý, giới hạn
+├─ gen.cpp             # bộ sinh test: gen <nhóm> <seed>  -> in dữ liệu ra stdout
+├─ validator.cpp       # kiểm tra dữ liệu đọc từ stdin; trả mã 0 nếu hợp lệ
+└─ solutions/
+   ├─ full.cpp         # lời giải chuẩn (bắt buộc) – dùng để tính đáp án
+   ├─ sub1.cpp, …      # lời giải từng subtask (để kiểm tra test có đủ mạnh)
+```
+
+## Nguyên tắc nội dung
+
+- **Không đăng đề của Sở GD&ĐT.** Bài lấy ý tưởng từ đề thi phải là bài biến thể, đổi ít nhất 4/5 điểm:
+  cốt truyện + tên file; định dạng input; câu hỏi/yêu cầu; cách chia subtask; ví dụ và toàn bộ test.
+- Lời giải chuẩn và bộ sinh test **không dùng đệ quy sâu** (trên trình duyệt chỉ sâu được ~7.000 tầng).
+- Mọi chương trình đọc/ghi file `<TENBAI>.INP` / `<TENBAI>.OUT` bằng `freopen`; ưu tiên `scanf/printf`.
+- Không dùng exception (`throw`, `vector::at`) vì trình duyệt không hỗ trợ.
+
+## Các loại bậc trong `steps.yaml`
+
+| type | Học sinh làm gì | Trường cần có |
+| --- | --- | --- |
+| `quiz` | Nhập đáp án ngắn | `prompt`, `answer` |
+| `choice` | Chọn một phương án | `prompt`, `choices`, `answer` (chỉ số từ 0), `explain` |
+| `testcase` | Tự viết một input cho ra đáp án cho trước | `prompt`, `validator_args`, `target` |
+| `code` | Viết chương trình cho một subtask | `weight`, `samples`, `tests: {group, count}`, `validator_args`, `time_limit_ms`, `hints` (3 tầng), `solution: {file, text}` |
+| `reflect` | Viết một câu phản tư | `prompt` |
+
+Khối `solutions:` khai báo lời giải nào phải **qua** (`pass`) hoặc phải **trượt** (`fail`) ở bậc nào,
+ví dụ `sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }`. Nếu lời giải chậm vẫn qua được bậc khó,
+nghĩa là test chưa đủ mạnh và lệnh kiểm tra sẽ báo lỗi.
+
+## Kiểm tra trước khi gửi
+
+```bash
+npm run validate            # kiểm tra mọi bài
+node scripts/build-problems.mjs --validate doikenh   # chỉ một bài
+npm run dev                 # mở http://localhost:4321/hsgo/bai/doikenh/ để tự làm thử
+```
+
+Lệnh kiểm tra dịch mọi file bằng trình dịch C++ của máy và xác nhận:
+dữ liệu sinh ra hợp lệ, lời giải chuẩn khớp mọi ví dụ trong đề, từng lời giải subtask qua/trượt đúng như khai báo.
+GitHub Actions chạy lại bước này trước mỗi lần phát hành; bài không đạt sẽ không được đưa lên.
+
+## Trên trình duyệt chấm như thế nào
+
+`gen.cpp`, `validator.cpp`, `solutions/full.cpp` được dịch sẵn thành `.wasm`. Khi học sinh nộp bài, trình duyệt
+tự sinh test theo `group` và `seed = 1..count`, chạy lời giải chuẩn để lấy đáp án, rồi chấm.
+Giới hạn thời gian thực tế = max(`time_limit_ms`, 3 × thời gian của lời giải chuẩn trên chính máy đó).

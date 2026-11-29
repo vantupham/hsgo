@@ -62,7 +62,7 @@ class Judge {
    * Chạy chương trình. files: { 'TEN.INP': '...' }.
    * Trả về { status: OK|RE|TLE|MLE, timeMs, files, stdout, stderr, message, memBytes }.
    */
-  run(module, { files = {}, stdin = '', timeLimitMs = 1000, memoryLimitMb = 256 } = {}) {
+  run(module, { files = {}, stdin = '', args = [], timeLimitMs = 1000, memoryLimitMb = 256, captureStdout = false } = {}) {
     return new Promise((resolve) => {
       const w = new Worker(new URL('./run-worker.js', import.meta.url), { type: 'module' });
       const hardKill = Math.max(Math.round(timeLimitMs * 1.5), timeLimitMs + 700);
@@ -85,9 +85,23 @@ class Judge {
         w.terminate();
         resolve({ status: 'RE', timeMs: 0, files: {}, stdout: '', stderr: '', message: 'Lỗi chạy: ' + (e.message || 'không rõ') });
       };
-      w.postMessage({ module, files, stdin, memoryLimitMb });
+      w.postMessage({ module, files, stdin, args, memoryLimitMb, captureStdout });
     });
   }
+}
+
+const moduleCache = new Map();
+/** Tải và biên dịch một file .wasm có sẵn (bộ sinh test, lời giải chuẩn, bộ kiểm tra). */
+export function loadWasm(path) {
+  const url = `${BASE}${path}`;
+  if (!moduleCache.has(url)) {
+    moduleCache.set(url, WebAssembly.compileStreaming(fetch(url)).catch(async () => {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`Không tải được ${path} (${r.status})`);
+      return WebAssembly.compile(await r.arrayBuffer());
+    }));
+  }
+  return moduleCache.get(url);
 }
 
 let instance = null;

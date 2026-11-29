@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProblemCard from '../../components/ProblemCard.astro';
+import ProgressScript from '../../components/ProgressScript.astro';
+import { TOPICS } from '../../data/topics.js';
+import { problemsByTopic } from '../../lib/problems.js';
+export function getStaticPaths() {
+  return TOPICS.map((t) => ({ params: { slug: t.slug }, props: { topic: t } }));
+}
+const { topic } = Astro.props;
+const problems = problemsByTopic(topic.slug);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title={topic.name}>
+  <div class="mb-5 text-sm text-muted"><a href={`${base}#chu-de`} class="hover:text-accent">Chủ đề</a> / <span class="text-ink">{topic.name}</span></div>
+  <span class="font-mono text-xs text-muted">Chủ đề {String(topic.n).padStart(2, '0')}</span>
+  <h1 class="text-3xl font-bold tracking-tight">{topic.name}</h1>
+  <p class="mt-1 mb-6 text-muted">{topic.skills}</p>
+  {problems.length === 0 ? (
+    <div class="card p-8 text-center text-muted">Chủ đề này đang được biên soạn. Mục tiêu: khoảng 30 bài.</div>
+  ) : (
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard p={p} />)}</div>
+  )}
+  <ProgressScript />
+</Base>

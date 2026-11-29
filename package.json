@@ -4,9 +4,10 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "prepare-clang": "node scripts/prepare-clang.mjs",
-    "dev": "npm run prepare-clang && astro dev",
-    "build": "npm run prepare-clang && astro build",
+    "prepare": "node scripts/prepare-clang.mjs && node scripts/build-problems.mjs",
+    "dev": "npm run prepare && astro dev",
+    "build": "npm run prepare && astro build",
+    "validate": "node scripts/build-problems.mjs --validate",
     "preview": "astro preview"
   },
   "dependencies": {
@@ -23,7 +24,9 @@
     "@yowasp/clang": "^22.0.0-git20695-13",
     "astro": "^7.4.13",
     "codemirror": "^6.0.2",
+    "marked": "^18.3.0",
     "preact": "^11.2.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "yaml": "^2.9.1"
   }
 }
