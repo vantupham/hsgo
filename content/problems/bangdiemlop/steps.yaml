@@ -1,0 +1,99 @@
+id: bangdiemlop
+title: Bảng điểm lớp
+summary: Mỗi quy tắc một hàm (tổng, xếp loại, xếp hạng); xếp hạng đồng hạng kiểu 1, 2, 2, 4.
+topics: [chuong-trinh-con, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: BANGDIEMLOP.INP, output: BANGDIEMLOP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      An 9 9 8
+      Binh 10 10 5
+      Chi 8 7 9
+      Dung 6 6 6
+      Em 9 9 4
+    out: |
+      1 An 26 GIOI
+      2 Binh 25 KHA
+      3 Chi 24 GIOI
+      4 Em 22 TB
+      5 Dung 18 KHA
+    note: "Binh tổng 25 nhưng Anh 5 điểm nên chỉ KHA; Em có môn 4 điểm nên chỉ TB."
+  - in: |
+      4
+      Lan 8 8 8
+      Hoa 9 8 7
+      Mai 7 7 7
+      Cuc 10 7 7
+    out: |
+      1 Cuc 24 GIOI
+      1 Hoa 24 GIOI
+      1 Lan 24 GIOI
+      4 Mai 21 KHA
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-xep-loai.cpp: { fail: [sub1] }
+  loi-hang-lien.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một bạn được 10, 8, 6 điểm. Bạn đó xếp loại gì (GIOI, KHA, TB hay YEU)?
+    answer: "KHA"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** không có hai bạn cùng tổng điểm. Viết hàm `int tong(...)` và `string xepLoai(...)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--distinct"]
+    time_limit_ms: 1000
+    hints:
+      - "struct HS { string ten; int t, v, a; }; sắp xếp bằng hàm so sánh (tổng giảm dần, tên tăng dần)."
+      - "xepLoai: tính `min({t, v, a})` rồi kiểm tra lần lượt GIOI, KHA, TB."
+      - "Không có đồng hạng: hạng là vị trí i + 1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Sắp xếp O(N log N), mỗi bạn xếp loại O(1).
+
+  - id: dong-hang
+    type: choice
+    title: Đồng hạng
+    prompt: |
+      Bốn bạn có tổng 27, 25, 25, 20. Hạng của bạn có tổng 20 là bao nhiêu?
+    choices: ["4", "3", "2", "1"]
+    answer: 0
+    explain: "Có 3 bạn điểm cao hơn nên hạng 4. Khi duyệt danh sách đã sắp: nếu tổng khác người đứng trước thì hạng = i + 1, ngược lại giữ hạng của người trước. Xếp hạng liền (1, 2, 2, 3) là một quy ước khác, không đúng đề."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** có đồng hạng.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`if (i == 0 || tong(a[i]) != tong(a[i - 1])) hang = i + 1;`"
+    solution:
+      file: full.cpp
+      text: |
+        Thêm hai dòng cho phần xếp hạng; các hàm khác giữ nguyên.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu nhà trường đổi ngưỡng xếp loại (ví dụ GIOI cần tổng ≥ 25), bạn chỉ phải sửa hàm xepLoai. Bạn còn tách được quy tắc nào khác thành hàm riêng?

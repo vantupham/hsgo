@@ -1,0 +1,101 @@
+id: dagiac
+title: Diện tích đa giác
+summary: Công thức dây giày với hàm tích có hướng; trị tuyệt đối, long long và in phần .5.
+topics: [chuong-trinh-con, so-hoc]
+level: Chuẩn HSG
+files: { input: DAGIAC.INP, output: DAGIAC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      0 0
+      4 0
+      4 3
+      0 3
+    out: |
+      12
+  - in: |
+      3
+      0 0
+      3 0
+      0 1
+    out: |
+      1.5
+  - in: |
+      6
+      0 0
+      0 2
+      1 2
+      1 1
+      2 1
+      2 0
+    out: |
+      3
+    note: "Hình chữ L, các đỉnh cho theo chiều kim đồng hồ."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chieu.cpp: { fail: [sub1] }
+  loi-tran-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tam giác có các đỉnh (0, 0), (1, 0), (0, 1). In ra gì?
+    answer: "0.5"
+    verify: { input: "3\n0 0\n1 0\n0 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** hình chữ nhật song song trục tọa độ.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--rect"]
+    time_limit_ms: 1000
+    hints:
+      - "Diện tích = (x lớn nhất − x nhỏ nhất) · (y lớn nhất − y nhỏ nhất)."
+      - "Tọa độ tới 10⁶ nên tích tới 4·10¹²: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tìm min, max của x và y.
+
+  - id: day-giay
+    type: choice
+    title: Công thức dây giày
+    prompt: |
+      Gọi S2 = tổng các (xᵢ · yᵢ₊₁ − xᵢ₊₁ · yᵢ) với đỉnh N nối về đỉnh 1. Diện tích bằng:
+    choices: ["|S2| / 2", "S2 / 2", "S2", "|S2|"]
+    answer: 0
+    explain: "Mỗi số hạng là hai lần diện tích có dấu của tam giác (gốc tọa độ, đỉnh i, đỉnh i + 1); cộng lại được hai lần diện tích có dấu của đa giác. Đỉnh cho theo chiều kim đồng hồ thì S2 âm, nên phải lấy trị tuyệt đối. S2 là số nguyên, nên diện tích là số nguyên hoặc có thêm 0,5."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** đa giác đơn bất kỳ, N ≤ 10⁵. Viết hàm `long long tichCheo(x1, y1, x2, y2)`.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mọi biến tọa độ đều là long long: nếu x, y là int thì x · y bị tràn trước khi cộng vào tổng."
+      - "In: `printf(\"%lld%s\\n\", s2 / 2, s2 % 2 ? \".5\" : \"\")` (sau khi lấy trị tuyệt đối)."
+    solution:
+      file: full.cpp
+      text: |
+        O(N) với số nguyên, không dùng số thực nên không có sai số.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã tránh số thực bằng cách tính 2·S (luôn nguyên) rồi mới in phần .5. Bạn còn gặp bài nào nên "nhân lên cho thành số nguyên" để tránh sai số?

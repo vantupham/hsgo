@@ -1,0 +1,113 @@
+id: thutuc
+title: Robot và thủ tục
+summary: Mỗi thủ tục là một "chương trình con"; tính độ dời của nó một lần rồi dùng lại thay cho việc chạy lại.
+topics: [chuong-trinh-con, mo-phong]
+level: Chuẩn HSG
+files: { input: THUTUC.INP, output: THUTUC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      3 R U U
+      1 L
+    out: |
+      1 2
+    note: "Thủ tục 2 không được gọi."
+  - in: |
+      3
+      3 R R 2
+      2 U 3
+      1 L
+    out: |
+      1 1
+    note: "Thủ tục 3 dời (−1, 0); thủ tục 2 dời (0, 1) + (−1, 0) = (−1, 1); thủ tục 1 dời (2, 0) + (−1, 1) = (1, 1)."
+  - in: |
+      1
+      2 L D
+    out: |
+      1000000006 1000000006
+    note: "Vị trí (−1, −1), in theo modulo 10⁹ + 7."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-thu-tu.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      M = 2; thủ tục 1 là `2 2 2` (gọi thủ tục 2 hai lần); thủ tục 2 là `2 R U`. In ra gì?
+    answer: "2 2"
+    verify: { input: "2\n2 2 2\n2 R U\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** thủ tục 1 không gọi thủ tục nào.
+    samples: [1, 3]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--nocall", "--maxM", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần đọc dòng của thủ tục 1 và cộng các bước."
+      - "Tọa độ âm: in (x % M + M) % M."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(số lệnh của thủ tục 1).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** tổng số bước robot thực sự đi ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxM", "1000", "--maxSteps", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm đệ quy `void chay(int i)`: duyệt các lệnh của thủ tục i; gặp số j thì gọi chay(j)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mô phỏng đúng như robot chạy: O(tổng số bước).
+
+  - id: do-doi
+    type: choice
+    title: Một thủ tục gọi nhiều lần
+    prompt: |
+      Thủ tục 1 gọi thủ tục 2 hai lần, thủ tục 2 gọi thủ tục 3 hai lần, … Với M = 10⁵, robot đi khoảng 2¹⁰⁰⁰⁰⁰ bước. Làm sao tính được vị trí cuối?
+    choices: ["Lần nào gọi thủ tục j robot cũng dời đúng một lượng (dx[j], dy[j]): tính lượng đó một lần, theo thứ tự j = M, M − 1, …, 1", "Mô phỏng nhanh hơn", "Chỉ xét thủ tục 1", "Không thể tính được"]
+    answer: 0
+    explain: "Độ dời của một thủ tục không phụ thuộc robot đang ở đâu. Thủ tục i chỉ gọi j > i, nên tính từ M về 1 thì lúc tính i, mọi dx[j], dy[j] đã sẵn sàng. Tính theo thứ tự 1 → M thì dùng phải các giá trị còn bằng 0."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** M ≤ 10⁵, số bước có thể cực lớn.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc hết các thủ tục vào mảng trước, rồi mới tính."
+      - "for i = M … 1: dx[i] = tổng các bước của nó + tổng dx[j] của các lời gọi; lấy % (10⁹ + 7) sau mỗi phép cộng."
+    solution:
+      file: full.cpp
+      text: |
+        Mỗi thủ tục tính một lần: O(tổng số lệnh).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      "Tính kết quả của chương trình con một lần rồi dùng lại" là ý tưởng của quy hoạch động (sẽ học ở chủ đề 13). Bạn thấy điều kiện "chỉ gọi thủ tục có số hiệu lớn hơn" quan trọng thế nào?

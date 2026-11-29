@@ -1,0 +1,86 @@
+id: vigenere
+title: Mật mã Vigenère
+summary: Dùng lại hàm dịch ký tự của mật mã dịch vòng; giải mã là mã hóa với độ dịch ngược.
+topics: [chuong-trinh-con, xau]
+level: Nền tảng
+files: { input: VIGENERE.INP, output: VIGENERE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      E
+      lemon
+      attack at dawn
+    out: |
+      lxfopv ef rnhr
+    note: "Dấu cách không dùng tới khóa: chữ a sau dấu cách đầu tiên dùng chữ thứ 6 mod 5 = 1 của khóa (chữ e)."
+  - in: |
+      D
+      lemon
+      lxfopv ef rnhr
+    out: |
+      attack at dawn
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khoa.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mã hóa `Hello` với khóa `abc`.
+    answer: "Hfnlp"
+    verify: { input: "E\nabc\nHello\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** chỉ mã hóa. Viết hàm `char dich(char c, int k)` như ở bài Mật mã dịch vòng.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--encode"]
+    time_limit_ms: 1000
+    hints:
+      - "Ba dòng đều đọc bằng `getline` (văn bản có dấu cách)."
+      - "Biến j đếm số CHỮ CÁI đã mã hóa; chỉ tăng j khi gặp chữ cái."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi ký tự O(1).
+
+  - id: giai-ma
+    type: choice
+    title: Giải mã bằng hàm có sẵn
+    prompt: |
+      Đã có hàm dich(c, k) dịch tiến k vị trí (0 ≤ k ≤ 25). Muốn dịch LÙI k vị trí, gọi hàm thế nào?
+    choices: ["dich(c, (26 − k) % 26)", "dich(c, −k)", "dich(c, k − 26)", "Phải viết hàm mới"]
+    answer: 0
+    explain: "Lùi k vị trí bằng tiến 26 − k vị trí. Gọi dich(c, −k) sẽ ra phép chia lấy dư cho số âm (như bài Mật mã dịch vòng). Với k = 0 thì (26 − 0) % 26 = 0."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** có cả giải mã.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Một hàm `vigenere(s, key, giaiMa)` dùng chung cho cả hai chiều; giải mã thì đổi k thành (26 − k) % 26."
+    solution:
+      file: full.cpp
+      text: |
+        Một hàm cho hai chiều.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã dùng lại hàm dich từ bài Mật mã dịch vòng. Nếu thầy cô đổi đề thành "chỉ dịch các chữ cái thường" thì bạn phải sửa mấy chỗ?

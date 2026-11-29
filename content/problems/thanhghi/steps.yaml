@@ -1,0 +1,100 @@
+id: thanhghi
+title: Thanh ghi bit
+summary: Mỗi lệnh một hàm thao tác bit; bẫy 1 << i tràn kiểu int và số có dấu.
+topics: [chuong-trinh-con, so-hoc]
+level: Nền tảng
+files: { input: THANHGHI.INP, output: THANHGHI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      SET 3
+      SET 0
+      GET 3
+      COUNT
+      VALUE
+      FLIP 3
+      VALUE
+    out: |
+      1
+      2
+      9
+      1
+    note: "Sau hai lệnh SET, x = 2³ + 2⁰ = 9."
+  - in: |
+      4
+      SET 63
+      VALUE
+      CLR 63
+      COUNT
+    out: |
+      9223372036854775808
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tat-bit.cpp: { fail: [sub1] }
+  loi-co-dau.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các lệnh `SET 1`, `SET 2`, `FLIP 1`, `VALUE`. Lệnh VALUE in ra số nào?
+    answer: "4"
+    verify: { input: "4\nSET 1\nSET 2\nFLIP 1\nVALUE\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** i ≤ 30. Viết các hàm batBit, tatBit, daoBit, layBit, demBit.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxI", "30"]
+    time_limit_ms: 1000
+    hints:
+      - "Bật: `x |= 1 << i`. Đảo: `x ^= 1 << i`. Lấy: `(x >> i) & 1`."
+      - "Tắt: `x &= ~(1 << i)` — phải có dấu ~ để giữ nguyên mọi bit khác."
+      - "Đếm bit bật: `__builtin_popcountll(x)` hoặc tự đếm bằng vòng lặp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi lệnh O(1).
+
+  - id: kieu
+    type: choice
+    title: Kiểu của hằng số 1
+    prompt: |
+      x có kiểu `unsigned long long`. Lệnh `x |= 1 << 40;` có bật bit 40 không?
+    choices: ["Không: 1 là int (32 bit) nên 1 << 40 đã sai trước khi gán vào x; phải viết 1ULL << 40", "Có, vì x là 64 bit", "Có, nhưng chỉ khi dịch bằng -O2", "Báo lỗi biên dịch"]
+    answer: 0
+    explain: "Kiểu của phép dịch là kiểu của vế trái (số 1, kiểu int); dịch int quá 31 bit là hành vi không xác định. Ngoài ra x có thể tới 2⁶⁴ − 1 nên phải là unsigned long long: long long có dấu sẽ in ra số âm khi bit 63 bật."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** i ≤ 63.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`typedef unsigned long long ull;` rồi dùng `1ULL << i` ở mọi chỗ."
+      - "In bằng `printf(\"%llu\")` hoặc `cout`."
+    solution:
+      file: full.cpp
+      text: |
+        Đổi kiểu và hằng số, các hàm giữ nguyên cấu trúc.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì các thao tác bit nằm trong hàm riêng, sửa lỗi 1 << i chỉ cần sửa trong bốn hàm nhỏ. Bạn sẽ dùng thanh ghi bit để lưu những gì (ví dụ: tập các số từ 0 đến 63)?

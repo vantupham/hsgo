@@ -1,0 +1,115 @@
+id: maytinhbien
+title: Máy tính có biến
+summary: Tách dòng lệnh thành các từ, mỗi việc một hàm (lấy giá trị, tính vế phải); map lưu biến.
+topics: [chuong-trinh-con, xau]
+level: Chuẩn HSG
+files: { input: MAYTINHBIEN.INP, output: MAYTINHBIEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      a = 5
+      b = a
+      print b
+      print a
+    out: |
+      5
+      5
+  - in: |
+      5
+      x = 10
+      y = x + 5 - 20
+      print y
+      x = x + x + y
+      print x
+    out: |
+      1000000002
+      15
+    note: "y = −5, in ra −5 + 10⁹ + 7. Lệnh x = x + x + y dùng giá trị cũ x = 10: 10 + 10 − 5 = 15."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-so-am.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Chương trình: `so = 7`, `so = so - 2 + so`, `print so`. In ra số nào?
+    answer: "12"
+    verify: { input: "3\nso = 7\nso = so - 2 + so\nprint so\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** vế phải chỉ có một thành phần.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--single"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc lần lượt các từ bằng `cin >>`: từ đầu là `print` hoặc tên biến."
+      - "`map<string, long long>` lưu giá trị các biến."
+      - "Hàm `giaTri(t)`: t bắt đầu bằng chữ số thì là số, ngược lại tra map."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi lệnh O(log số biến).
+
+  - id: tach-tu
+    type: choice
+    title: Đọc một dòng lệnh
+    prompt: |
+      Mỗi lệnh gán có số thành phần khác nhau. Cách đọc nào hợp lý nhất?
+    choices: ["getline cả dòng rồi tách thành các từ (stringstream), xử lý mảng từ", "Đọc từng từ bằng cin cho tới khi gặp tên biến mới", "Đọc từng ký tự", "Đọc 5 từ một lúc"]
+    answer: 0
+    explain: "Một dòng là một lệnh: getline giữ đúng ranh giới giữa các lệnh. Sau khi tách, w[0] là tên biến (hoặc print), w[1] là '=', vế phải từ w[2]: w[2], w[4], … là thành phần, w[3], w[5], … là dấu."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, vế phải nhiều thành phần.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm `tinh(w, 2)`: r = giaTri(w[2]); với i = 3, 5, …: cộng hoặc trừ giaTri(w[i + 1]), lấy % M."
+      - "Kết quả có thể âm: trả về (r + M) % M."
+      - "Tính xong vế phải mới gán vào biến."
+    solution:
+      file: sub2.cpp
+      text: |
+        Lời giải này lưu biến trong vector và tìm tuần tự: đúng, nhưng chậm khi có hàng chục nghìn biến.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, có thể có tới 10⁵ biến khác nhau.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Tìm biến trong vector tốn O(số biến) mỗi lần: 10⁶ lần tra · 10⁵ biến là quá chậm. Dùng `map` (O(log)) hoặc `unordered_map`."
+      - "Đọc nhanh: `ios::sync_with_stdio(false); cin.tie(nullptr);`"
+    solution:
+      file: full.cpp
+      text: |
+        Ba hàm nhỏ (tachTu, giaTri, tinh) và một map: O(tổng số thành phần · log).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn vừa viết một "trình thông dịch" nhỏ. Nếu thêm phép nhân (ưu tiên hơn cộng trừ), bạn sẽ dùng lại ý tưởng nào từ bài Tính biểu thức?
