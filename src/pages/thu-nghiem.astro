@@ -15,7 +15,7 @@ import Lab from '../components/Lab.jsx';
     <h2 class="mb-2 font-semibold">Lưu ý khi viết C++ trên trình duyệt</h2>
     <ul class="list-disc space-y-1 pl-5 text-muted">
       <li>Dùng được <code class="font-mono">#include &lt;bits/stdc++.h&gt;</code>, STL, <code class="font-mono">freopen</code>, <code class="font-mono">scanf/printf</code>, <code class="font-mono">cin/cout</code>.</li>
-      <li><code class="font-mono">cin</code> chậm hơn <code class="font-mono">scanf</code> nhiều lần khi đọc hàng triệu số; với dữ liệu lớn nên dùng <code class="font-mono">scanf</code> hoặc đọc nhanh.</li>
+      <li>Trên trình duyệt, <code class="font-mono">cin</code>/<code class="font-mono">cout</code> chậm hơn <code class="font-mono">scanf</code>/<code class="font-mono">printf</code> khoảng 10 lần. Khi chấm bài, hệ thống tự đo tốc độ này trên máy bạn và cộng thêm thời gian tương ứng, nên dùng <code class="font-mono">cin</code> (kèm <code class="font-mono">ios::sync_with_stdio(false)</code>) vẫn không bị quá thời gian oan. Riêng trang thử nghiệm này không bù thời gian.</li>
       <li>DFS đệ quy sâu quá khoảng 7.000 tầng sẽ tràn ngăn xếp (giới hạn của trình duyệt); hãy dùng DFS/BFS bằng ngăn xếp hoặc hàng đợi tự quản lý.</li>
       <li>Không hỗ trợ exception: lệnh <code class="font-mono">throw</code> (kể cả <code class="font-mono">vector::at</code> ngoài phạm vi) sẽ báo lỗi chạy.</li>
     </ul>

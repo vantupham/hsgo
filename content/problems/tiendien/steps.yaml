@@ -96,7 +96,7 @@ steps:
     prompt: |
       **Giới hạn:** N ≤ 10⁶, k ≤ 10⁹.
 
-      Đọc một triệu số và in một triệu dòng: cách đọc/ghi bắt đầu ảnh hưởng tới thời gian.
+      Đọc một triệu số và in một triệu dòng: khi thi, cách đọc/ghi bắt đầu ảnh hưởng tới thời gian.
     samples: [1, 2]
     tests: { group: 3, count: 5 }
     validator_args: ["--maxN", "1000000", "--maxK", "1000000000"]
@@ -104,7 +104,7 @@ steps:
     hints:
       - "Nếu chương trình quá thời gian, thủ phạm thường là cin/cout hoặc endl."
       - "Dùng scanf/printf, hoặc thêm `ios::sync_with_stdio(false); cin.tie(nullptr);` và in '\\n' thay cho endl."
-      - "Trên trình duyệt, cin chậm hơn scanf nhiều lần; scanf là lựa chọn an toàn."
+      - "Khi thi thật, cin không tắt đồng bộ có thể chậm gấp nhiều lần. Bộ chấm trên web tự bù thời gian cho cin/cout, nhưng hãy tập thói quen tắt đồng bộ hoặc dùng scanf."
     solution:
       file: full.cpp
       text: |

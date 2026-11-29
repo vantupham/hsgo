@@ -5,6 +5,43 @@ import { getJudge, loadWasm, compareOutput } from './judge.js';
 
 const SHOW_LIMIT = 3000; // chỉ hiện nội dung test khi đủ ngắn
 
+// ---------- Bù thời gian cho cin/cout ----------
+// Trên trình duyệt, iostream (libc++ WebAssembly) chậm hơn scanf/printf khoảng 10 lần, trong khi khi thi thật
+// với g++ chênh lệch rất nhỏ. Để học sinh dùng cin/cout không bị "quá thời gian" oan, mỗi test được cộng
+// thêm thời gian = 1,5 × (thời gian cin đọc hết input + thời gian cout ghi hết output) đo trên CHÍNH máy này.
+const IO_KEY = 'hsgo-io-rates-v1';
+let ioRatesPromise = null;
+
+function measureIoRates() {
+  try {
+    const c = JSON.parse(localStorage.getItem(IO_KEY) || 'null');
+    if (c && Date.now() - c.at < 24 * 3600 * 1000) return Promise.resolve(c);   // đo lại mỗi ngày
+  } catch { /* bỏ qua */ }
+  return (async () => {
+    const judge = getJudge();
+    const [inMod, outMod] = await Promise.all([loadWasm('clang/iobench_in.wasm'), loadWasm('clang/iobench_out.wasm')]);
+    const n = 100000;
+    let text = `${n}\n`;
+    let x = 12345;
+    for (let i = 0; i < n; i++) { x = (x * 1103515245 + 12345) % 2147483648; text += x + (i % 10 === 9 ? '\n' : ' '); }
+    const r1 = await judge.run(inMod, { files: { 'IOB.INP': text }, timeLimitMs: 120000 });
+    const r2 = await judge.run(outMod, { files: { 'IOB.INP': `${n}\n` }, timeLimitMs: 120000 });
+    const outBytes = r2.files?.['IOB.OUT']?.length || 1;
+    const rates = {
+      at: Date.now(),
+      inMsPerByte: r1.status === 'OK' ? r1.timeMs / text.length : 0,
+      outMsPerByte: r2.status === 'OK' ? r2.timeMs / outBytes : 0,
+    };
+    try { localStorage.setItem(IO_KEY, JSON.stringify(rates)); } catch { /* bỏ qua */ }
+    return rates;
+  })().catch(() => ({ inMsPerByte: 0, outMsPerByte: 0 }));
+}
+
+export function ioRates() {
+  ioRatesPromise ??= measureIoRates();
+  return ioRatesPromise;
+}
+
 export class ProblemRunner {
   constructor(problem) {
     this.p = problem;
@@ -103,6 +140,9 @@ export class ProblemRunner {
     const { tests: all, refMax } = await this.testsFor(step, (m) => onEvent?.({ phase: 'tests', message: m }));
     const tests = mode === 'samples' ? all.filter((t) => t.sample) : all;
     const tl = this.timeLimit(step, refMax);
+    onEvent?.({ phase: 'tests', message: 'Đang đo tốc độ nhập/xuất của máy…' });
+    const io = await ioRates();
+    const ioBonus = (t) => Math.ceil(1.5 * (t.input.length * io.inMsPerByte + (t.expected?.length ?? 0) * io.outMsPerByte));
     const { input: inName, output: outName } = this.p.files;
     const results = tests.map((t) => ({ name: t.name, verdict: 'WAIT' }));
     onEvent?.({ phase: 'run', results: [...results], timeLimitMs: tl });
@@ -114,7 +154,7 @@ export class ProblemRunner {
       const t = tests[k];
       results[k] = { name: t.name, verdict: 'RUN' };
       onEvent?.({ phase: 'run', results: [...results], timeLimitMs: tl });
-      const r = await judge.run(c.module, { files: { [inName]: t.input }, timeLimitMs: tl, memoryLimitMb: this.p.memoryLimitMb });
+      const r = await judge.run(c.module, { files: { [inName]: t.input }, timeLimitMs: tl + ioBonus(t), memoryLimitMb: this.p.memoryLimitMb });
       let verdict;
       let got = r.files?.[outName];
       if (r.status !== 'OK') verdict = r.status;
@@ -136,6 +176,7 @@ export class ProblemRunner {
     return {
       verdict: passed === tests.length ? 'AC' : (firstFail?.verdict ?? 'WA'),
       results, firstFail, passed, total: tests.length, timeLimitMs: tl, mode,
+      maxIoBonusMs: Math.max(0, ...tests.map(ioBonus)),
     };
   }
 }

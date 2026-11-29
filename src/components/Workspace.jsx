@@ -241,7 +241,7 @@ function CodeStep({ problem, step, st, update, runner, prevCode }) {
               {res.mode === 'samples'
                 ? `Ví dụ: đúng ${res.passed}/${res.total}. Bấm "Nộp bài" để chấm toàn bộ test.`
                 : res.verdict === 'AC' ? `Đạt bậc này: đúng ${res.passed}/${res.total} test.` : `Đúng ${res.passed}/${res.total} test.`}
-              <span class="ml-2 text-xs text-muted">Giới hạn {fmtMs(res.timeLimitMs)} · dịch {fmtMs(res.compileMs)}</span>
+              <span class="ml-2 text-xs text-muted">Giới hạn {fmtMs(res.timeLimitMs)}{res.maxIoBonusMs > 50 ? ` (+ tới ${fmtMs(res.maxIoBonusMs)} bù cin/cout)` : ''} · dịch {fmtMs(res.compileMs)}</span>
             </div>
           )}
           <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">

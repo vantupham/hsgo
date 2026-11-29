@@ -7,42 +7,46 @@ let stubObject = null;
 
 const BIG = ['llvm.core.wasm', 'llvm-resources.tar'];
 
+// Tải một file .gzbin (có lưu Cache Storage), trả về luồng dữ liệu đã giải nén.
+async function fetchGzbin(origFetch, gzUrl, cacheName, onBytes) {
+  let resp = null;
+  let cache = null;
+  try {
+    cache = await caches.open(cacheName);
+    resp = await cache.match(gzUrl);
+  } catch { /* Cache Storage không khả dụng: tải trực tiếp */ }
+  if (!resp) {
+    resp = await origFetch(gzUrl);
+    if (!resp.ok) throw new Error(`Không tải được ${gzUrl} (${resp.status})`);
+    if (cache) {
+      try { await cache.put(gzUrl, resp.clone()); } catch { /* bỏ qua lỗi lưu cache */ }
+    }
+  }
+  const counter = new TransformStream({ transform(chunk, ctl) { onBytes(chunk.byteLength); ctl.enqueue(chunk); } });
+  const body = resp.body.pipeThrough(counter);
+  // Chỉ giải nén khi dữ liệu thực sự là gzip (byte đầu 1f 8b); nếu máy chủ đã tự giải nén thì dùng luôn.
+  const [peek, rest] = body.tee();
+  const reader = peek.getReader();
+  const first = await reader.read();
+  reader.cancel().catch(() => {});
+  const isGzip = first.value && first.value[0] === 0x1f && first.value[1] === 0x8b;
+  return isGzip ? rest.pipeThrough(new DecompressionStream('gzip')) : rest;
+}
+
+let progress = { loaded: 0, total: 0 };
+const report = () => self.postMessage({ type: 'progress', loaded: progress.loaded, total: progress.total });
+
 function installFetchShim(base, manifest) {
   const origFetch = self.fetch.bind(self);
   const cacheName = `hsgo-clang-${manifest.version}-${manifest.format ?? 1}`;
-  const total = BIG.reduce((s, n) => s + manifest.files[n].gz, 0);
-  let loaded = 0;
-  const report = () => self.postMessage({ type: 'progress', loaded, total });
+  progress.total = BIG.reduce((t, n) => t + manifest.files[n].gz, 0) + (manifest.pch?.gz ?? 0);
+  self.__hsgo = { origFetch, cacheName };
 
   self.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url ?? String(input);
     const name = BIG.find((n) => url.endsWith('/' + n));
     if (!name) return origFetch(input, init);
-    const gzUrl = url + '.gzbin';
-    let resp = null;
-    let cache = null;
-    try {
-      cache = await caches.open(cacheName);
-      resp = await cache.match(gzUrl);
-    } catch { /* Cache Storage không khả dụng: tải trực tiếp */ }
-    if (!resp) {
-      resp = await origFetch(gzUrl);
-      if (!resp.ok) throw new Error(`Không tải được ${gzUrl} (${resp.status})`);
-      if (cache) {
-        try { await cache.put(gzUrl, resp.clone()); } catch { /* bỏ qua lỗi lưu cache */ }
-      }
-    }
-    const counter = new TransformStream({
-      transform(chunk, ctl) { loaded += chunk.byteLength; report(); ctl.enqueue(chunk); },
-    });
-    let body = resp.body.pipeThrough(counter);
-    // Chỉ giải nén khi dữ liệu thực sự là gzip (byte đầu 1f 8b); nếu máy chủ đã tự giải nén thì dùng luôn.
-    const [peek, rest] = body.tee();
-    const reader = peek.getReader();
-    const first = await reader.read();
-    reader.cancel().catch(() => {});
-    const isGzip = first.value && first.value[0] === 0x1f && first.value[1] === 0x8b;
-    body = isGzip ? rest.pipeThrough(new DecompressionStream('gzip')) : rest;
+    const body = await fetchGzbin(origFetch, url + '.gzbin', cacheName, (n) => { progress.loaded += n; report(); });
     const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/x-tar';
     return new Response(body, { headers: { 'content-type': type } });
   };
@@ -57,10 +61,24 @@ function installFetchShim(base, manifest) {
 const origLog = console.log.bind(console);
 console.log = (...a) => { if (typeof a[0] === 'string' && a[0].startsWith('yowasp-llvm: fetched')) return; origLog(...a); };
 
+let pch = null;          // precompiled header của bits/stdc++.h (Uint8Array) hoặc null nếu không dùng được
+
+async function loadPch(base, manifest) {
+  if (!manifest.pch) return null;
+  try {
+    const { origFetch, cacheName } = self.__hsgo;
+    const body = await fetchGzbin(origFetch, `${base}clang/stdcpp.pch.gzbin`, cacheName, (n) => { progress.loaded += n; report(); });
+    return new Uint8Array(await new Response(body).arrayBuffer());
+  } catch {
+    return null;           // không có PCH vẫn dịch được, chỉ chậm hơn
+  }
+}
+
 async function loadClang(base) {
-  const manifest = await (await fetch(`${base}clang/manifest.json`)).json();
+  const manifest = await (await fetch(`${base}clang/manifest.json`, { cache: 'no-cache' })).json();
   installFetchShim(base, manifest);
-  const mod = await import(/* @vite-ignore */ `${base}clang/bundle.js`);
+  const [mod, p] = await Promise.all([import(/* @vite-ignore */ `${base}clang/bundle.js`), loadPch(base, manifest)]);
+  pch = p;
   return { commands: mod.commands, version: manifest.version };
 }
 
@@ -97,13 +115,21 @@ self.onmessage = async ({ data }) => {
         if (!r.ok) throw new Error('Không biên dịch được thư viện hỗ trợ: ' + r.stderr);
         stubObject = r.out['hsgo_exc.o'];
       }
-      self.postMessage({ id, type: 'ready', version, ms: performance.now() - t0 });
+      self.postMessage({ id, type: 'ready', version, pch: !!pch, ms: performance.now() - t0 });
     } else if (type === 'compile') {
       const { commands } = await clangPromise;
       const t0 = performance.now();
-      const r = await runClang(commands,
-        [...COMMON, ...(data.flags || []), 'main.cpp', 'hsgo_exc.o', '-o', 'main.wasm', ...LINK],
-        { 'main.cpp': data.code, 'hsgo_exc.o': stubObject, inc: { bits: { 'stdc++.h': stdcpp } } });
+      const files = { 'main.cpp': data.code, 'hsgo_exc.o': stubObject, inc: { bits: { 'stdc++.h': stdcpp } } };
+      const args = [...COMMON, ...(data.flags || []), 'main.cpp', 'hsgo_exc.o', '-o', 'main.wasm', ...LINK];
+      // Bài có #include <bits/stdc++.h>: dùng bản dịch sẵn của header (nhanh hơn khoảng 5 lần).
+      const usePch = pch && /#\s*include\s*<bits\/stdc\+\+\.h>/.test(data.code);
+      let r = usePch
+        ? await runClang(commands, [...COMMON, '-include-pch', '/stdcpp.pch', ...args.slice(COMMON.length)], { ...files, 'stdcpp.pch': pch })
+        : await runClang(commands, args, files);
+      if (usePch && !r.ok && /precompiled|PCH|\.pch/i.test(r.stderr)) {
+        pch = null;                                         // PCH không khớp: bỏ, dịch lại cách thường
+        r = await runClang(commands, args, files);
+      }
       const ms = performance.now() - t0;
       if (!r.ok || !r.out['main.wasm']) {
         self.postMessage({ id, type: 'compiled', ok: false, stderr: r.stderr, ms });
