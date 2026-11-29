@@ -1,0 +1,106 @@
+id: xoanoc
+title: Ma trận xoắn ốc
+summary: Mô phỏng điền ma trận bằng mảng hướng, rồi công thức theo vòng cho ma trận khổng lồ.
+topics: [vao-ra, mo-phong]
+level: Chuẩn HSG
+files: { input: XOANOC.INP, output: XOANOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 4
+      1 1
+      2 1
+      2 2
+      3 4
+    out: |
+      1
+      10
+      11
+      6
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Trong ma trận xoắn ốc 4 × 4, ô (3, 2) có giá trị bao nhiêu?
+    answer: "16"
+    verify: { input: "4 4 1\n3 2\n" }
+    hints:
+      - "Viết ra giấy: hàng 1 là 1 2 3 4, cột 4 đi xuống 5 6 7, hàng 4 đi sang trái…"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 10, Q ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNM", "10", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Điền ma trận bằng mô phỏng: lưu vị trí hiện tại và hướng đi."
+      - "Mảng hướng: dr = {0, 1, 0, −1}, dc = {1, 0, −1, 0} (phải, xuống, trái, lên)."
+      - "Nếu bước tiếp theo ra ngoài hoặc vào ô đã điền thì đổi hướng: d = (d + 1) % 4."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mô phỏng người đi xoắn ốc với mảng hướng; đụng biên hoặc ô đã điền thì rẽ phải.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000, Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxNM", "1000", "--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Điền ma trận một lần (10⁶ ô), rồi trả lời mỗi câu hỏi bằng cách tra ô."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mô phỏng một lần O(N·M), mỗi câu hỏi O(1).
+
+  - id: vong
+    type: choice
+    title: Ô nằm ở vòng nào?
+    prompt: |
+      Ma trận được chia thành các "vòng" lồng nhau: vòng 0 là viền ngoài cùng, vòng 1 là viền của phần còn lại… Ô (r, c) nằm ở vòng nào?
+    choices: ["min(r, c) − 1", "min(r − 1, c − 1, N − r, M − c)", "max(r, c) − 1", "(r + c) / 2"]
+    answer: 1
+    explain: "Vòng của ô là khoảng cách ngắn nhất từ ô tới một trong bốn biên. Trước vòng k có N·M − (N − 2k)(M − 2k) ô."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 10⁹, Q ≤ 10⁵. Ma trận có tới 10¹⁸ ô, không thể lưu.
+    samples: [1]
+    tests: { group: 3, count: 6 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tìm vòng k của ô và số ô của các vòng bên ngoài: before = N·M − (N − 2k)(M − 2k)."
+      - "Vòng k là viền của hình chữ nhật h × w với h = N − 2k, w = M − 2k. Tọa độ trong hình đó: i = r − k, j = c − k."
+      - "Xét bốn trường hợp: i = 1 (cạnh trên), j = w (cạnh phải), i = h (cạnh dưới), còn lại cạnh trái. Kiểm tra theo đúng thứ tự này để xử lý cả vòng chỉ có một hàng hoặc một cột."
+    solution:
+      file: full.cpp
+      text: |
+        Công thức theo vòng: tìm k, cộng số ô của các vòng ngoài, rồi tính vị trí của ô trên viền theo bốn cạnh.
+        Mọi phép tính dùng `long long` (N·M tới 10¹⁸). Mỗi câu hỏi O(1).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải mô phỏng giúp gì cho việc tìm và kiểm tra công thức ở subtask 3?

@@ -1,0 +1,90 @@
+id: bangnhan
+title: Bảng nhân
+summary: "Định dạng đầu ra: căn phải theo độ rộng tính từ dữ liệu, với printf hoặc setw."
+topics: [vao-ra]
+level: Nền tảng
+files: { input: BANGNHAN.INP, output: BANGNHAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+    out: |2
+       1  2  3  4
+       2  4  6  8
+       3  6  9 12
+  - in: |
+      2 3
+    out: |
+      1 2 3
+      2 4 6
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-tab.cpp: { fail: [sub1] }
+  loi-w3.cpp: { fail: [sub1] }
+
+steps:
+  - id: do-rong
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 12, M = 10, mỗi số được căn theo độ rộng w bằng bao nhiêu?
+    answer: "3"
+    hints:
+      - "Số lớn nhất trong bảng là 12 · 10."
+
+  - id: dinh-dang
+    type: choice
+    title: In với độ rộng thay đổi
+    prompt: |
+      Biến `w` chứa độ rộng, `x` là số cần in. Lệnh nào in x căn phải trong w ô?
+    choices:
+      - "`printf(\"%wd\", x)`"
+      - "`printf(\"%*d\", w, x)`"
+      - "`printf(\"%d\", w, x)`"
+      - "`cout << x << setw(w)`"
+    answer: 1
+    explain: "Trong printf, dấu `*` ở vị trí độ rộng nghĩa là lấy độ rộng từ đối số đứng trước. Với cout: `cout << setw(w) << x` (setw đặt **trước** số và chỉ có tác dụng cho một lần in)."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N, M ≤ 9.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNM", "9"]
+    time_limit_ms: 1000
+    hints:
+      - "Tính w = số chữ số của N·M trước khi in (có thể dùng `to_string(N * M).size()`)."
+      - "Bảng nhỏ như 3 × 3 có số lớn nhất 9: w = 1, không có dấu cách thừa."
+      - "Không dùng dấu tab: chấm bài so khớp từng dấu cách."
+    solution:
+      file: full.cpp
+      text: |
+        Tính w một lần, rồi in mỗi số bằng `%*d`; trước mọi số trừ số đầu dòng in thêm một dấu cách.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000 (tới một triệu số).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxNM", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Một triệu số: in bằng printf, xuống dòng bằng '\\n' (không dùng endl trong vòng lặp)."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng cách làm; printf đủ nhanh cho một triệu số.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ghi lại hai cách in số căn phải (printf và cout) để dùng khi thi.

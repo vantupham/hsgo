@@ -1,0 +1,86 @@
+id: xephang
+title: Xếp hàng căng-tin
+summary: Mô phỏng hàng chờ một quầy, chú ý những lúc quầy rảnh và tổng thời gian chờ rất lớn.
+topics: [vao-ra, mo-phong]
+level: Nền tảng
+files: { input: XEPHANG.INP, output: XEPHANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      0 5
+      2 3
+      10 4
+      11 1
+    out: |
+      6 3 15
+    note: "Bạn 2 chờ 3 giây (quầy bận tới giây 5). Quầy rảnh từ giây 8 tới 10, nên bạn 3 không phải chờ. Bạn 4 chờ 3 giây."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-nghi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Có 3 bạn: (đến 0, cần 4), (đến 1, cần 2), (đến 20, cần 1). File kết quả ghi gì?
+    answer: "3 3 21"
+    verify: { input: "3\n0 4\n1 2\n20 1\n" }
+    hints:
+      - "Bạn 2 phải chờ tới giây 4. Bạn 3 đến lúc quầy đã rảnh từ lâu."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, aᵢ, sᵢ ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxA", "1000", "--maxS", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ một biến `cur` = thời điểm quầy rảnh."
+      - "Bạn i bắt đầu được phục vụ lúc max(cur, aᵢ); thời gian chờ là hiệu giữa thời điểm đó và aᵢ."
+      - "Sau khi phục vụ bạn i: cur = lúc bắt đầu + sᵢ. Đừng viết cur += sᵢ: quầy có thể đã rảnh trước khi bạn i đến."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng với biến `cur`: bắt đầu = max(cur, aᵢ), chờ = bắt đầu − aᵢ, cur = bắt đầu + sᵢ.
+
+  - id: kieu-du-lieu
+    type: choice
+    title: Tổng lớn tới đâu?
+    prompt: |
+      Ở subtask 2, 10⁶ bạn cùng đến lúc 0 và mỗi bạn cần 10⁶ giây. Tổng thời gian chờ khoảng bao nhiêu?
+    choices: ["≈ 10⁶", "≈ 10¹²", "≈ 5·10¹⁷", "≈ 10²⁴"]
+    answer: 2
+    explain: "Bạn thứ i chờ (i−1)·10⁶ giây; tổng ≈ 10⁶ · 10⁶ · 10⁶ / 2 = 5·10¹⁷: vượt int, vừa long long."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, aᵢ ≤ 10⁹, sᵢ ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng long long cho cur, tổng và giá trị lớn nhất."
+      - "Đọc 2·10⁶ số: dùng scanf."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng cách mô phỏng, dùng `long long` và scanf/printf. Không cần lưu mảng: đọc tới đâu xử lý tới đó.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trong mô phỏng, "trạng thái" cần nhớ chỉ là một biến cur. Hãy mô tả cách bạn tìm ra trạng thái tối thiểu này.

@@ -1,0 +1,75 @@
+id: tangdan
+title: Chuỗi tăng dài nhất
+summary: Duyệt một lần với bộ đếm được đặt lại, chú ý "lớn hơn hẳn" và đoạn xuất hiện đầu tiên.
+topics: [vao-ra, mo-phong]
+level: Nền tảng
+files: { input: TANGDAN.INP, output: TANGDAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      3 5 7 2 4 6 1 1
+    out: |
+      3 1
+    note: "Có hai đoạn tăng dài 3 (3 5 7 và 2 4 6); chọn đoạn bắt đầu sớm hơn ở vị trí 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1] }
+  loi-cuoi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với dãy `1 2 2 3 4 0 5`, file kết quả ghi gì?
+    answer: "3 3"
+    verify: { input: "7\n1 2 2 3 4 0 5\n" }
+    hints:
+      - "2, 2 không phải tăng (không lớn hơn hẳn)."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi vị trí bắt đầu i, đi tiếp khi phần tử sau lớn hơn hẳn phần tử trước."
+      - "Chỉ cập nhật kết quả khi độ dài mới **lớn hơn hẳn** kết quả cũ, để giữ đoạn xuất hiện đầu tiên."
+    solution:
+      file: sub1.cpp
+      text: |
+        Hai vòng lặp: với mỗi vị trí bắt đầu, kéo dài đoạn tăng tới khi không còn tăng. O(N²).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt một lần, giữ len = độ dài đoạn tăng kết thúc tại vị trí hiện tại và start = nơi đoạn đó bắt đầu."
+      - "Nếu aᵢ > aᵢ₋₁ thì len tăng 1; ngược lại đặt lại len = 1, start = i."
+      - "Không cần lưu cả dãy, chỉ cần phần tử trước."
+    solution:
+      file: full.cpp
+      text: |
+        Một lần duyệt O(N): độ dài đoạn tăng kết thúc tại i bằng độ dài tại i − 1 cộng 1 nếu aᵢ > aᵢ₋₁, ngược lại bằng 1.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải O(N²) lãng phí ở đâu? Thông tin nào ở bước i − 1 đã được tính lại không cần thiết?

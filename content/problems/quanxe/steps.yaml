@@ -1,0 +1,85 @@
+id: quanxe
+title: Quân xe
+summary: Từ đánh dấu cả bàn cờ tới công thức chỉ phụ thuộc số hàng và số cột có xe.
+topics: [vao-ra, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: QUANXE.INP, output: QUANXE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 3
+      1 1
+      1 3
+      4 2
+    out: |
+      2
+    note: "Hàng 1, 4 và cột 1, 2, 3 bị khống chế. Còn ô (2, 4) và (3, 4)."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-trung.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bàn cờ 5 × 5 có 2 quân xe ở (2, 3) và (4, 3). Có bao nhiêu ô an toàn?
+    answer: "12"
+    verify: { input: "5 2\n2 3\n4 3\n" }
+    hints:
+      - "Hai quân xe cùng cột 3. Có bao nhiêu hàng có xe? bao nhiêu cột có xe?"
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, K ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng hai mảng đánh dấu: hàng nào có xe, cột nào có xe."
+      - "Ô (i, j) an toàn khi hàng i và cột j đều không có xe. Duyệt N² ô."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đánh dấu hàng/cột có xe, rồi duyệt hai vòng lặp lồng nhau qua mọi ô: O(N² + K).
+
+  - id: quan-sat
+    type: choice
+    title: Quan sát
+    prompt: |
+      Gọi R là số hàng có ít nhất một xe, C là số cột có ít nhất một xe. Số ô an toàn bằng bao nhiêu?
+    choices: ["N² − K", "(N − K)²", "(N − R)·(N − C)", "N² − R·C"]
+    answer: 2
+    explain: "Ô an toàn phải nằm ở một trong N − R hàng trống và một trong N − C cột trống; mọi cặp như vậy đều an toàn. (N − K)² chỉ đúng khi các xe đôi một khác hàng, khác cột."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁹, K ≤ 10⁵. Bàn cờ có tới 10¹⁸ ô.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000000000", "--maxK", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần đếm số hàng khác nhau và số cột khác nhau trong K vị trí."
+      - "Không thể dùng mảng đánh dấu dài 10⁹; hãy sắp xếp các số hàng rồi đếm số giá trị khác nhau (`sort` + `unique`), tương tự với cột."
+      - "Kết quả có thể tới 10¹⁸: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Áp dụng công thức (N − R)·(N − C). Đếm số giá trị khác nhau bằng `sort` rồi `unique` (hoặc dùng `set`). O(K log K).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã chuyển từ "duyệt mọi ô" sang "đếm hàng và cột" thế nào? Ghi lại câu hỏi đã giúp bạn đổi góc nhìn.

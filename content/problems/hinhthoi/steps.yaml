@@ -1,0 +1,69 @@
+id: hinhthoi
+title: Hình thoi
+summary: Vòng lặp lồng nhau và tìm công thức số dấu cách cho từng dòng.
+topics: [vao-ra]
+level: Nền tảng
+files: { input: HINHTHOI.INP, output: HINHTHOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+    out: |2
+        *
+       * *
+      *   *
+       * *
+        *
+  - in: |
+      1
+    out: |
+      *
+
+solutions:
+  full.cpp: { pass: [ve] }
+
+steps:
+  - id: dem-sao
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hình thoi với N = 4 có tất cả bao nhiêu dấu `*`?
+    answer: "12"
+    hints:
+      - "Có 2N − 1 = 7 dòng. Dòng nào chỉ có một dấu *?"
+
+  - id: cong-thuc
+    type: choice
+    title: Tìm công thức
+    prompt: |
+      Đánh số dòng i từ 0 tới 2N − 2 và gọi d = |i − (N − 1)| là khoảng cách tới dòng giữa. Dòng i có bao nhiêu dấu cách **trước** dấu `*` đầu tiên?
+    choices: ["i", "d", "N − d", "2d"]
+    answer: 1
+    explain: "Dòng giữa (d = 0) bắt đầu ngay bằng *, càng ra xa dòng giữa càng lùi vào 1 ô. Giữa hai dấu * có 2(N − 1 − d) − 1 dấu cách."
+
+  - id: ve
+    type: code
+    title: Vẽ hình · 100%
+    weight: 100
+    prompt: |
+      **Giới hạn:** 1 ≤ N ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Vòng ngoài duyệt dòng; với mỗi dòng tính d rồi in d dấu cách, một dấu *, các dấu cách ở giữa, dấu * thứ hai."
+      - "Dòng đầu và dòng cuối (d = N − 1) chỉ có một dấu *: khi đó số dấu cách ở giữa ≤ 0."
+      - "Thử với N = 1 và N = 2 trước khi nộp."
+    solution:
+      file: full.cpp
+      text: |
+        Mỗi dòng: d dấu cách, `*`, rồi nếu còn khoảng trống thì 2(N − 1 − d) − 1 dấu cách và `*`.
+        Dựng cả dòng vào một xâu rồi in một lần cho nhanh.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã tìm công thức số dấu cách như thế nào: từ ví dụ, từ hình vẽ, hay từ thử và sai?
