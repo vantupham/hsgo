@@ -59,6 +59,9 @@ export function loadProblems() {
       summary: spec.summary ?? '',
       level: spec.level ?? '',
       topics: spec.topics ?? [],
+      topic: (spec.topics ?? [])[0] ?? '',            // chủ đề chính: nhãn đầu tiên, nơi bài được tính
+      related: (spec.topics ?? []).slice(1),          // các nhãn sau: kỹ năng liên quan
+      hidden: spec.hidden === true,                   // ẩn khỏi các danh sách (trang bài, đề thi thử vẫn dùng được)
       files: spec.files,
       memoryLimitMb: spec.memory_limit_mb ?? 256,
       statementHtml: md(fs.readFileSync(path.join(dir, 'problem.md'), 'utf8')),
@@ -95,8 +98,25 @@ export function loadExams() {
   });
 }
 
+/** Các bài hiện trong danh sách (bỏ bài ẩn). */
+export function listedProblems() {
+  return loadProblems().filter((p) => !p.hidden);
+}
+
+/** Bài có chủ đề CHÍNH là slug — mỗi bài thuộc đúng một chủ đề. */
 export function problemsByTopic(slug) {
-  return loadProblems().filter((p) => p.topics.includes(slug));
+  return listedProblems().filter((p) => p.topic === slug);
+}
+
+/** Chủ đề đã mở: có ít nhất một bài nhận nó làm chủ đề chính. */
+export function isTopicOpen(slug) {
+  return problemsByTopic(slug).length > 0;
+}
+
+/** Bài của các chủ đề khác có dùng kỹ năng của chủ đề slug (để ôn lại). Chủ đề chưa mở thì không hiện. */
+export function relatedByTopic(slug) {
+  if (!isTopicOpen(slug)) return [];
+  return listedProblems().filter((p) => p.topic !== slug && p.related.includes(slug));
 }
 
 export function topicsWithCounts() {

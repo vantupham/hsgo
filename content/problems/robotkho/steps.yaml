@@ -3,6 +3,7 @@ title: Robot kho hàng
 summary: Đi ngược chuỗi lệnh trên tập ô, rồi tăng tốc bằng bitset.
 topics: [de-quy-quay-lui, quy-hoach-dong, ctdl-nang-cao]
 level: Nâng cao
+hidden: true            # bài mẫu giai đoạn 1 (chủ đề 8–9 chưa mở): ẩn khỏi danh sách, vẫn dùng trong Đề thi thử số 1
 files: { input: ROBOTKHO.INP, output: ROBOTKHO.OUT }
 memory_limit_mb: 256
 

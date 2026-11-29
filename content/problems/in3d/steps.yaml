@@ -3,6 +3,7 @@ title: Máy in 3D
 summary: Đếm số thao tác tối thiểu khi các đoạn phải lồng nhau, từ chia để trị tới ngăn xếp đơn điệu.
 topics: [chia-de-tri, ngan-xep-hang-doi, ctdl-nang-cao]
 level: Chuẩn HSG
+hidden: true            # bài mẫu giai đoạn 1 (chủ đề 8–9 chưa mở): ẩn khỏi danh sách, vẫn dùng trong Đề thi thử số 1
 files: { input: IN3D.INP, output: IN3D.OUT }
 memory_limit_mb: 256
 

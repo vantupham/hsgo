@@ -21,6 +21,15 @@ content/problems/doikenh/
 - Mọi chương trình đọc/ghi file `<TENBAI>.INP` / `<TENBAI>.OUT` bằng `freopen`; ưu tiên `scanf/printf`.
 - Không dùng exception (`throw`, `vector::at`) vì trình duyệt không hỗ trợ.
 
+## Chủ đề của bài
+
+Trường `topics` trong `steps.yaml`: **nhãn đầu tiên là chủ đề chính** — bài được đếm và hiện ở đúng chủ đề này
+(mỗi chủ đề khoảng 30 bài tính theo nhãn chính). Các nhãn sau là **kỹ năng liên quan**: hiện thành chip nhỏ trên trang bài
+và trong mục "Ôn lại từ chủ đề khác" của chủ đề đó (chỉ khi chủ đề đó đã có bài chính). Chỉ gắn nhãn phụ khi lời giải
+thật sự dùng kỹ năng ấy.
+
+`hidden: true` ẩn bài khỏi trang chủ, danh sách bài và trang chủ đề; trang bài và đề thi thử vẫn dùng được.
+
 ## Các loại bậc trong `steps.yaml`
 
 | type | Học sinh làm gì | Trường cần có |

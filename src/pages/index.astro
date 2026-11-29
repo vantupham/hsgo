@@ -1,10 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { topicsWithCounts, loadProblems } from '../lib/problems.js';
+import { topicsWithCounts, listedProblems } from '../lib/problems.js';
 import ProblemCard from '../components/ProblemCard.astro';
 import ProgressScript from '../components/ProgressScript.astro';
 const TOPICS = topicsWithCounts();
-const problems = loadProblems();
+const problems = listedProblems();
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const steps = [
   { t: 'Đọc hiểu', d: 'Tính tay một test nhỏ, trả lời câu hỏi về đề.' },

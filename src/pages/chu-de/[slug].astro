@@ -3,12 +3,14 @@ import Base from '../../layouts/Base.astro';
 import ProblemCard from '../../components/ProblemCard.astro';
 import ProgressScript from '../../components/ProgressScript.astro';
 import { TOPICS } from '../../data/topics.js';
-import { problemsByTopic } from '../../lib/problems.js';
+import { problemsByTopic, relatedByTopic } from '../../lib/problems.js';
 export function getStaticPaths() {
   return TOPICS.map((t) => ({ params: { slug: t.slug }, props: { topic: t } }));
 }
 const { topic } = Astro.props;
 const problems = problemsByTopic(topic.slug);
+const related = relatedByTopic(topic.slug);
+const topicName = Object.fromEntries(TOPICS.map((t) => [t.slug, `Chủ đề ${t.n}`]));
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base title={topic.name}>
@@ -20,6 +22,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <div class="card p-8 text-center text-muted">Chủ đề này đang được biên soạn. Mục tiêu: khoảng 30 bài.</div>
   ) : (
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard p={p} />)}</div>
+  )}
+  {related.length > 0 && (
+    <section class="mt-10">
+      <h2 class="text-lg font-semibold">Ôn lại từ chủ đề khác</h2>
+      <p class="mb-4 text-sm text-muted">Bài thuộc chủ đề khác nhưng cũng dùng kỹ năng của chủ đề này ({related.length} bài).</p>
+      <ul class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((p) => <li><a href={`${base}bai/${p.slug}/`} class="hover:text-accent">{p.title}</a> <span class="text-xs text-muted">· {topicName[p.topic]}</span></li>)}
+      </ul>
+    </section>
   )}
   <ProgressScript />
 </Base>

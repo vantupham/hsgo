@@ -1,7 +1,7 @@
 id: quanxe
 title: Quân xe
 summary: Từ đánh dấu cả bàn cờ tới công thức chỉ phụ thuộc số hàng và số cột có xe.
-topics: [vao-ra, sap-xep-tim-kiem]
+topics: [vao-ra]
 level: Nền tảng
 files: { input: QUANXE.INP, output: QUANXE.OUT }
 memory_limit_mb: 256
