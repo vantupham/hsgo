@@ -1,0 +1,122 @@
+id: mauky
+title: Khớp mẫu ký tự đại diện
+summary: Tách mẫu quanh dấu * thành tiền tố và hậu tố, nhớ điều kiện hai phần không chồng lên nhau.
+topics: [xau]
+level: Chuẩn HSG
+files: { input: MAUKY.INP, output: MAUKY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      a?c*
+      5
+      abc
+      axcde
+      ac
+      abd
+      aqc
+    out: |
+      3
+    note: "Khớp: abc, axcde, aqc."
+  - in: |
+      ab*ba
+      4
+      aba
+      abba
+      abxba
+      ab
+    out: |
+      2
+    note: "aba bắt đầu bằng ab và kết thúc bằng ba, nhưng hai phần dùng chung chữ b nên KHÔNG khớp."
+  - in: |
+      abc
+      3
+      abc
+      ab
+      abc
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-chong-lan.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mẫu `?a?`, các từ: `bab`, `aa`, `cat`, `xay`. Có bao nhiêu từ khớp?
+    answer: "3"
+    verify: { input: "?a?\n4\nbab\naa\ncat\nxay\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** mẫu chỉ gồm chữ cái.
+    samples: [3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--noq", "--nostar"]
+    time_limit_ms: 1000
+    hints:
+      - "Từ khớp khi và chỉ khi nó bằng đúng P: `w == p`."
+    solution:
+      file: sub1.cpp
+      text: |
+        So sánh xâu trực tiếp.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** mẫu có `?` nhưng không có `*`.
+    samples: [3]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--nostar"]
+    time_limit_ms: 1000
+    hints:
+      - "Từ phải dài đúng bằng mẫu."
+      - "Mọi vị trí k: p[k] == '?' hoặc p[k] == w[k]."
+    solution:
+      file: sub2.cpp
+      text: |
+        So từng vị trí, `?` khớp mọi chữ: O(tổng độ dài).
+
+  - id: sao
+    type: choice
+    title: Dấu * ở giữa
+    prompt: |
+      Mẫu = pre + `*` + suf. Từ w khớp khi pre khớp phần đầu của w, suf khớp phần cuối của w, và:
+    choices: ["|w| ≥ |pre| + |suf|", "|w| ≥ max(|pre|, |suf|)", "|w| = |pre| + |suf|", "Không cần thêm điều kiện"]
+    answer: 0
+    explain: "Phần đầu và phần cuối của w phải là hai đoạn RỜI nhau, `*` khớp đoạn ở giữa (có thể rỗng). Thiếu điều kiện này, ab*ba khớp nhầm aba."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mẫu có thể có một dấu `*`.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`size_t star = p.find('*')`; không có thì làm như subtask 2."
+      - "pre dài `star`, suf dài `p.size() - star - 1`. Kiểm tra pre ở vị trí 0 của w và suf ở vị trí `w.size() - suf` của w."
+      - "Kiểm tra độ dài trước để không truy cập ngoài xâu."
+    solution:
+      file: full.cpp
+      text: |
+        Tách mẫu thành pre và suf; mỗi từ kiểm tra trong O(|w|) (sau khi kiểm tra độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mẫu có nhiều dấu `*` thì cách tách pre/suf không đủ nữa. Bạn nghĩ cần kỹ thuật gì?

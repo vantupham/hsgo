@@ -1,0 +1,85 @@
+id: xaufibo
+title: Xâu Fibonacci
+summary: Không dựng xâu khổng lồ; chỉ lưu độ dài và lần ngược để tìm ký tự thứ k.
+topics: [xau, de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: XAUFIBO.INP, output: XAUFIBO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      6 2
+      5 5
+      6 8
+    out: |
+      a
+      a
+      b
+    note: "F₆ = babbabab, F₅ = babba."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thu-tu.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ký tự thứ 10 của F₇ là gì?
+    answer: "a"
+    verify: { input: "1\n7 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** n ≤ 20. F₂₀ dài 6765 ký tự.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Dựng mảng `F[1..20]` bằng phép nối xâu `F[i] = F[i-1] + F[i-2]`."
+      - "Trả lời `F[n][k - 1]` (xâu đánh số từ 0)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dựng sẵn mọi xâu, mỗi câu hỏi O(1).
+
+  - id: do-dai
+    type: choice
+    title: Ký tự thứ k nằm ở đâu?
+    prompt: |
+      Gọi len[n] là độ dài Fₙ. Ký tự thứ k của Fₙ (n ≥ 3) bằng:
+    choices: ["ký tự thứ k của F₍ₙ₋₁₎ nếu k ≤ len[n−1], ngược lại ký tự thứ k − len[n−1] của F₍ₙ₋₂₎", "ký tự thứ k của F₍ₙ₋₂₎ nếu k ≤ len[n−2]", "ký tự thứ k mod 2", "luôn là b"]
+    answer: 0
+    explain: "Fₙ = F₍ₙ₋₁₎ + F₍ₙ₋₂₎: phần đầu dài len[n−1] là F₍ₙ₋₁₎. Mỗi bước n giảm ít nhất 1, nên tối đa 90 bước mỗi câu hỏi. len[n] chính là số Fibonacci: len[90] ≈ 2,9·10¹⁸ vẫn vừa long long."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** n ≤ 90. F₉₀ dài khoảng 2,9·10¹⁸ ký tự: không thể dựng.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng `long long len[91]`, len[1] = len[2] = 1. Dùng int sẽ tràn số từ n = 47."
+      - "Vòng lặp: khi n > 2, nếu k ≤ len[n − 1] thì n−−; ngược lại k −= len[n − 1], n −= 2."
+      - "Kết thúc: n = 1 là a, n = 2 là b."
+    solution:
+      file: full.cpp
+      text: |
+        Mỗi câu hỏi O(n): tổng O(Q · 90).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ý tưởng "chỉ lưu độ dài, rồi lần ngược" dùng được cho mọi xâu được dựng bằng cách ghép. Bạn có thể viết lại lời giải bằng đệ quy không?

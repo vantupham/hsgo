@@ -1,0 +1,86 @@
+id: demxuathien
+title: Đếm lần xuất hiện
+summary: So khớp xâu bằng băm (hash) để so sánh một đoạn với mẫu trong O(1).
+topics: [xau]
+level: Chuẩn HSG
+files: { input: DEMXUATHIEN.INP, output: DEMXUATHIEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abababa
+      aba
+    out: |
+      3
+    note: "Ở các vị trí 1, 3, 5 (đếm từ 1); các lần xuất hiện chồng lên nhau."
+  - in: |
+      xyz
+      abc
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-chong.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      T = `aaaa`, P = `aa`. Kết quả là bao nhiêu?
+    answer: "3"
+    verify: { input: "aaaa\naa\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |T|, |P| ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxT", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi i từ 0 tới |T| − |P|, so sánh đoạn T[i .. i + |P| − 1] với P: `t.compare(i, p.size(), p) == 0`."
+      - "Nếu dùng `find`, lần tìm tiếp theo bắt đầu từ pos + 1 chứ không phải pos + |P|."
+    solution:
+      file: sub1.cpp
+      text: |
+        So trực tiếp: O(|T| · |P|) ≤ 10⁶.
+
+  - id: bam
+    type: choice
+    title: So một đoạn trong O(1)
+    prompt: |
+      Gọi h[i] là mã băm của tiền tố T[0..i−1] theo công thức h[i+1] = h[i]·B + T[i] (mod M). Mã băm của đoạn T[i..i+m−1] là:
+    choices: ["h[i+m] − h[i]·Bᵐ (mod M)", "h[i+m] − h[i] (mod M)", "h[i+m] · h[i] (mod M)", "h[m] − h[i] (mod M)"]
+    answer: 0
+    explain: "h[i+m] bằng h[i] nhân Bᵐ rồi cộng mã của đoạn. Tính sẵn mảng lũy thừa B^k thì mỗi đoạn mất O(1). Hai xâu khác nhau có thể trùng mã (va chạm); dùng hai modulo khác nhau thì khả năng này rất nhỏ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |T|, |P| ≤ 10⁶. Có test kiểu T = `aaa…a`, P = `aa…ab` làm phép so sánh trực tiếp tốn |P| bước ở mỗi vị trí.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Chọn B = 131, M₁ = 10⁹ + 7, M₂ = 998244353. Tính h₁, h₂ và lũy thừa p₁, p₂ cho T; mã g₁, g₂ cho P."
+      - "Phép trừ có thể ra số âm: `((h[i+m] − h[i]·p[m]) % M + M) % M`."
+      - "Tích h[i]·p[m] < 10¹⁸: vừa long long."
+    solution:
+      file: full.cpp
+      text: |
+        Băm xâu hai modulo: O(|T| + |P|). Cách khác không có va chạm: thuật toán KMP (hàm tiền tố) hoặc Z-function.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Băm xâu có thể cho kết quả sai (va chạm) dù xác suất rất nhỏ. Trong phòng thi, bạn chấp nhận rủi ro đó thế nào? Khi nào bạn chọn KMP?

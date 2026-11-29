@@ -1,0 +1,85 @@
+id: congsolon
+title: Cộng số lớn
+summary: Cộng hai số dạng xâu từng chữ số từ hàng đơn vị, có nhớ.
+topics: [xau]
+level: Nền tảng
+files: { input: CONGSOLON.INP, output: CONGSOLON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      999
+      1
+    out: |
+      1000
+    note: "Số nhớ lan qua mọi hàng và sinh thêm một chữ số ở đầu."
+  - in: |
+      123456789123456789123
+      876543210876543210877
+    out: |
+      1000000000000000000000
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-nho-cuoi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = 99, B = 99. Kết quả là bao nhiêu?
+    answer: "198"
+    verify: { input: "99\n99\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** A, B ≤ 10¹⁸.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--le18"]
+    time_limit_ms: 1000
+    hints:
+      - "A + B ≤ 2·10¹⁸ < 9,2·10¹⁸: long long đủ chứa."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng trực tiếp bằng long long.
+
+  - id: tung-hang
+    type: choice
+    title: Cộng như trên giấy
+    prompt: |
+      A, B lưu dạng xâu, chữ số hàng đơn vị nằm ở **cuối** xâu. Nên cộng thế nào?
+    choices: ["Từ cuối hai xâu về đầu, mỗi hàng cộng thêm số nhớ; ghi kết quả ngược rồi đảo lại", "Từ đầu hai xâu về cuối", "Đổi từng xâu sang long long", "Cộng mã ASCII của hai xâu"]
+    answer: 0
+    explain: "Hàng thấp phải cộng trước vì số nhớ đi từ hàng thấp lên hàng cao. Ghi kết quả vào cuối xâu (`r += ...`) rồi `reverse` một lần nhanh hơn chèn vào đầu xâu mỗi lần (chèn vào đầu là O(N) mỗi lần)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** tới 10⁶ chữ số.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hai chỉ số i, j chạy từ cuối A và cuối B; hết chữ số của số nào thì coi như cộng 0."
+      - "Điều kiện lặp: `i >= 0 || j >= 0 || carry` để không quên số nhớ cuối cùng."
+      - "Kết quả ghi ngược (hàng đơn vị trước), nhớ `reverse` trước khi in."
+    solution:
+      file: full.cpp
+      text: |
+        Cộng từng hàng có nhớ: O(max(|A|, |B|)).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề yêu cầu A − B (A ≥ B) thì "số nhớ" thành gì? Bạn cần xử lý thêm gì với các chữ số 0 ở đầu kết quả?

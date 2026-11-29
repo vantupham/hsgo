@@ -1,0 +1,88 @@
+id: tuthuong
+title: Từ xuất hiện nhiều nhất
+summary: Đếm tần suất các từ bằng sắp xếp, xử lý đúng trường hợp bằng nhau.
+topics: [xau, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: TUTHUONG.INP, output: TUTHUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      meo
+      cho
+      meo
+      ga
+      cho
+      vit
+      ga
+    out: |
+      4
+      cho 2
+    note: "meo, cho, ga cùng xuất hiện 2 lần; meo đạt 2 lần sớm nhất nhưng cho mới là từ nhỏ nhất theo thứ tự từ điển."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang-nhau.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các từ: `b`, `a`, `b`. Dòng thứ hai của kết quả là gì?
+    answer: "b 2"
+    verify: { input: "3\nb\na\nb\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi từ w[i], đếm số j có w[j] == w[i]. Từ i là lần xuất hiện đầu tiên nếu không có j < i nào bằng nó."
+      - "Cập nhật đáp án khi số lần lớn hơn, **hoặc bằng nhưng từ nhỏ hơn**."
+    solution:
+      file: sub1.cpp
+      text: |
+        So từng cặp: O(N² · độ dài từ).
+
+  - id: sap-xep
+    type: choice
+    title: Gom các từ giống nhau
+    prompt: |
+      Sau khi `sort` mảng các từ, các từ giống nhau nằm ở đâu?
+    choices: ["Liền nhau thành từng nhóm, các nhóm theo thứ tự từ điển", "Rải rác", "Ở cuối mảng", "Theo thứ tự xuất hiện ban đầu"]
+    answer: 0
+    explain: "Duyệt từng nhóm: mỗi nhóm là một từ khác nhau, độ dài nhóm là số lần xuất hiện. Các nhóm đi theo thứ tự từ điển, nên chỉ cần cập nhật đáp án khi số lần lớn hơn HẲN là tự giữ được từ nhỏ nhất."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`sort(w.begin(), w.end())` rồi duyệt nhóm bằng hai chỉ số i, j."
+      - "Hoặc dùng `map<string, int>`: map duyệt các khóa theo thứ tự từ điển."
+      - "Nhớ điều kiện `cnt > best` (lớn hơn hẳn), không phải `>=`."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp rồi gom nhóm: O(N log N · độ dài từ).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải sai "cập nhật ngay khi đọc" cho đáp án đúng ở hầu hết các test ngẫu nhiên. Khi tự tạo test, bạn sẽ làm gì để chắc chắn có trường hợp bằng nhau?

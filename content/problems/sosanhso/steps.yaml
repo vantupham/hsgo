@@ -1,0 +1,109 @@
+id: sosanhso
+title: So sánh số lớn
+summary: So sánh hai số nguyên dạng xâu theo độ dài rồi theo thứ tự từ điển, xử lý dấu và số 0 ở đầu.
+topics: [xau]
+level: Nền tảng
+files: { input: SOSANHSO.INP, output: SOSANHSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      123
+      45
+    out: |
+      >
+    note: "Xét như xâu thì \"123\" < \"45\", nhưng 123 có nhiều chữ số hơn nên lớn hơn."
+  - in: |
+      -0012
+      -12
+    out: |
+      =
+  - in: |
+      -5
+      3
+    out: |
+      <
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-so-xau.cpp: { fail: [sub2] }
+  loi-so-0.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = `-100`, B = `-99`. In ra ký tự nào?
+    answer: "<"
+    verify: { input: "-100\n-99\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** tối đa 18 chữ số, vừa kiểu long long.
+    samples: [1, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--ll"]
+    time_limit_ms: 1000
+    hints:
+      - "long long chứa được số tới khoảng 9,2·10¹⁸: đọc thẳng vào long long rồi so sánh."
+    solution:
+      file: sub1.cpp
+      text: |
+        Ba dòng lệnh.
+
+  - id: theo-do-dai
+    type: choice
+    title: So hai xâu chữ số
+    prompt: |
+      A, B không âm, không có số 0 ở đầu, đọc vào kiểu string. So sánh thế nào cho đúng?
+    choices: ["Xâu dài hơn thì lớn hơn; cùng độ dài thì so như xâu (a < b)", "Luôn so như xâu (a < b)", "So chữ số cuối cùng", "So tổng các chữ số"]
+    answer: 0
+    explain: "Phép so sánh xâu xét từ ký tự đầu tiên nên \"9\" > \"10\". Khi hai số cùng số chữ số, thứ tự từ điển trùng với thứ tự giá trị. Vì vậy so độ dài trước."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** A, B ≥ 0, tới 10⁶ chữ số, không có số 0 thừa ở đầu.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--nonneg"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc bằng `string`, so `a.size()` với `b.size()` trước."
+      - "Cùng độ dài: dùng `a < b`, `a > b` của string."
+    solution:
+      file: loi-so-0.cpp
+      text: |
+        So độ dài rồi so xâu: O(độ dài). Lời giải này cũng xử lý dấu âm nhưng chưa bỏ số 0 ở đầu.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** có số âm, có số 0 thừa ở đầu, có thể có `-0`.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tách mỗi số thành dấu và phần chữ số; bỏ các chữ số 0 ở đầu phần chữ số."
+      - "Phần chữ số rỗng nghĩa là số 0: coi dấu là 0 (không âm không dương), để `-0` bằng `0`."
+      - "Khác dấu: so dấu. Cùng dấu âm: so giá trị tuyệt đối rồi đảo kết quả."
+    solution:
+      file: full.cpp
+      text: |
+        Chuẩn hóa (dấu, bỏ số 0 ở đầu) rồi so theo độ dài và thứ tự từ điển.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bước "chuẩn hóa trước rồi mới so sánh" giúp bài đơn giản hơn nhiều. Bạn còn gặp bài nào nên chuẩn hóa dữ liệu trước?
