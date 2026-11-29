@@ -1,0 +1,85 @@
+id: tongcs
+title: Tổng chữ số từ 1 tới N
+summary: Đổi góc nhìn từ "từng số" sang "từng hàng chữ số" để tính tổng cho N tới 10¹⁷.
+topics: [vao-ra, so-hoc]
+level: Chuẩn HSG
+files: { input: TONGCS.INP, output: TONGCS.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      9
+      10
+      12
+      100
+    out: |
+      45
+      46
+      51
+      901
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính S(20).
+    answer: "102"
+    verify: { input: "1\n20\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, Q ≤ 10.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxN", "1000000", "--maxQ", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi x từ 1 tới N, cộng tổng chữ số của x."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng trực tiếp: khoảng 7·10⁶ phép chia mỗi câu hỏi.
+
+  - id: hang
+    type: choice
+    title: Đổi góc nhìn
+    prompt: |
+      Xét riêng **hàng đơn vị** của các số 1, 2, …, 99. Tổng các chữ số hàng đơn vị bằng bao nhiêu?
+    choices: ["45", "450", "4950", "900"]
+    answer: 1
+    explain: "Hàng đơn vị lặp lại chu kỳ 0, 1, …, 9 mười lần (0–9, 10–19, …, 90–99): 10 · 45 = 450. Tính riêng từng hàng rồi cộng lại sẽ nhanh hơn duyệt từng số."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁷, Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Xét hàng p (giá trị 10ᵖ). Chia N thành: high = N / 10ᵖ⁺¹, cur = chữ số hàng p của N, low = N mod 10ᵖ."
+      - "high chu kỳ trọn vẹn đóng góp high · 45 · 10ᵖ. Trong chu kỳ dở, các chữ số 0..cur−1 mỗi chữ số xuất hiện 10ᵖ lần, còn chữ số cur xuất hiện low + 1 lần."
+      - "Kiểm tra công thức bằng lời giải subtask 1 với nhiều N nhỏ trước khi nộp."
+    solution:
+      file: full.cpp
+      text: |
+        Cộng đóng góp của từng hàng: high·45·10ᵖ + cur(cur−1)/2·10ᵖ + cur·(low+1). Tối đa 18 hàng mỗi câu hỏi.
+        Với N ≤ 10¹⁷ tổng không quá khoảng 7,7·10¹⁸, vừa long long.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      "Đếm đóng góp của từng phần" thay vì "duyệt từng phần tử" là một kỹ thuật quan trọng. Ghi lại cách bạn kiểm tra công thức của mình.

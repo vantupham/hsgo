@@ -1,0 +1,111 @@
+id: denbat
+title: Bật tắt đèn
+summary: Mô phỏng, rồi nhận ra đèn sáng là số chính phương, và căn bậc hai số thực có thể sai.
+topics: [vao-ra, so-hoc]
+level: Chuẩn HSG
+files: { input: DENBAT.INP, output: DENBAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      10
+      16
+      1
+    out: |
+      3
+      4
+      1
+    note: "Với N = 10, các bóng 1, 4, 9 sáng."
+  - in: |
+      1
+      999999999999999999
+    out: |
+      999999999
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-sqrt.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 30, có bao nhiêu bóng sáng? Có thể tự mô phỏng trên giấy với N nhỏ trước.
+    answer: "5"
+    verify: { input: "1\n30\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, Q ≤ 10.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxN", "1000", "--maxQ", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng trạng thái các bóng; với mỗi k, đảo trạng thái các bóng k, 2k, 3k…"
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng trực tiếp. Vòng trong chạy N/k lần nên tổng cộng N·(1 + 1/2 + … + 1/N) ≈ N ln N phép tính.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, Q ≤ 10.
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--maxN", "1000000", "--maxQ", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Mô phỏng ở subtask 1 có tốn N² không? Đếm kỹ: bạn thứ k chỉ chạm N/k bóng."
+      - "Tổng N/1 + N/2 + … + N/N ≈ N ln N ≈ 1,4·10⁷ với N = 10⁶: vẫn kịp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Vẫn là mô phỏng: độ phức tạp N ln N (chuỗi điều hòa), không phải N².
+
+  - id: quan-sat
+    type: choice
+    title: Quan sát
+    prompt: |
+      Bóng số x bị bấm công tắc đúng bằng số ước của x. Bóng x sáng ở cuối khi nào?
+    choices:
+      - "Khi x là số nguyên tố"
+      - "Khi x có số ước lẻ, tức x là số chính phương"
+      - "Khi x chẵn"
+      - "Khi x chia hết cho N"
+    answer: 1
+    explain: "Các ước của x đi theo cặp (d, x/d). Chỉ khi x = d² thì d bị ghép với chính nó, làm số ước lẻ. Vậy số bóng sáng = số số chính phương ≤ N = ⌊√N⌋."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸, Q ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đáp án là ⌊√N⌋."
+      - "`sqrt((double)N)` sai với N gần 10¹⁸: double chỉ giữ khoảng 16 chữ số, 10¹⁸ − 1 bị làm tròn thành 10¹⁸."
+      - "Lấy r = sqrtl(N) làm điểm xuất phát rồi chỉnh bằng số nguyên: giảm r khi r·r > N, tăng khi (r+1)² ≤ N."
+    solution:
+      file: full.cpp
+      text: |
+        Đáp án ⌊√N⌋, tính bằng căn số thực rồi **chỉnh lại bằng số nguyên** để chắc chắn đúng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã phát hiện "số chính phương" như thế nào? Ghi lại cách in kết quả mô phỏng với N nhỏ để tìm quy luật.

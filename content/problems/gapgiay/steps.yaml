@@ -1,0 +1,113 @@
+id: gapgiay
+title: Gấp giấy
+summary: Dựng xâu theo định nghĩa đệ quy, rồi tìm quy luật theo lũy thừa của 2 để trả lời với 2⁶⁰ nếp gấp.
+topics: [vao-ra, chia-de-tri]
+level: Chuẩn HSG
+files: { input: GAPGIAY.INP, output: GAPGIAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 7
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+    out: |
+      L
+      L
+      U
+      L
+      L
+      U
+      U
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Viết S₄ (15 ký tự) ra giấy. Nếp thứ 12 là gì?
+    answer: "U"
+    verify: { input: "4 1\n12\n" }
+    hints:
+      - "S₄ = S₃ + L + đảo(S₃), với S₃ = LLULLUU."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10, Q ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxN", "10", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Dựng S₁, S₂, …, S_N bằng vòng lặp theo đúng định nghĩa."
+      - "đảo(X): sao chép X, `reverse`, rồi đổi từng ký tự."
+    solution:
+      file: sub2.cpp
+      text: |
+        Dựng xâu theo định nghĩa bằng vòng lặp (không cần đệ quy), rồi tra từng vị trí.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 25, Q ≤ 10⁵. Xâu dài tới 3,3·10⁷ ký tự (khoảng 33 MB).
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--maxN", "25", "--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cách dựng xâu vẫn dùng được; mỗi câu hỏi tra trong O(1)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Cùng cách làm; tổng thời gian dựng là O(2ᴺ).
+
+  - id: quy-luat
+    type: choice
+    title: Tìm quy luật
+    prompt: |
+      In S₅ ra và so sánh nếp ở vị trí k với nếp ở vị trí 2k. Nhận xét nào đúng?
+    choices:
+      - "Nếp 2k luôn ngược với nếp k"
+      - "Nếp 2k luôn giống nếp k; các nếp ở vị trí lẻ 1, 3, 5, 7, … lần lượt là L, U, L, U, …"
+      - "Nếp 2k luôn là L"
+      - "Không có quy luật"
+    answer: 1
+    explain: "Các nếp ở vị trí chẵn chính là các nếp của lần gấp trước (phóng to gấp đôi). Vậy hãy chia k cho 2 tới khi lẻ; với m lẻ, nếp là L nếu m mod 4 = 1, U nếu m mod 4 = 3."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 60, Q ≤ 10⁵. Xâu dài tới 2⁶⁰ − 1: không thể dựng.
+    samples: [1]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "k có thể tới 2⁶⁰: dùng long long (hoặc unsigned long long)."
+      - "Chia k cho 2 tới khi k lẻ; rồi xét k mod 4."
+    solution:
+      file: full.cpp
+      text: |
+        Viết k = 2ᵗ·m với m lẻ: nếp thứ k là L khi m mod 4 = 1, là U khi m mod 4 = 3. Mỗi câu hỏi O(log k).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải dựng xâu đã giúp bạn tìm ra quy luật như thế nào? Ghi lại cách bạn kiểm tra quy luật trước khi tin nó.

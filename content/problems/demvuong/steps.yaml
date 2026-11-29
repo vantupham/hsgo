@@ -1,0 +1,106 @@
+id: demvuong
+title: Đếm hình vuông
+summary: Bốn vòng lặp, một vòng lặp, rồi công thức tổng bình phương với kết quả vượt cả long long.
+topics: [vao-ra, so-hoc]
+level: Chuẩn HSG
+files: { input: DEMVUONG.INP, output: DEMVUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      2 2
+      3 4
+    out: |
+      5
+      20
+  - in: |
+      1
+      1000000000 1000000000
+    out: |
+      333333333833333333500000000
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-ll.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 3 × 3 có bao nhiêu hình vuông?
+    answer: "14"
+    verify: { input: "1\n3 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 50, Q ≤ 10.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxNM", "50", "--maxQ", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Một hình vuông được xác định bởi ô trên-trái (i, j) và cạnh s."
+      - "Ba vòng lặp lồng nhau, đếm các bộ (i, j, s) mà hình vuông nằm gọn trong lưới."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi góc trên-trái và mọi kích thước: O(N·M·min(N, M)).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 10⁶, Q ≤ 10.
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--maxNM", "1000000", "--maxQ", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Có bao nhiêu hình vuông cạnh s? Góc trên-trái có (N − s + 1) cách chọn hàng và (M − s + 1) cách chọn cột."
+      - "Tổng theo s từ 1 tới min(N, M). Kết quả tới khoảng 3·10¹⁷: long long."
+    solution:
+      file: sub2.cpp
+      text: |
+        Đếm theo kích thước: Σ (N − s + 1)(M − s + 1). Một vòng lặp O(min(N, M)).
+
+  - id: tran-so
+    type: choice
+    title: Kết quả lớn tới đâu?
+    prompt: |
+      Với N = M = 10⁹, số hình vuông khoảng 3,3·10²⁶. Kiểu dữ liệu nào chứa được?
+    choices: ["long long (≈ 9,2·10¹⁸)", "unsigned long long (≈ 1,8·10¹⁹)", "__int128 (≈ 1,7·10³⁸)", "double (chính xác tới từng đơn vị)"]
+    answer: 2
+    explain: "Chỉ `__int128` (có trong GCC/Clang) chứa chính xác được. Nhưng printf/cout không in được __int128: phải tự tách chữ số để in."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 10⁹, Q ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Khai triển (a − s)(b − s) với a = N + 1, b = M + 1 rồi dùng công thức Σs = k(k+1)/2 và Σs² = k(k+1)(2k+1)/6, k = min(N, M)."
+      - "Tính bằng __int128 để không tràn."
+      - "Viết hàm in __int128: lấy chữ số cuối (x % 10) lần lượt vào mảng rồi in ngược."
+    solution:
+      file: full.cpp
+      text: |
+        Σ (a − s)(b − s) = k·a·b − (a + b)·k(k+1)/2 + k(k+1)(2k+1)/6, tính bằng `__int128` và in bằng hàm tự viết. Mỗi câu hỏi O(1).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ba lời giải của bài này lần lượt bỏ đi một vòng lặp. Ghi lại cách bạn biến một vòng lặp thành công thức.

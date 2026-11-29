@@ -1,0 +1,108 @@
+id: chusok
+title: Chữ số thứ k
+summary: Từ ghép xâu trực tiếp tới bỏ qua từng nhóm số cùng số chữ số, cẩn thận tràn số.
+topics: [vao-ra, so-hoc]
+level: Chuẩn HSG
+files: { input: CHUSOK.INP, output: CHUSOK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1
+      9
+      10
+      11
+      190
+    out: |
+      1
+      9
+      1
+      0
+      1
+    note: "Chữ số 10 và 11 là hai chữ số của số 10. Các số 1–99 chiếm 189 chữ số, nên chữ số thứ 190 là chữ số đầu của 100."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Chữ số thứ 2026 của dãy là chữ số nào?
+    answer: "7"
+    verify: { input: "1\n2026\n" }
+    hints:
+      - "Các số có 1 chữ số chiếm 9 vị trí, các số có 2 chữ số chiếm 180 vị trí. Phần còn lại thuộc các số có 3 chữ số."
+      - "2026 − 189 = 1837. Vị trí thứ 1837 trong dãy các số có 3 chữ số thuộc số 100 + (1837 − 1)/3."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** k ≤ 10⁶, Q ≤ 100.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxK", "1000000", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Ghép `to_string(1) + to_string(2) + …` cho tới khi xâu đủ 10⁶ ký tự, rồi tra."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dựng sẵn một triệu chữ số đầu tiên của dãy rồi tra trực tiếp.
+
+  - id: nhom
+    type: choice
+    title: Đếm theo nhóm
+    prompt: |
+      Các số có đúng d chữ số chiếm bao nhiêu vị trí trong dãy?
+    choices: ["10ᵈ", "9·d", "9·10ᵈ⁻¹·d", "d·10ᵈ"]
+    answer: 2
+    explain: "Có 9·10ᵈ⁻¹ số có đúng d chữ số (từ 10ᵈ⁻¹ tới 10ᵈ − 1), mỗi số chiếm d vị trí."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** k ≤ 10⁹, Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--maxK", "1000000000", "--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Trừ dần số vị trí của nhóm 1 chữ số, 2 chữ số, … cho tới khi k rơi vào nhóm d chữ số."
+      - "Trong nhóm d chữ số bắt đầu từ start = 10ᵈ⁻¹: số chứa chữ số cần tìm là start + (k − 1)/d, vị trí trong số đó là (k − 1) mod d."
+      - "9·10⁸·9 ≈ 8,1·10⁹ vượt int: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Bỏ qua từng nhóm số có cùng số chữ số, rồi xác định chính xác số và chữ số. Mỗi câu hỏi tối đa khoảng 18 bước.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** k ≤ 10¹⁸, Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxQ", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cùng thuật toán với long long. Kiểm tra: với k ≤ 10¹⁸, vòng lặp dừng ở nhóm 17 chữ số; 9·10¹⁶·17 ≈ 1,5·10¹⁸ vẫn vừa long long."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng lời giải. Khi viết điều kiện vòng lặp có phép nhân, luôn ước lượng giá trị lớn nhất nó có thể đạt tới.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ý tưởng "bỏ qua cả nhóm thay vì từng phần tử" còn áp dụng được ở bài nào bạn đã làm?

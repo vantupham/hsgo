@@ -1,0 +1,111 @@
+id: solon
+title: Số dư của số lớn
+summary: Lược đồ Horner trên xâu chữ số, và phép nhân trung gian tràn long long khi K lớn.
+topics: [vao-ra, so-hoc]
+level: Chuẩn HSG
+files: { input: SOLON.INP, output: SOLON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1234567
+      2
+      7
+      100
+    out: |
+      5
+      67
+  - in: |
+      123456789123456789123456789
+      3
+      7
+      1000000007
+      999999999999999989
+    out: |
+      1
+      308641892
+      123456790481481468
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 2026, K = 9. Kết quả là bao nhiêu?
+    answer: "1"
+    verify: { input: "2026\n1\n9\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--max18"]
+    time_limit_ms: 1000
+    hints:
+      - "N vừa long long: đọc bằng %lld rồi lấy N % K."
+    solution:
+      file: sub1.cpp
+      text: |
+        Phép % trực tiếp trên long long.
+
+  - id: horner
+    type: choice
+    title: Từng chữ số một
+    prompt: |
+      Gọi r là số dư của phần đầu N (các chữ số đã đọc) khi chia cho K. Đọc thêm chữ số c thì số dư mới là gì?
+    choices: ["(r + c) mod K", "(r · 10 + c) mod K", "(r · c) mod K", "r mod K + c"]
+    answer: 1
+    explain: "Thêm chữ số c vào cuối biến số X thành X·10 + c. Vì phép nhân và cộng giữ nguyên tính chất đồng dư, ta chỉ cần giữ số dư: r ← (r·10 + c) mod K (lược đồ Horner)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N có tối đa 10⁶ chữ số, K ≤ 10⁹.
+    samples: [1]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--maxK", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc N như một xâu (mảng char)."
+      - "Với mỗi K: r = 0, duyệt từng chữ số, r = (r·10 + chữ số) % K."
+      - "Với K ≤ 10⁹ thì r·10 + 9 < 10¹⁰: vừa long long."
+    solution:
+      file: sub2.cpp
+      text: |
+        Lược đồ Horner: Q · độ dài = 10⁷ phép tính.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** K ≤ 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 3, count: 5 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "r có thể gần 10¹⁸, nên r·10 gần 10¹⁹: vượt long long."
+      - "Ép kiểu sang __int128 trước khi nhân: `((__int128)r * 10 + c) % K`."
+      - "Cũng có thể dùng unsigned long long (tới ≈ 1,8·10¹⁹), vì r·10 + 9 < 10¹⁹ + 9."
+    solution:
+      file: full.cpp
+      text: |
+        Cùng lược đồ Horner, nhưng phép tính trung gian dùng `__int128`.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi nào cần nghĩ tới tràn số ở **giá trị trung gian** dù kết quả cuối cùng nhỏ?
