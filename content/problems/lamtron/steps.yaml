@@ -1,0 +1,121 @@
+id: lamtron
+title: Làm tròn số
+summary: Làm tròn trên xâu, không dùng double; hàm cộng 1 có nhớ cho cả trường hợp 99.995 thành 100.00.
+topics: [chuong-trinh-con, xau]
+level: Chuẩn HSG
+files: { input: LAMTRON.INP, output: LAMTRON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      3.14159 2
+      2.5 0
+      9.96 1
+      7 2
+      0.125 2
+      99.995 2
+    out: |
+      3.14
+      3
+      10.0
+      7.00
+      0.13
+      100.00
+    note: "99.995: chữ số thứ ba là 5 nên tăng 99.99 thêm 0.01, nhớ lan qua cả dấu chấm thành 100.00."
+  - in: |
+      3
+      12.5 0
+      0.4 0
+      8.75 0
+    out: |
+      13
+      0
+      9
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub2], fail: [sub3] }
+  loi-double.cpp: { fail: [sub1] }
+  loi-thieu-0.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Làm tròn 19.999 đến 2 chữ số sau dấu chấm.
+    answer: "20.00"
+    verify: { input: "1\n19.999 2\n" }
+
+  - id: double
+    type: choice
+    title: Dùng double được không?
+    prompt: |
+      `double x = 2.5; printf("%.0f", x);` in ra gì trên hầu hết các máy?
+    choices: ["2", "3", "2.5", "Lỗi biên dịch"]
+    answer: 0
+    explain: "printf làm tròn \"nửa về số chẵn\" nên 2.5 thành 2, 3.5 thành 4. Ngoài ra double chỉ giữ khoảng 16 chữ số có nghĩa và lưu ở hệ nhị phân (0.125 thì đúng, nhưng 2.675 thực chất là 2.67499…). Vì thế bài này phải làm trên xâu."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** K = 0, X < 10⁹, không quá 9 chữ số sau dấu chấm.
+    samples: [2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--k0"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc X như một xâu; tìm vị trí dấu chấm bằng `x.find('.')`."
+      - "Phần nguyên đổi sang long long; nếu có dấu chấm và chữ số ngay sau nó từ '5' trở lên thì cộng thêm 1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Phần nguyên bằng long long, chỉ nhìn một chữ số thập phân.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** X tới 1000 ký tự; khi phải tăng thì chữ số được tăng không phải là 9.
+    samples: []
+    tests: { group: 2, count: 6 }
+    validator_args: ["--nocarry"]
+    time_limit_ms: 1000
+    hints:
+      - "Tách phần nguyên I và phần thập phân F. Nếu F ngắn hơn K + 1 chữ số thì thêm '0' vào cuối: vừa có chữ số thứ K + 1 để xét, vừa đủ K chữ số để in."
+      - "Ghép s = I + K chữ số đầu của F (bỏ dấu chấm). Khi phải tăng: `s.back()++` (ở subtask này chữ số đó không phải 9)."
+      - "In K chữ số cuối của s sau dấu chấm; K = 0 thì không in dấu chấm."
+    solution:
+      file: sub2.cpp
+      text: |
+        Làm trên xâu, chưa xử lý nhớ.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** không có ràng buộc gì thêm. Viết hàm `string congMot(string s)` cộng 1 vào một xâu chữ số.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "congMot: đi từ cuối xâu, gặp '9' thì đổi thành '0' và đi tiếp sang trái; gặp chữ số khác thì tăng nó lên rồi dừng."
+      - "Nếu đi hết xâu mà vẫn còn nhớ (xâu toàn '9'), thêm '1' vào đầu: 999 thành 1000."
+      - "Vì s đã bỏ dấu chấm, nhớ tự lan từ phần thập phân sang phần nguyên; chỉ cần đặt lại dấu chấm trước K chữ số cuối."
+    solution:
+      file: full.cpp
+      text: |
+        Hàm congMot dùng cho xâu đã bỏ dấu chấm: O(độ dài X + K) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Mẹo "bỏ dấu chấm rồi cộng 1, sau đó đặt lại dấu chấm" giúp hàm congMot không cần biết gì về dấu chấm. Bạn đã gặp bài nào khác mà việc đổi cách biểu diễn dữ liệu làm cho một hàm đơn giản hơn?

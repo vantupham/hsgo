@@ -1,0 +1,88 @@
+id: hamnho
+title: Hàm có nhớ
+summary: Viết hàm đệ quy đúng như định nghĩa, rồi thêm một map nhớ kết quả; chỉ khoảng 1000 giá trị khác nhau được dùng tới.
+topics: [chuong-trinh-con, de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: HAMNHO.INP, output: HAMNHO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      6
+      0
+      3
+      1000000000000000000
+    out: |
+      7
+      1
+      4
+      224412958156019
+    note: "f(6) = f(3) + f(2) = 4 + 3 = 7."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-nho.cpp: { fail: [sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính f(5).
+    answer: "5"
+    verify: { input: "1\n5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Tính sẵn một bảng f[0..10⁶].
+    samples: []
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "f[i] chỉ cần f[i / 2] và f[i / 3], đều là các ô nhỏ hơn i: tính lần lượt i = 1, 2, …, 10⁶."
+      - "Dùng `long long` cho bảng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Bảng tính từ nhỏ đến lớn: O(10⁶ + Q).
+
+  - id: bao-nhieu
+    type: choice
+    title: Bao nhiêu giá trị khác nhau?
+    prompt: |
+      Khi tính f(N) bằng đệ quy, ta cần f của những số nào?
+    choices: ["Chỉ các số dạng ⌊N / (2ᵃ · 3ᵇ)⌋: khoảng 1000 số với N ≤ 10¹⁸", "Mọi số từ 0 đến N", "Khoảng N / 2 số", "Chỉ khoảng 60 số"]
+    answer: 0
+    explain: "⌊⌊N / 2⌋ / 3⌋ = ⌊N / 6⌋ = ⌊⌊N / 3⌋ / 2⌋, nên mọi số được gọi tới có dạng ⌊N / (2ᵃ · 3ᵇ)⌋ với a ≤ 60, b ≤ 38. Nhưng mỗi số lại được gọi tới rất nhiều lần theo các đường khác nhau. Nếu nhớ lại kết quả lần đầu, mỗi số chỉ phải tính một lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸. Bảng 10¹⁸ ô là không thể; hãy viết hàm `long long f(long long n)` có nhớ.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết đúng như định nghĩa: `return f(n / 2) + f(n / 3);` rồi thử với N = 10¹⁸: bạn sẽ thấy nó không bao giờ dừng."
+      - "Thêm `map<long long, long long> nho;` ở ngoài hàm. Đầu hàm: nếu n đã có trong nho thì trả lại ngay; cuối hàm: lưu kết quả vào nho[n]."
+      - "Dùng chung một map cho mọi câu hỏi. Độ sâu đệ quy chỉ khoảng 60 tầng, không lo tràn ngăn xếp."
+    solution:
+      file: full.cpp
+      text: |
+        Đệ quy có nhớ: khoảng 1000 trạng thái cho mỗi câu hỏi, O(Q · 1000 · log).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải subtask 1 tính "từ dưới lên", lời giải có nhớ tính "từ trên xuống". Vì sao ở bài này chỉ cách thứ hai dùng được với N lớn? Khi nào thì hai cách như nhau?

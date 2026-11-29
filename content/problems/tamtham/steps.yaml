@@ -1,0 +1,102 @@
+id: tamtham
+title: Ba tấm thảm
+summary: Hàm giao hai hình chữ nhật và hàm diện tích (cắt về 0) dùng lại cho mọi cặp; bao hàm – loại trừ cho một lớp và hai lớp.
+topics: [chuong-trinh-con, so-hoc]
+level: Chuẩn HSG
+files: { input: TAMTHAM.INP, output: TAMTHAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      0 0 4 4
+      2 2 6 6
+      3 0 5 3
+    out: |
+      30
+      7
+    note: "Ba diện tích 16 + 16 + 6; giao từng cặp 4 + 3 + 2; giao cả ba là ô [3, 4] × [2, 3] diện tích 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-am.cpp: { fail: [sub1] }
+  loi-hai-lop.cpp: { fail: [sub1] }
+  loi-int.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba tấm thảm `0 0 2 2`, `1 1 3 3`, `0 0 3 3`. Diện tích phủ ít nhất hai lớp (dòng thứ hai) là bao nhiêu?
+    answer: "7"
+    verify: { input: "0 0 2 2\n1 1 3 3\n0 0 3 3\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** tọa độ ≤ 100. Tô lưới: đếm mỗi ô vuông đơn vị bị phủ mấy lớp.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxC", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Ô vuông [x, x + 1] × [y, y + 1] nằm trong tấm thảm khi x1 ≤ x < x2 và y1 ≤ y < y2 (không lấy x = x2)."
+      - "Mảng đếm 100 × 100; cộng 1 cho mọi ô của từng tấm thảm, rồi đếm số ô có giá trị ≥ 1 và ≥ 2."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tô lưới: dùng làm lời giải trâu để đối chiếu công thức.
+
+  - id: giao
+    type: choice
+    title: Hàm giao
+    prompt: |
+      Phần giao của hai hình chữ nhật a và b có x1 = max(a.x1, b.x1), x2 = min(a.x2, b.x2) (y tương tự). Diện tích phần giao là:
+    choices: ["max(0, x2 − x1) · max(0, y2 − y1)", "(x2 − x1) · (y2 − y1)", "|x2 − x1| · |y2 − y1|", "max(0, (x2 − x1) · (y2 − y1))"]
+    answer: 0
+    explain: "Khi hai thảm không chồng lên nhau theo một trục, độ dài theo trục đó âm. Nếu lệch nhau theo CẢ HAI trục, hai độ dài cùng âm và tích lại dương: phương án 2 và 4 đều sai. Phải cắt từng độ dài về 0 trước khi nhân."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** tọa độ ≤ 10⁴. Viết hàm `giao(a, b)` và `dienTich(h)`.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxC", "10000"]
+    time_limit_ms: 1000
+    hints:
+      - "Gọi S là tổng diện tích ba thảm, P là tổng diện tích giao của ba cặp, T là diện tích giao cả ba (giao của giao(a, b) với c)."
+      - "Phủ ít nhất một lớp = S − P + T."
+      - "Một điểm phủ đúng ba lớp nằm trong cả ba phần giao từng cặp: P đếm nó 3 lần. Phủ ít nhất hai lớp = P − 2T."
+    solution:
+      file: full.cpp
+      text: |
+        Bao hàm – loại trừ với hai hàm giao, dienTich.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** tọa độ ≤ 10⁹.
+    samples: [1]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Diện tích một tấm thảm tới 10¹⁸: mọi phép nhân và tổng đều phải là `long long`, kể cả kiểu trả về của dienTich."
+    solution:
+      file: full.cpp
+      text: |
+        Như subtask 2, dùng long long. O(1).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải tô lưới giúp bạn kiểm tra công thức P − 2T. Nếu có bốn tấm thảm, công thức "ít nhất hai lớp" sẽ khó hơn nhiều; bạn sẽ kiểm tra công thức mới của mình như thế nào?

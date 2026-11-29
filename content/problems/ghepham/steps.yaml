@@ -1,0 +1,110 @@
+id: ghepham
+title: Ghép hàm
+summary: Mỗi lệnh là một hàm a·x + b; hàm ghep gộp cả lượt thành một hàm, rồi lũy thừa nhanh của hàm cho K tới 10¹⁸.
+topics: [chuong-trinh-con, so-hoc]
+level: Chuẩn HSG
+files: { input: GHEPHAM.INP, output: GHEPHAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 5 3
+      + 1
+      * 2
+    out: |
+      54
+    note: "Lượt 1: 5 → 6 → 12; lượt 2: 12 → 13 → 26; lượt 3: 26 → 27 → 54."
+  - in: |
+      3 1 1000000000000000000
+      * 3
+      + 4
+      * 1000000006
+    out: |
+      492673365
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-thu-tu.cpp: { fail: [sub1] }
+  loi-k-int.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      M = 2, x = 5, K = 1, hai lệnh `* 2` rồi `+ 1`. Kết quả là bao nhiêu?
+    answer: "11"
+    verify: { input: "2 5 1\n* 2\n+ 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M · K ≤ 10⁷. Mô phỏng đúng như đề.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxMK", "10000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu các lệnh vào mảng, rồi hai vòng lặp lồng nhau: K lượt, mỗi lượt M lệnh."
+      - "x · c có thể tới 10¹⁸: dùng long long và lấy `% P` sau mỗi lệnh."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng O(M · K).
+
+  - id: ghep
+    type: choice
+    title: Ghép hai hàm
+    prompt: |
+      Làm f(x) = a₁·x + b₁ trước, rồi làm g(x) = a₂·x + b₂. Kết quả là hàm nào?
+    choices: ["(a₂·a₁)·x + (a₂·b₁ + b₂)", "(a₁·a₂)·x + (a₁·b₂ + b₁)", "(a₁ + a₂)·x + (b₁ + b₂)", "(a₁·a₂)·x + b₁·b₂"]
+    answer: 0
+    explain: "g(f(x)) = a₂·(a₁·x + b₁) + b₂. Phương án 2 là f(g(x)): làm g trước. Hai cách khác nhau: với x = 5, '+ 1 rồi * 2' cho 12, còn '* 2 rồi + 1' cho 11."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M ≤ 10⁵, K ≤ 10⁷. Gộp cả lượt thành một hàm a·x + b, rồi áp dụng K lần.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxK", "10000000"]
+    time_limit_ms: 2000
+    hints:
+      - "Lệnh `+ c` là hàm (1, c); lệnh `* c` là hàm (c, 0)."
+      - "Bắt đầu với hàm đồng nhất (a, b) = (1, 0); với mỗi lệnh, ghép hàm hiện có với lệnh đó (lệnh làm SAU)."
+      - "Sau đó lặp K lần `x = (a * x + b) % P`."
+    solution:
+      file: sub2.cpp
+      text: |
+        Gộp một lượt thành một hàm: O(M + K).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** K ≤ 10¹⁸. Viết hàm `ghep(f, g)` và `luyThua(f, k)`.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lũy thừa nhanh của số: aᴷ bằng cách bình phương liên tiếp. Ở đây thay phép nhân bằng phép ghép hàm."
+      - "kq = hàm đồng nhất; khi bit thấp nhất của k là 1 thì kq = ghep(kq, f); rồi f = ghep(f, f), k >>= 1."
+      - "Tham số k của luyThua phải là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Ghép M lệnh rồi lũy thừa nhanh: O(M + log K).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trong luyThua, ta viết `kq = ghep(kq, f)` hay `kq = ghep(f, kq)` đều cho cùng kết quả, nhưng khi gộp M lệnh thì thứ tự lại rất quan trọng. Vì sao?

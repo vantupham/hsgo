@@ -1,0 +1,117 @@
+id: chuthanhso
+title: Chữ thành số
+summary: Bài ngược của Đọc số bằng chữ; dùng lại hàm docSo để lập bảng tra, rồi viết hàm đọc từng từ với ba biến chữ số, lớp, tổng.
+topics: [chuong-trinh-con, xau]
+level: Chuẩn HSG
+files: { input: CHUTHANHSO.INP, output: CHUTHANHSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      mười lăm
+      hai mươi mốt
+      không
+      bảy mươi
+    out: |
+      15
+      21
+      0
+      70
+  - in: |
+      5
+      một trăm linh năm
+      một triệu không trăm linh năm
+      hai triệu không trăm linh ba nghìn
+      chín trăm chín mươi chín triệu không trăm mười nghìn bốn trăm hai mươi lăm
+      bốn trăm mười
+    out: |
+      105
+      1000005
+      2003000
+      999010425
+      410
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-mot-lam.cpp: { fail: [sub1] }
+  loi-lop.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Số nào được đọc là `năm triệu không trăm linh một nghìn`?
+    answer: "5001000"
+    verify: { input: "1\nnăm triệu không trăm linh một nghìn\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N < 100. Gợi ý: bạn đã có hàm `docSo` ở bài Đọc số bằng chữ.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Không cần hiểu cách đọc: với mọi n < 100, tính docSo(n) và lưu `bang[docSo(n)] = n` trong một `map<string, int>`."
+      - "Đọc cả dòng bằng `getline` (cách đọc có nhiều từ), rồi tra bảng."
+    solution:
+      file: sub2.cpp
+      text: |
+        Bảng tra ngược lập bằng hàm docSo.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N < 1000.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Bảng tra vẫn dùng được: chỉ cần 1000 số."
+    solution:
+      file: sub2.cpp
+      text: |
+        Bảng tra 1000 cách đọc. Với N < 10⁹ thì bảng quá lớn.
+
+  - id: ten-lop
+    type: choice
+    title: Gặp tên lớp
+    prompt: |
+      Đọc từ trái sang phải `hai triệu không trăm linh ba nghìn`. Khi gặp `nghìn`, tổng đang là 2 000 000 và lớp đang đọc là 3. Nên làm gì?
+    choices: ["tong += 3 · 1000", "tong = (tong + 3) · 1000", "tong = tong · 1000 + 3", "tong += 3"]
+    answer: 0
+    explain: "Tên lớp chỉ nhân với lớp vừa đọc xong, không nhân với các lớp cao hơn đã cộng vào tổng. Phương án 2 cho 2 000 003 000, chỉ đúng khi trước đó chưa có lớp nào."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N < 10⁹. Viết hàm `long long chuThanhSo(const string& dong)` đọc lần lượt từng từ.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tách từ bằng `stringstream ss(dong); while (ss >> w) …`. Hàm phụ giaTriChuSo(w) trả về chữ số của w; đừng quên `mốt` là 1 và `lăm` là 5."
+      - "Giữ ba biến: cs (chữ số vừa đọc), lop (giá trị lớp đang đọc), tong. `trăm`: lop += cs · 100; `mươi`: lop += cs · 10; `mười`: lop += 10; `linh`: bỏ qua."
+      - "`nghìn`: tong += (lop + cs) · 1000, đặt lop = cs = 0; `triệu` tương tự. Hết dòng: kết quả là tong + lop + cs."
+    solution:
+      file: full.cpp
+      text: |
+        Đọc từng từ, O(số từ). Kiểm tra lại bằng cách gọi docSo trên kết quả: phải ra đúng dòng ban đầu.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bộ kiểm tra dữ liệu của bài này kiểm tra một cách đọc là hợp lệ bằng cách đổi nó thành số rồi gọi docSo, so với dòng ban đầu. Hai hàm ngược nhau giúp kiểm tra lẫn nhau như vậy; bạn có thể dùng cách này cho bài nào khác?

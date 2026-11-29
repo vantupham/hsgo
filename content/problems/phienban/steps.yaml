@@ -1,0 +1,108 @@
+id: phienban
+title: So sánh phiên bản
+summary: Hàm tách phiên bản thành mảng số, hàm so sánh coi thành phần thiếu là 0; dùng hàm so sánh cho stable_sort.
+topics: [chuong-trinh-con, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: PHIENBAN.INP, output: PHIENBAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1.10
+      1.9
+      2
+      1.2.0
+      1.2
+    out: |
+      1.2.0
+      1.2
+      1.9
+      1.10
+      2
+    note: "1.2.0 và 1.2 bằng nhau nên giữ thứ tự như dữ liệu vào; 1.10 lớn hơn 1.9."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-quen-cuoi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sắp xếp năm phiên bản theo thứ tự trong dữ liệu vào: `2.0.1`, `2.0`, `2`, `1.10`, `1.9`. Dòng thứ ba của kết quả là gì?
+    answer: "2.0"
+    verify: { input: "5\n2.0.1\n2.0\n2\n1.10\n1.9\n", line: 3 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, cùng số thành phần, mỗi thành phần một chữ số.
+    samples: []
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000", "--same", "--digit"]
+    time_limit_ms: 1000
+    hints:
+      - "Khi mọi phiên bản dài bằng nhau và mỗi thành phần chỉ một chữ số, so sánh hai xâu thông thường cho đúng kết quả."
+      - "`stable_sort` giữ thứ tự các phần tử bằng nhau."
+    solution:
+      file: sub1.cpp
+      text: |
+        So sánh xâu: chỉ đúng ở subtask này.
+
+  - id: vi-sao-sai
+    type: choice
+    title: Khi nào so xâu sai?
+    prompt: |
+      So sánh như xâu cho kết quả sai với cặp nào?
+    choices: ["1.10 và 1.9", "1.2 và 1.3", "2.5 và 1.7", "3.0 và 3.1"]
+    answer: 0
+    explain: "Xâu so từng ký tự: '1' < '9' nên xâu \"1.10\" đứng trước \"1.9\", trong khi 10 > 9. Cần tách từng thành phần ra thành số rồi mới so."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, cùng số thành phần, thành phần tới 10⁹. Viết hàm `vector<long long> tach(const string& s)`.
+    samples: []
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000", "--same"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt từng ký tự: gặp chữ số thì `cur = cur * 10 + (c - '0')`, gặp dấu chấm thì đẩy cur vào mảng và đặt lại cur = 0. Cuối xâu nhớ đẩy thành phần cuối."
+      - "Tách mỗi phiên bản một lần, lưu lại, rồi sắp xếp chỉ số theo mảng số; in xâu gốc."
+    solution:
+      file: sub2.cpp
+      text: |
+        So sánh mảng số bằng toán tử < của vector: đúng khi cùng số thành phần.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, số thành phần khác nhau. Viết hàm `int soSanh(a, b)` trả về −1, 0 hoặc 1.
+    samples: [1]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Toán tử < của vector coi {1, 2} nhỏ hơn {1, 2, 0}, nhưng theo đề hai phiên bản này bằng nhau."
+      - "Trong soSanh, đi i từ 0 tới max(độ dài): thành phần nào không có thì lấy 0."
+      - "Tiêu chí cho stable_sort: `soSanh(v[a], v[b]) < 0`."
+    solution:
+      file: full.cpp
+      text: |
+        Hai hàm tach và soSanh; stable_sort giữ thứ tự các phiên bản bằng nhau. O(N log N · 10).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hàm soSanh trả về ba giá trị (−1, 0, 1) thay vì chỉ "nhỏ hơn hay không". Trong bài này, cách viết đó giúp gì khi bạn muốn kiểm tra hai phiên bản có bằng nhau hay không?
