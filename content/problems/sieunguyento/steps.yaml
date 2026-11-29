@@ -1,0 +1,93 @@
+id: sieunguyento
+title: Số siêu nguyên tố
+summary: Hàm kiểm tra nguyên tố dùng lại ở mọi bước; đổi từ "xét từng số" sang "sinh dần từng chữ số".
+topics: [chuong-trinh-con, so-hoc, de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: SIEUNGUYENTO.INP, output: SIEUNGUYENTO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1 100
+    out: |
+      13
+    note: "2, 3, 5, 7, 23, 29, 31, 37, 53, 59, 71, 73, 79."
+  - in: |
+      2000 3000
+    out: |
+      5
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-so-1.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Trong đoạn [20, 40] có bao nhiêu số siêu nguyên tố?
+    answer: "4"
+    verify: { input: "20 40\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** B ≤ 10⁵. Viết hàm `bool laNguyenTo(long long x)` và `bool sieuNguyenTo(long long x)`.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxB", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "laNguyenTo: x < 2 thì không; thử chia cho i từ 2 khi i · i ≤ x."
+      - "sieuNguyenTo: trong khi x > 0, nếu x không nguyên tố thì trả về false; x /= 10."
+    solution:
+      file: sub1.cpp
+      text: |
+        Xét từng số; đa số số bị loại ngay ở tiền tố đầu tiên nên chạy nhanh.
+
+  - id: sinh
+    type: choice
+    title: Sinh thay vì lọc
+    prompt: |
+      Mọi tiền tố của một số siêu nguyên tố đều là số siêu nguyên tố. Vậy từ số siêu nguyên tố x, các số siêu nguyên tố dài hơn một chữ số có dạng:
+    choices: ["10x + d với d ∈ {1, 3, 7, 9} và 10x + d nguyên tố", "10x + d với mọi chữ số d", "x + 10", "2x + 1"]
+    answer: 0
+    explain: "Thêm chữ số chẵn hoặc 5 thì số mới chia hết cho 2 hoặc 5. Bắt đầu từ 2, 3, 5, 7 và sinh dần: dưới 10⁹ chỉ có 83 số siêu nguyên tố, nên chỉ phải kiểm tra vài trăm số thay vì 10⁹ số."
+
+  - id: trung-ten
+    type: choice
+    title: Đặt tên hàm
+    prompt: |
+      Bạn viết `void sinh(long long x)` để sinh các số, rồi gọi `sinh(2)` với `#include <bits/stdc++.h>`. Chương trình chạy nhưng danh sách rỗng. Vì sao?
+    choices: ["Lời gọi sinh(2) chạy vào hàm sinh (sin hyperbolic) của <cmath>, không phải hàm của bạn", "Đệ quy quá sâu", "Số 2 không phải số nguyên tố", "vector không thêm được phần tử"]
+    answer: 0
+    explain: "<cmath> có sẵn std::sinh cho mọi kiểu số nguyên, khớp kiểu int của số 2 tốt hơn hàm nhận long long của bạn. Trình dịch không báo lỗi. Hãy tránh đặt tên trùng hàm thư viện (sin, sinh, exp, log, abs, y0, y1, index…)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** B ≤ 10⁹.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm đệ quy `void sinhSo(long long x)`: thêm x vào danh sách, rồi với d ∈ {1, 3, 7, 9}, nếu 10x + d nguyên tố thì gọi sinhSo(10x + d)."
+      - "Gọi sinhSo(2), sinhSo(3), sinhSo(5), sinhSo(7); dừng khi x > 10⁹."
+      - "Cuối cùng đếm các số trong danh sách nằm trong [A, B]."
+    solution:
+      file: full.cpp
+      text: |
+        Sinh đúng 83 số; mỗi lần kiểm tra nguyên tố tốn tới √(10¹⁰) ≈ 10⁵ phép chia.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở đây hàm laNguyenTo được dùng ở cả hai cách giải. Lời giải subtask 1 trở thành lời giải trâu để đối chiếu với lời giải sinh số. Bạn đã thử so sánh hai lời giải với B = 10⁵ chưa?

@@ -1,0 +1,84 @@
+id: sothanthiet
+title: Cặp số thân thiết
+summary: Tách hàm tổng ước, rồi thay hàm đó bằng một bảng tính sẵn kiểu sàng.
+topics: [chuong-trinh-con, so-hoc]
+level: Nền tảng
+files: { input: SOTHANTHIET.INP, output: SOTHANTHIET.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      300
+    out: |
+      1
+      220 284
+  - in: |
+      10
+    out: |
+      0
+    note: "s(6) = 1 + 2 + 3 = 6, nhưng một cặp phải gồm hai số khác nhau."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-hoan-hao.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 1500 có bao nhiêu cặp số thân thiết?
+    answer: "2"
+    verify: { input: "1500\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁴. Viết hàm `long long tongUoc(int x)`.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "10000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tính sẵn s[x] = tongUoc(x) cho mọi x ≤ N vào một mảng."
+      - "Duyệt a: b = s[a]; cặp hợp lệ khi b > a (tự loại a = b), b ≤ N và s[b] == a."
+    solution:
+      file: sub1.cpp
+      text: |
+        tongUoc duyệt mọi d < x: tổng O(N²) ≈ 5·10⁷.
+
+  - id: sang
+    type: choice
+    title: Tính mọi s(x) cùng lúc
+    prompt: |
+      Cần s(x) cho mọi x ≤ 10⁶. Cách nào nhanh nhất?
+    choices: ["Với mỗi d, cộng d vào s[2d], s[3d], …: tổng N/1 + N/2 + … ≈ N ln N phép cộng", "Gọi tongUoc(x) duyệt tới √x cho từng x", "Gọi tongUoc(x) duyệt mọi d < x", "Phân tích thừa số nguyên tố từng x"]
+    answer: 0
+    explain: "Thay vì hỏi \"x có những ước nào\", hỏi ngược \"d là ước của những số nào\". Cách duyệt tới √x cũng đúng nhưng tốn khoảng N·√N ≈ 10⁹ phép chia."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`for (d = 1; d <= N / 2; d++) for (m = 2 * d; m <= N; m += d) s[m] += d;`"
+      - "s[a] có thể lớn hơn N: kiểm tra b ≤ N trước khi đọc s[b]."
+    solution:
+      file: full.cpp
+      text: |
+        Sàng tổng ước O(N log N), rồi một lượt duyệt O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hàm tongUoc ở subtask 1 trở thành lời giải trâu để kiểm tra bảng s ở subtask 2. Bạn sẽ so sánh hai cách thế nào để chắc bảng s đúng?

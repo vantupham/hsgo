@@ -1,0 +1,132 @@
+id: docso
+title: Đọc số bằng chữ
+summary: Làm mịn dần — đọc hai chữ số, rồi một lớp ba chữ số, rồi ghép các lớp nghìn, triệu.
+topics: [chuong-trinh-con, xau]
+level: Chuẩn HSG
+files: { input: DOCSO.INP, output: DOCSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      0
+      10
+      15
+      21
+    out: |
+      không
+      mười
+      mười lăm
+      hai mươi mốt
+  - in: |
+      4
+      105
+      110
+      999
+      500
+    out: |
+      một trăm linh năm
+      một trăm mười
+      chín trăm chín mươi chín
+      năm trăm
+  - in: |
+      5
+      1000005
+      1050000
+      2000000
+      1001
+      123456789
+    out: |
+      một triệu không trăm linh năm
+      một triệu không trăm năm mươi nghìn
+      hai triệu
+      một nghìn không trăm linh một
+      một trăm hai mươi ba triệu bốn trăm năm mươi sáu nghìn bảy trăm tám mươi chín
+    note: "Lớp nghìn của 1000005 là 000 nên bỏ qua; lớp đơn vị đọc sau nên đọc đủ không trăm."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-mot.cpp: { fail: [sub1] }
+  loi-khong-tram.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Đọc số 2015 (gõ đúng dấu tiếng Việt).
+    answer: "hai nghìn không trăm mười lăm"
+    verify: { input: "1\n2015\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N < 100. Viết hàm `string docHaiChuSo(int n)`.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxN", "99"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng `const string CS[] = {\"không\", \"một\", …, \"chín\"}`. Chục b = n / 10, đơn vị c = n % 10."
+      - "b = 0: đọc CS[c]. b = 1: \"mười\". b ≥ 2: CS[b] + \" mươi\"."
+      - "Rồi thêm hàng đơn vị: c = 5 là \"lăm\", c = 1 với b ≥ 2 là \"mốt\", c = 0 thì không thêm gì."
+    solution:
+      file: sub1.cpp
+      text: |
+        Một hàm cho hàng chục và hàng đơn vị.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N < 1000. Thêm hàng trăm và chữ \"linh\".
+    samples: [1, 2]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--maxN", "999"]
+    time_limit_ms: 1000
+    hints:
+      - "Có hàng trăm: \"a trăm\", rồi phần chục và đơn vị."
+      - "Có hàng trăm mà chục bằng 0, đơn vị khác 0: thêm \"linh\" trước chữ số đơn vị."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mở rộng hàm cũ bằng một tham số "có đọc hàng trăm không".
+
+  - id: lop
+    type: choice
+    title: Ghép các lớp
+    prompt: |
+      Hàm `docBaChuSo(v, du)` đọc một lớp; `du = true` nghĩa là luôn đọc hàng trăm. Với 1 050 000, ba lớp là 1, 050, 000. Gọi hàm thế nào?
+    choices: ["docBaChuSo(1, false) + \"triệu\", docBaChuSo(50, true) + \"nghìn\", bỏ qua lớp 000", "docBaChuSo(1, true), docBaChuSo(50, true), docBaChuSo(0, true)", "docBaChuSo(1, false), docBaChuSo(50, false) + \"nghìn\"", "Đọc 1050000 như một số rồi chèn \"triệu\""]
+    answer: 0
+    explain: "Chỉ lớp đọc ĐẦU TIÊN được bỏ hàng trăm; lớp 050 đọc sau nên là \"không trăm năm mươi\". Lớp 000 bị bỏ cả tên lớp. Kết quả: một triệu không trăm năm mươi nghìn."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N < 10⁹.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ba lớp: N / 1000000, N / 1000 % 1000, N % 1000; tên lớp \"triệu\", \"nghìn\", \"\"."
+      - "Biến `dau` = true cho tới khi đã đọc một lớp khác 0."
+      - "Ghép các từ vào một vector rồi nối bằng dấu cách, để không thừa dấu cách."
+    solution:
+      file: full.cpp
+      text: |
+        Ba tầng hàm: chữ số → lớp ba chữ số → cả số.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này có rất nhiều quy tắc nhỏ. Việc làm mịn dần (hai chữ số → ba chữ số → nhiều lớp) giúp bạn kiểm tra từng quy tắc thế nào? Nếu thêm lớp \"tỷ\" thì bạn phải sửa những chỗ nào?

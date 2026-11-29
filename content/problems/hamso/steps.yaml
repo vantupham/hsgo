@@ -1,0 +1,131 @@
+id: hamso
+title: Bộ công cụ số
+summary: Mỗi loại câu hỏi là một hàm; mỗi subtask thêm đúng một hàm mới, hàm main chỉ điều phối.
+topics: [chuong-trinh-con, so-hoc]
+level: Nền tảng
+files: { input: HAMSO.INP, output: HAMSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1 1234
+      2 1200
+      3 12321
+      3 10
+      4 12
+    out: |
+      10
+      21
+      YES
+      NO
+      6
+    note: "12 có 6 ước: 1, 2, 3, 4, 6, 12."
+  - in: |
+      2
+      1 1000000000000
+      1 999
+    out: |
+      1
+      27
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3, sub4] }
+  sub3.cpp: { pass: [sub1, sub2, sub3], fail: [sub4] }
+  loi-dao-xau.cpp: { pass: [sub1], fail: [sub2] }
+  loi-uoc-can.cpp: { pass: [sub1, sub2, sub3], fail: [sub4] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Câu hỏi `2 1200` có kết quả là gì?
+    answer: "21"
+    verify: { input: "1\n2 1200\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** chỉ có câu hỏi loại 1. Hãy viết hàm `long long tongChuSo(long long x)` và để main chỉ đọc dữ liệu rồi gọi hàm.
+    samples: [2]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxT", "1"]
+    time_limit_ms: 1000
+    hints:
+      - "Lặp: cộng x % 10, rồi x /= 10, tới khi x = 0."
+      - "x tới 10¹²: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Một hàm, mỗi câu hỏi O(số chữ số).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** câu hỏi loại 1, 2. Thêm hàm `long long daoSo(long long x)`.
+    samples: [2]
+    tests: { group: 2, count: 5 }
+    validator_args: ["--maxT", "2"]
+    time_limit_ms: 1000
+    hints:
+      - "`r = r * 10 + x % 10; x /= 10;` — các số 0 ở cuối x tự biến mất ở đầu r."
+      - "Nếu đảo bằng xâu (`reverse` một string) thì 1200 thành \"0021\": sai."
+    solution:
+      file: full.cpp
+      text: |
+        Đảo số bằng phép chia lấy dư, không qua xâu.
+
+  - id: dung-lai
+    type: choice
+    title: Dùng lại hàm
+    prompt: |
+      Đã có hàm `daoSo`. Hàm kiểm tra số đối xứng viết gọn nhất là gì?
+    choices: ["return daoSo(x) == x;", "So từng cặp chữ số bằng một vòng lặp mới", "Đổi x sang xâu rồi đảo xâu", "Đếm số chữ số rồi so nửa đầu với nửa sau"]
+    answer: 0
+    explain: "Hàm viết một lần dùng được nhiều chỗ. Cách hai và ba cũng đúng nhưng lặp lại công việc đã làm; mỗi lần viết lại là một lần có thể sai."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** câu hỏi loại 1, 2, 3.
+    samples: [2]
+    tests: { group: 3, count: 5 }
+    validator_args: ["--maxT", "3"]
+    time_limit_ms: 1000
+    hints:
+      - "`bool doiXung(long long x) { return daoSo(x) == x; }`"
+    solution:
+      file: sub3.cpp
+      text: |
+        Thêm một hàm một dòng.
+
+  - id: sub4
+    type: code
+    title: Subtask 4 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** đủ cả bốn loại, nhiều nhất 100 câu hỏi loại 4, x ≤ 10¹².
+    samples: [1, 2]
+    tests: { group: 4, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Ước đi theo cặp (i, x / i) với i ≤ √x: chỉ cần duyệt i tới 10⁶."
+      - "Khi i · i == x thì cặp chỉ có một số: cộng 1, không cộng 2."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm ước O(√x) mỗi câu hỏi loại 4: tối đa 100 · 10⁶ phép chia.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Mỗi subtask bạn chỉ thêm một hàm mà không sửa các hàm cũ. Cách viết như vậy giúp gì khi đi thi (ví dụ khi hết giờ giữa chừng)?

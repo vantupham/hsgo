@@ -1,0 +1,91 @@
+id: luhn
+title: Kiểm tra mã Luhn
+summary: Viết hàm tính tổng Luhn một lần, rồi dùng lại nó để tìm chữ số bị mất.
+topics: [chuong-trinh-con, xau]
+level: Nền tảng
+files: { input: LUHN.INP, output: LUHN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      79927398713
+      79927398710
+      7992739871?
+    out: |
+      DUNG
+      SAI
+      3
+  - in: |
+      2
+      18
+      125
+    out: |
+      DUNG
+      DUNG
+    note: "18: 8 + 2·1 = 10. 125: 5 + (2·2) + 1 = 10."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tu-trai.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mã `4?` thiếu một chữ số. Cần điền chữ số nào?
+    answer: "2"
+    verify: { input: "1\n4?\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** không có dấu `?`. Viết hàm `int luhnSum(const string& s)`.
+    samples: [2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--noq"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt i từ cuối xâu về đầu, k đếm từ 0: k lẻ thì nhân đôi (và trừ 9 nếu lớn hơn 9)."
+      - "Mã có thể dài 19 chữ số: đọc bằng string, không đọc vào long long rồi tách."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi mã O(độ dài).
+
+  - id: tu-phai
+    type: choice
+    title: Đếm vị trí từ đâu?
+    prompt: |
+      Một lời giải nhân đôi các chữ số ở vị trí thứ 2, 4, … tính từ BÊN TRÁI. Nó sai khi nào?
+    choices: ["Khi độ dài mã là số lẻ", "Khi độ dài mã là số chẵn", "Luôn sai", "Không bao giờ sai"]
+    answer: 0
+    explain: "Khi độ dài chẵn, vị trí chẵn tính từ trái trùng vị trí chẵn tính từ phải nên vẫn đúng. Vì vậy lời giải sai này qua được nhiều test. Đó là lý do nên viết một lời giải trâu và thử với độ dài lẻ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** có thể có một dấu `?`.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm `bool hopLe(const string& s) { return luhnSum(s) % 10 == 0; }`."
+      - "Gặp '?': thử lần lượt s[q] = '0' … '9', in chữ số đầu tiên làm `hopLe` đúng."
+    solution:
+      file: full.cpp
+      text: |
+        Dùng lại hàm hopLe 10 lần cho mỗi mã có '?': vẫn O(10 · độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở subtask 2 bạn không cần hiểu "chữ số nào làm tổng chia hết cho 10" mà chỉ thử cả 10 khả năng. Khi nào cách "thử hết rồi dùng lại hàm kiểm tra" là lựa chọn tốt?
