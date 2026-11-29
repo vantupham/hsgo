@@ -1,0 +1,85 @@
+id: demxaucon
+title: Đếm xâu con khác nhau
+summary: Băm cửa sổ trượt rồi sắp xếp mã băm; hiểu vì sao một modulo cỡ 10⁹ là không đủ.
+topics: [xau, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DEMXAUCON.INP, output: DEMXAUCON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      ababa
+    out: |
+      2
+  - in: |
+      3
+      aaaa
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mot-mod.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 1, S = `hello`. Kết quả là bao nhiêu?
+    answer: "4"
+    verify: { input: "1\nhello\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** |S| ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cho mọi đoạn `s.substr(i, K)` vào một `set<string>`; đáp án là kích thước set."
+      - "Hoặc sắp các vị trí bắt đầu theo đoạn con rồi đếm các đoạn liền kề khác nhau."
+    solution:
+      file: sub1.cpp
+      text: |
+        Sắp xếp các vị trí với phép so sánh K ký tự: O(N log N · K).
+
+  - id: ngay-sinh
+    type: choice
+    title: Một modulo có đủ không?
+    prompt: |
+      Có 10⁶ đoạn khác nhau, mỗi đoạn được băm thành một số trong [0, M) với M ≈ 10⁹. Số cặp đoạn khác nhau bị trùng mã khoảng bao nhiêu?
+    choices: ["Khoảng 500: n² / (2M)", "Gần như 0", "Khoảng 1", "Khoảng 10⁶"]
+    answer: 0
+    explain: "Đây là nghịch lý ngày sinh: có khoảng n²/2 = 5·10¹¹ cặp, mỗi cặp trùng mã với xác suất 1/M. So khớp MỘT mẫu (bài Đếm lần xuất hiện) chỉ có n cặp nên một modulo thường vẫn ổn. Đếm các đoạn khác nhau thì phải dùng hai modulo (khóa cỡ 10¹⁸) hoặc modulo 2⁶¹ − 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** |S| ≤ 10⁶. Có test mà mọi đoạn giống nhau (so sánh trực tiếp tốn K bước mỗi lần), và có test với gần 10⁶ đoạn khác nhau.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Băm cửa sổ trượt: thêm s[i] (`h = h·B + s[i]`), bỏ s[i − K] (`h −= s[i − K]·B^K`)."
+      - "Dùng hai modulo M₁, M₂ rồi ghép thành một khóa `(unsigned long long)h1 * M2 + h2`."
+      - "Sắp xếp mảng khóa, đếm bằng `unique`."
+    solution:
+      file: full.cpp
+      text: |
+        Băm hai modulo + sắp xếp: O(N log N), bộ nhớ O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải một modulo đúng hết subtask 1 và chỉ sai ở test lớn. Điều này cho thấy gì về việc "chạy thử vài test nhỏ thấy đúng là yên tâm"?

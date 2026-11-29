@@ -1,0 +1,82 @@
+id: doixungdai
+title: Xâu con đối xứng dài nhất
+summary: Loang từ tâm, gồm cả tâm lẻ và tâm chẵn, thay cho việc thử mọi đoạn con.
+topics: [xau]
+level: Chuẩn HSG
+files: { input: DOIXUNGDAI.INP, output: DOIXUNGDAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      cabbad
+    out: |
+      4
+    note: "abba có độ dài chẵn, tâm nằm giữa hai chữ b."
+  - in: |
+      racecarx
+    out: |
+      7
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tam-le.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `babad`. Kết quả là bao nhiêu?
+    answer: "3"
+    verify: { input: "babad\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** |S| ≤ 100.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi cặp (i, j), kiểm tra S[i..j] đối xứng bằng hai con trỏ chạy vào giữa."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(N³) ≈ 10⁶ / 6 phép so sánh.
+
+  - id: tam
+    type: choice
+    title: Tâm của xâu đối xứng
+    prompt: |
+      Một xâu dài N có bao nhiêu "tâm" có thể có của xâu con đối xứng?
+    choices: ["2N − 1: N ký tự (độ dài lẻ) và N − 1 khe giữa hai ký tự (độ dài chẵn)", "N", "N / 2", "N²"]
+    answer: 0
+    explain: "Từ mỗi tâm, mở rộng sang hai bên khi hai đầu còn bằng nhau: xâu dài nhất có tâm đó. Mỗi tâm tốn O(N) nên tổng O(N²). Bỏ quên các khe sẽ bỏ sót xâu như abba."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** |S| ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi c: loang từ (l, r) = (c, c) và từ (c, c + 1)."
+      - "Khi dừng, xâu đối xứng là S[l + 1 .. r − 1], độ dài r − l − 1."
+    solution:
+      file: full.cpp
+      text: |
+        Loang từ 2N − 1 tâm: O(N²). Thuật toán Manacher làm được trong O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Từ O(N³) xuống O(N²) nhờ nhận xét "mỗi xâu đối xứng được xác định bởi tâm và bán kính". Bạn thử nghĩ: có thể dùng quy hoạch động để giải bài này không?

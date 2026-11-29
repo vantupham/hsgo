@@ -1,0 +1,85 @@
+id: tongso
+title: Tổng các số trong văn bản
+summary: Tách các dãy chữ số khỏi văn bản, không bỏ sót số ở cuối dòng và không để tràn số.
+topics: [xau]
+level: Nền tảng
+files: { input: TONGSO.INP, output: TONGSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      Lop 12A1 co 45 hoc sinh, 3 nhom; diem 9.5
+    out: |
+      6
+      75
+    note: "Các số: 12, 1, 45, 3, 9, 5. Số 5 nằm ngay cuối dòng."
+  - in: |
+      abc
+    out: |
+      0
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cuoi-dong.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Văn bản `x007y10`. Tổng các số (dòng thứ hai của kết quả) là bao nhiêu?
+    answer: "17"
+    verify: { input: "x007y10\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** dài không quá 1000, mỗi số tối đa 4 chữ số.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxLen", "1000", "--maxDigits", "4"]
+    time_limit_ms: 1000
+    hints:
+      - "Văn bản có dấu cách: đọc bằng `getline`."
+      - "Biến `cur` cộng dồn chữ số: `cur = cur * 10 + (c - '0')`. Gặp ký tự không phải chữ số thì kết thúc số đang đọc."
+      - "Hết dòng mà vẫn đang đọc dở một số thì cũng phải tính số đó."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt từng ký tự một lần. Mẹo: cho i chạy tới `s.size()` và coi vị trí đó là một ký tự không phải chữ số.
+
+  - id: tran-so
+    type: choice
+    title: Tổng lớn cỡ nào?
+    prompt: |
+      Văn bản dài 10⁶ ký tự, mỗi số có tối đa 9 chữ số. Tổng có thể lớn cỡ nào?
+    choices: ["Khoảng 10¹⁴: phải dùng long long", "Không quá 10⁹: int đủ", "Khoảng 10¹⁸", "Không quá 10⁶"]
+    answer: 0
+    explain: "Có thể có khoảng 10⁵ số, mỗi số gần 10⁹: tổng gần 10¹⁴, vượt xa giới hạn khoảng 2,1·10⁹ của int."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** dài không quá 10⁶, mỗi số tối đa 9 chữ số.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đổi biến tổng sang long long. Mỗi số có tối đa 9 chữ số nên `cur` vẫn vừa int, nhưng dùng long long cho chắc."
+    solution:
+      file: full.cpp
+      text: |
+        Như subtask 1, tổng dùng long long: O(độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hai lỗi của bài này (quên số ở cuối dòng, tràn số) đều không làm sai ví dụ trong đề nếu ví dụ không kết thúc bằng chữ số. Bạn sẽ tự tạo những test nào để bắt hai lỗi đó?

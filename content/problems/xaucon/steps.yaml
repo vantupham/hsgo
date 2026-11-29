@@ -1,0 +1,84 @@
+id: xaucon
+title: Xâu con không liên tiếp
+summary: Hai con trỏ cho từng từ, rồi bảng vị trí kế tiếp để mỗi ký tự chỉ tốn O(1).
+topics: [xau]
+level: Chuẩn HSG
+files: { input: XAUCON.INP, output: XAUCON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abcde
+      4
+      ace
+      aec
+      abcde
+      f
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dem.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      T = `banana`, các từ: `bnn`, `nab`, `aaa`. Có bao nhiêu từ là xâu con của T?
+    answer: "2"
+    verify: { input: "banana\n3\nbnn\nnab\naaa\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |T| ≤ 1000, N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--max", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai con trỏ: i duyệt T, j là số ký tự của W đã khớp. Khi T[i] == W[j] thì j++."
+      - "W là xâu con khi j đạt |W|. Khớp tham lam (ký tự sớm nhất có thể) không bao giờ làm mất cơ hội."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi từ O(|T|): tổng O(N · |T|) ≤ 10⁶.
+
+  - id: nhay
+    type: choice
+    title: Nhảy thẳng tới ký tự cần
+    prompt: |
+      Ở subtask 2, nhiều từ ngắn mà hai con trỏ vẫn phải duyệt gần hết T (10⁵ · 10⁵ = 10¹⁰). Tính sẵn gì để mỗi ký tự của từ chỉ tốn O(1)?
+    choices: ["nxt[i][c]: vị trí nhỏ nhất j ≥ i có T[j] = c", "Số lần xuất hiện của mỗi chữ trong T", "T sắp xếp tăng dần", "Mã băm của T"]
+    answer: 0
+    explain: "Tính nxt từ cuối T về đầu: nxt[i] = nxt[i + 1], rồi nxt[i][T[i]] = i. Bảng có (|T| + 1) × 26 số. Khớp ký tự c ở vị trí pos thì nhảy tới nxt[pos][c] + 1. Chỉ đếm số lần là sai vì bỏ qua thứ tự."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |T| ≤ 10⁵, N ≤ 10⁵, tổng độ dài các từ ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "`vector<array<int, 26>> nxt(m + 1)`, `nxt[m].fill(m)` (m nghĩa là không còn)."
+      - "Gặp nxt[pos][c] == m thì từ không phải xâu con."
+      - "Đọc nhanh: `ios::sync_with_stdio(false); cin.tie(nullptr);`"
+    solution:
+      file: full.cpp
+      text: |
+        Bảng O(26·|T|) bộ nhớ, mỗi ký tự của các từ O(1): tổng O(26·|T| + tổng độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thay bảng nxt, có thể lưu danh sách vị trí của từng chữ cái rồi tìm nhị phân (`upper_bound`). Cách nào tốn ít bộ nhớ hơn, cách nào nhanh hơn?

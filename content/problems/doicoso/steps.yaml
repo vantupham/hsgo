@@ -1,0 +1,88 @@
+id: doicoso
+title: Đổi cơ số
+summary: Đổi xâu chữ số sang giá trị rồi sang hệ cơ số khác, xử lý chữ số A..Z và số 0.
+topics: [xau, so-hoc]
+level: Nền tảng
+files: { input: DOICOSO.INP, output: DOICOSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      10 2 13
+    out: |
+      1101
+  - in: |
+      16 10 FF
+    out: |
+      255
+  - in: |
+      2 36 101010
+    out: |
+      16
+    note: "101010 trong hệ 2 là 42 = 1·36 + 6."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-so-0.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Viết 255 (hệ 10) trong hệ 16.
+    answer: "FF"
+    verify: { input: "10 16 255\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** a, b chỉ là 2 hoặc 10.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--b210"]
+    time_limit_ms: 1000
+    hints:
+      - "Đổi X sang giá trị: duyệt từ trái sang, `v = v * a + (c - '0')`. Giá trị tới 10¹⁸: dùng long long."
+      - "Đổi v sang cơ số b: lấy `v % b` là chữ số cuối, rồi `v /= b`; lặp lại. Các chữ số thu được theo thứ tự ngược."
+      - "X = 0 thì phải in `0`: dùng `do … while`."
+    solution:
+      file: sub1.cpp
+      text: |
+        Hai bước: xâu → giá trị → xâu.
+
+  - id: chu-so
+    type: choice
+    title: Chữ số lớn hơn 9
+    prompt: |
+      Cách gọn nhất để đổi giá trị chữ số d (0 ≤ d ≤ 35) thành ký tự?
+    choices: ["Xâu D = \"0123…9AB…Z\", lấy D[d]", "char('0' + d)", "char('A' + d)", "to_string(d)"]
+    answer: 0
+    explain: "`'0' + d` chỉ đúng khi d ≤ 9; `to_string(10)` cho hai ký tự. Chiều ngược lại: chữ số là `c - '0'` nếu c là chữ số, ngược lại là `c - 'A' + 10`."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** 2 ≤ a, b ≤ 36.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm `val(c)`: chữ số thì `c - '0'`, chữ cái thì `c - 'A' + 10`."
+      - "In bằng `D[v % b]` với D là xâu 36 chữ số."
+    solution:
+      file: full.cpp
+      text: |
+        O(độ dài X + số chữ số kết quả).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao khi đổi sang cơ số b ta thu được các chữ số theo thứ tự ngược? Có cách nào in đúng thứ tự mà không cần `reverse`?

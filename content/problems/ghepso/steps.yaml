@@ -1,0 +1,86 @@
+id: ghepso
+title: Ghép số lớn nhất
+summary: Sắp xếp với hàm so sánh tự định nghĩa a + b > b + a.
+topics: [xau, sap-xep-tim-kiem, tham-lam]
+level: Chuẩn HSG
+files: { input: GHEPSO.INP, output: GHEPSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 30 34 5 9
+    out: |
+      9534330
+  - in: |
+      3
+      0 0 0
+    out: |
+      0
+    note: "Ghép được 000, viết không có chữ số 0 thừa là 0."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-sap-xau.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hai số 12 và 121. Số lớn nhất ghép được là gì?
+    answer: "12121"
+    verify: { input: "2\n12 121\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi thứ tự bằng `next_permutation` (nhớ `sort` trước)."
+      - "Mọi cách ghép có cùng tổng số chữ số nên so sánh như xâu là đúng."
+    solution:
+      file: sub1.cpp
+      text: |
+        8! = 40320 thứ tự, mỗi thứ tự ghép O(tổng độ dài).
+
+  - id: so-sanh
+    type: choice
+    title: Ai đứng trước?
+    prompt: |
+      Với hai số a, b đứng cạnh nhau, khi nào nên đặt a trước b?
+    choices: ["Khi xâu a + b lớn hơn xâu b + a", "Khi xâu a lớn hơn xâu b", "Khi a có nhiều chữ số hơn", "Khi chữ số đầu của a lớn hơn"]
+    answer: 0
+    explain: "Với 3 và 30: \"30\" > \"3\" theo thứ tự từ điển, nhưng 330 > 303. Đổi chỗ hai số cạnh nhau không ảnh hưởng phần còn lại, nên so a + b với b + a. Phép so sánh này bắc cầu, nên dùng được trong `sort`."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "`sort(a.begin(), a.end(), [](const string& x, const string& y) { return x + y > y + x; });`"
+      - "Ghép các xâu bằng `+=`."
+      - "Kết quả bắt đầu bằng '0' nghĩa là mọi số đều là 0: in `0`."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp với hàm so sánh a + b > b + a: O(N log N · độ dài số).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lập luận "đổi chỗ hai phần tử cạnh nhau" (exchange argument) là cách chứng minh nhiều bài tham lam sắp xếp. Bạn hãy thử dùng nó để giải thích vì sao a + b > b + a là đúng.
