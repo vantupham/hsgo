@@ -1,0 +1,108 @@
+id: tonguoc
+title: Tổng số ước
+summary: "Đổi chiều đếm thành Σ ⌊N / i⌋, rồi gộp các i có cùng ⌊N / i⌋ thành khối: O(√N) cho N tới 10¹²."
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: TONGUOC.INP, output: TONGUOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      1
+      6
+      10
+    out: |
+      1
+      14
+      27
+    note: "S(6) = 1 + 2 + 2 + 3 + 2 + 4 = 14."
+  - in: |
+      1
+      1000000000000
+    out: |
+      27785452449086
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khoi.cpp: { fail: [sub1] }
+  loi-int.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính S(4).
+    answer: "8"
+    verify: { input: "1\n4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁴. Đếm ước của từng số rồi cộng lại.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "10000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng lại cách đếm ước theo cặp (i, k / i) tới √k của bài Đếm ước."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm ước từng số: O(N √N).
+
+  - id: doi-chieu
+    type: choice
+    title: Đổi chiều đếm
+    prompt: |
+      Thay vì hỏi "k có bao nhiêu ước", ta hỏi "i là ước của bao nhiêu số k trong [1, N]". Câu trả lời là:
+    choices: ["⌊N / i⌋", "d(i)", "N − i + 1", "⌊N / i⌋ − 1"]
+    answer: 0
+    explain: "Các số nhận i làm ước là i, 2i, 3i, …, không vượt N: có đúng ⌊N / i⌋ số. Cộng theo mọi i cho cùng tổng S(N), vì mỗi cặp (ước i, số k) được đếm đúng một lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁷. S(N) = Σ ⌊N / i⌋ với i = 1..N.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "10000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Một vòng lặp i từ 1 tới N cộng N / i: O(N)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Đổi chiều đếm: O(N) mỗi câu hỏi.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10¹². Gộp các i có cùng giá trị ⌊N / i⌋.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết ra ⌊10 / i⌋ với i = 1..10: 10, 5, 3, 2, 2, 1, 1, 1, 1, 1. Các giá trị bằng nhau đứng liền nhau thành khối."
+      - "Khối bắt đầu ở i có giá trị v = N / i, kết thúc ở j = N / v (chỉ số lớn nhất còn cho cùng giá trị v). Cộng v · (j − i + 1), rồi i = j + 1."
+      - "Chỉ có khoảng 2√N khối. Tổng tới khoảng 2.8 · 10¹³: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Chia khối theo giá trị ⌊N / i⌋: O(√N) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Mẹo "đổi chiều đếm" biến một tổng khó (d(k)) thành một tổng dễ (⌊N / i⌋). Thử áp dụng cho tổng các ước σ(1) + σ(2) + … + σ(N): mỗi i đóng góp bao nhiêu?

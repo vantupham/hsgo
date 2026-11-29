@@ -1,0 +1,114 @@
+id: tohop
+title: Tổ hợp theo modulo
+summary: Không chia được sau khi đã lấy dư; nhân với nghịch đảo modulo (định lý Fermat nhỏ) và tính sẵn giai thừa.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: TOHOP.INP, output: TOHOP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      5 2
+      20 10
+      0 0
+    out: |
+      10
+      184756
+      1
+  - in: |
+      4
+      5 2
+      20 10
+      0 0
+      1000000 500000
+    out: |
+      10
+      184756
+      1
+      996692777
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-chia.cpp: { fail: [sub1] }
+  loi-tran.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính C(6, 3).
+    answer: "20"
+    verify: { input: "1\n6 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 100, n ≤ 20. Tính đúng C(n, k) bằng long long.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxQ", "100", "--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "20! ≈ 2.4 · 10¹⁸ vừa long long, nhưng tích của vài giai thừa thì không. Tính lần lượt C = C · (n − i) / (i + 1) với i = 0..k − 1: mỗi bước đều chia hết."
+    solution:
+      file: sub1.cpp
+      text: |
+        Công thức nhân dần, chưa cần modulo.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** n ≤ 1000. Tam giác Pascal.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "C(n, k) = C(n − 1, k − 1) + C(n − 1, k), với C(n, 0) = C(n, n) = 1."
+      - "Chỉ có phép cộng nên lấy % sau mỗi phép cộng là đúng."
+    solution:
+      file: sub2.cpp
+      text: |
+        Bảng Pascal 1001 × 1001: O(n²).
+
+  - id: nghich-dao
+    type: choice
+    title: Chia theo modulo
+    prompt: |
+      P = 10⁹ + 7 là số nguyên tố, b không chia hết cho P. Số nào nhân với b cho số dư 1 khi chia cho P?
+    choices: ["b^(P − 2) mod P", "(P − b) mod P", "b^(P − 1) mod P", "1 / b làm tròn"]
+    answer: 0
+    explain: "Định lý Fermat nhỏ: b^(P − 1) ≡ 1 (mod P), tức b · b^(P − 2) ≡ 1. Vậy chia cho b tương đương nhân với b^(P − 2), tính bằng lũy thừa nhanh trong khoảng 60 phép nhân. b^(P − 1) chỉ là 1."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** n ≤ 10⁶, Q ≤ 10⁵. Tính sẵn gt[i] = i! mod P và nghịch đảo của nó.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "C(n, k) = gt[n] · ngh[k] · ngh[n − k] mod P, với ngh[i] = gt[i]^(P − 2) mod P."
+      - "Tính 10⁶ lần lũy thừa cũng được, nhưng nhanh hơn: ngh[N] = gt[N]^(P − 2), rồi ngh[i − 1] = ngh[i] · i."
+      - "Lấy % P sau MỖI phép nhân: tích ba số dư một lúc tới 10²⁷, tràn long long."
+    solution:
+      file: full.cpp
+      text: |
+        Giai thừa + nghịch đảo modulo: O(N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cách nghịch đảo bằng Fermat chỉ dùng được khi P là số nguyên tố. Nếu đề bài lấy modulo 10⁹ (không nguyên tố), bạn sẽ dùng cách nào trong ba subtask của bài này?

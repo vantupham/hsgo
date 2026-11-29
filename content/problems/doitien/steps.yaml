@@ -1,0 +1,92 @@
+id: doitien
+title: Đổi tiền hai loại tờ
+summary: "Đếm nghiệm không âm của a·x + b·y = c: kiểm tra chia hết cho ƯCLN, nghịch đảo bằng Euclid mở rộng, rồi đếm theo bước b."
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: DOITIEN.INP, output: DOITIEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      2 3 12
+      2 4 7
+      5 7 1
+      1 1 0
+    out: |
+      3
+      0
+      0
+      1
+    note: "2x + 3y = 12 có ba nghiệm (0, 4), (3, 2), (6, 0). 2x + 4y luôn chẵn nên không bằng 7."
+  - in: |
+      1
+      1000000000 999999999 1000000000000000000
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-vo-nghiem.cpp: { fail: [sub1] }
+  loi-am.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      a = 3, b = 5, c = 30. Có bao nhiêu cách trả?
+    answer: "3"
+    verify: { input: "1\n3 5 30\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 10, c ≤ 10⁶. Thử từng x.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "x chạy từ 0 khi a · x ≤ c; đếm các x mà c − a · x chia hết cho b."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi x: O(c / a). Dùng làm lời giải trâu để đối chiếu.
+
+  - id: co-nghiem
+    type: choice
+    title: Khi nào có nghiệm nguyên?
+    prompt: |
+      a·x + b·y = c có nghiệm nguyên (chưa cần không âm) khi và chỉ khi:
+    choices: ["c chia hết cho gcd(a, b)", "c chia hết cho a hoặc cho b", "c ≥ a + b", "a và b nguyên tố cùng nhau"]
+    answer: 0
+    explain: "Vế trái luôn chia hết cho g = gcd(a, b), nên c phải chia hết cho g. Ngược lại, Euclid mở rộng cho a·u + b·v = g; nhân cả hai vế với c / g được một nghiệm. Ví dụ 2x + 4y = 7 vô nghiệm vì 7 lẻ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁵, c ≤ 10¹⁸. Viết hàm `euclidMoRong(a, b, u, v)` trả về g và u, v với a·u + b·v = g.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Chia a, b, c cho g. Khi gcd(a, b) = 1, hệ số u của Euclid mở rộng là nghịch đảo của a theo modulo b; đưa nó về [0, b) bằng ((u % b) + b) % b."
+      - "x nhỏ nhất ≥ 0 là x0 = (c mod b) · u mod b. Các nghiệm khác: x0 + b, x0 + 2b, … chừng nào a · x ≤ c."
+      - "Số nghiệm: 0 nếu a · x0 > c, ngược lại (c − a · x0) / (a · b) + 1. Sau khi chia cho g, x0 < b ≤ 10⁹ nên các tích đều dưới 10¹⁸."
+    solution:
+      file: full.cpp
+      text: |
+        Euclid mở rộng + đếm theo cấp số cộng: O(Q log a).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải trâu ở subtask 1 cho phép bạn so sánh với công thức trên hàng nghìn bộ (a, b, c) nhỏ. Hãy liệt kê các trường hợp đặc biệt bạn muốn chắc chắn có trong các bộ đó (c = 0, a = b, …).

@@ -1,0 +1,113 @@
+id: duam
+title: Số dư không âm
+summary: Trong C++, −7 % 3 = −1; chuẩn hóa bằng ((x % m) + m) % m và rút gọn a, b trước khi nhân để không tràn.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: DUAM.INP, output: DUAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      10 3 7
+      5 5 1
+    out: |
+      6 0 2
+      0 0 0
+  - in: |
+      4
+      10 3 7
+      -7 0 3
+      -1000000000000000000 999999999999999999 1000000000
+      5 9 1
+    out: |
+      6 0 2
+      2 2 0
+      999999999 1 0
+      0 0 0
+    note: "−7 chia 3 dư 2 vì −7 = 3 · (−3) + 2; trong C++, −7 % 3 cho −1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-am.cpp: { fail: [sub1] }
+  loi-cong-m.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      a = −5, b = 8, m = 6. Dòng kết quả là gì? (ba số cách nhau một dấu cách)
+    answer: "3 5 2"
+    verify: { input: "1\n-5 8 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** 0 ≤ b ≤ a ≤ 10⁹.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Khi mọi số không âm, phép % của C++ cho đúng số dư."
+      - "a · b có thể tới 10¹⁸: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Phép % thông thường: đúng khi không có số âm.
+
+  - id: dau-am
+    type: choice
+    title: Phép % với số âm
+    prompt: |
+      Trong C++, `-7 % 3` bằng bao nhiêu, và làm sao để có số dư 2?
+    choices: ["−1; dùng ((x % m) + m) % m", "2; không cần làm gì", "1; dùng abs(x) % m", "−1; dùng x % m + m"]
+    answer: 0
+    explain: "C++ chia nguyên làm tròn về 0: −7 / 3 = −2, nên −7 % 3 = −7 − 3 · (−2) = −1. Cộng thêm m đưa về khoảng [0, 2m), lấy % m lần nữa mới chắc chắn thuộc [0, m). Chỉ cộng m thì khi x % m ≥ 0 kết quả lại vượt m; abs(−7) % 3 = 1 là sai."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** |a|, |b| ≤ 10⁹. Viết hàm `long long du(long long x, long long m)` luôn trả về số trong [0, m).
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxA", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "`return (x % m + m) % m;`"
+      - "Áp dụng du cho cả ba kết quả a + b, a − b, a · b."
+    solution:
+      file: sub2.cpp
+      text: |
+        Chuẩn hóa kết quả, tính trực tiếp a · b (vừa long long khi |a|, |b| ≤ 10⁹).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |a|, |b| ≤ 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "a · b có thể tới 10³⁶: tràn long long. Nhưng (a · b) mod m chỉ phụ thuộc a mod m và b mod m."
+      - "Đổi a = du(a, m), b = du(b, m) trước. Khi đó a, b < 10⁹ nên a · b < 10¹⁸."
+    solution:
+      file: full.cpp
+      text: |
+        Rút gọn trước, tính sau: O(1) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hàm du nhỏ này sẽ được dùng ở rất nhiều bài số học sau (hiệu theo modulo, mảng cộng dồn theo modulo, …). Bạn sẽ đặt nó ở đâu trong mẫu code của mình để không quên?

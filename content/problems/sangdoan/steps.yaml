@@ -1,0 +1,89 @@
+id: sangdoan
+title: Sàng trên đoạn
+summary: Mọi hợp số trong đoạn có ước nguyên tố ≤ √R; sàng các số nguyên tố tới 10⁶ rồi chỉ gạch bội của chúng trong đoạn [L, R].
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: SANGDOAN.INP, output: SANGDOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      1 10
+      2 2
+      100 200
+    out: |
+      4
+      1
+      21
+  - in: |
+      1
+      999999000000 1000000000000
+    out: |
+      36400
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-gach-p.cpp: { fail: [sub1] }
+  loi-mot.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Đoạn [90, 110] có bao nhiêu số nguyên tố?
+    answer: "5"
+    verify: { input: "1\n90 110\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R ≤ 10⁷. Sàng Eratosthenes thường (bài Nguyên tố trong đoạn).
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxR", "10000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sàng tới 10⁷ một lần; mỗi câu hỏi đếm trong đoạn (đoạn dài không quá 10⁶)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Sàng thường tới 10⁷.
+
+  - id: can-bac-hai
+    type: choice
+    title: Cần sàng tới đâu?
+    prompt: |
+      Muốn biết số x ≤ 10¹² có phải số nguyên tố không bằng cách tìm ước nguyên tố, ta chỉ cần xét các số nguyên tố p:
+    choices: ["p ≤ √x ≤ 10⁶", "p ≤ x / 2", "p ≤ 10¹²", "p ≤ log₂x"]
+    answer: 0
+    explain: "Nếu x là hợp số, x = a · b với a ≤ b, thì a ≤ √x. Ước nguyên tố nhỏ nhất của x không vượt √x ≤ 10⁶. Nên chỉ cần 78 498 số nguyên tố dưới 10⁶ để gạch mọi hợp số trong đoạn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R ≤ 10¹², R − L ≤ 10⁶. Mảng đánh dấu chỉ cho đoạn [L, R]: phần tử i ứng với số L + i.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Bội nhỏ nhất của p mà ≥ L là `(L + p − 1) / p * p`."
+      - "Bắt đầu gạch từ max(p · p, bội đó): nếu chính p nằm trong đoạn, nó không được bị gạch."
+      - "Nhớ trường hợp L = 1: số 1 không phải số nguyên tố. Mọi chỉ số dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sàng trên đoạn: O((R − L) log log R + π(√R)) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cả hai lời giải sai của bài này (gạch nhầm p, quên số 1) chỉ lộ ra khi đoạn chứa các số rất nhỏ. Nếu chỉ thử các đoạn gần 10¹², bạn có phát hiện được chúng không?
