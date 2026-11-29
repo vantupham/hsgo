@@ -1,0 +1,87 @@
+id: phongkham
+title: Phòng khám
+summary: Mô phỏng theo thời gian với ba hàng đợi theo mức ưu tiên, nhảy thời gian khi phòng khám vắng.
+topics: [mo-phong, ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: PHONGKHAM.INP, output: PHONGKHAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      0 3 5
+      1 1 2
+      2 2 3
+      20 2 1
+    out: |
+      0
+      5
+      7
+      20
+    note: "Lúc 0 chỉ có bệnh nhân 1. Lúc 5 bệnh nhân 2 (mức 1) và 3 (mức 2) đang chờ: khám 2 trước. Lúc 10 không ai chờ, đợi tới 20."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-fifo.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba bệnh nhân: `0 3 4`, `1 2 2`, `2 1 5`. Bệnh nhân **2** bắt đầu khám lúc nào?
+    answer: "9"
+    verify: { input: "3\n0 3 4\n1 2 2\n2 1 5\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Biến `cur` là thời điểm bác sĩ rảnh. Mỗi lượt, duyệt mọi bệnh nhân chưa khám có tᵢ ≤ cur, chọn người có pᵢ nhỏ nhất (gặp trước thì giữ)."
+      - "Không ai thỏa: đặt cur bằng tᵢ của người chưa khám đến sớm nhất rồi chọn lại."
+    solution:
+      file: sub1.cpp
+      text: |
+        N lượt, mỗi lượt duyệt O(N): O(N²).
+
+  - id: ba-hang
+    type: choice
+    title: Chỉ có 3 mức ưu tiên
+    prompt: |
+      Trong cùng một mức ưu tiên, ai được khám trước?
+    choices: ["Người đến trước: mỗi mức là một hàng đợi", "Người khám nhanh nhất", "Người đến sau cùng", "Ngẫu nhiên"]
+    answer: 0
+    explain: "Vì cùng mức thì đến trước khám trước, mỗi mức là một hàng đợi. Bác sĩ chọn đầu hàng đợi mức 1 nếu có, không thì mức 2, rồi mức 3: O(1) mỗi lần chọn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Con trỏ `nxt` chỉ bệnh nhân chưa vào hàng đợi. Mỗi khi rảnh: đẩy mọi bệnh nhân có t[nxt] ≤ cur vào hàng đợi mức p[nxt]."
+      - "Cả ba hàng đợi rỗng: cur = max(cur, t[nxt]) rồi đẩy tiếp."
+      - "cur có thể tới 10⁹ + 10¹⁰: dùng long long. Lưu thời điểm bắt đầu theo số thứ tự để in đúng thứ tự đề yêu cầu."
+    solution:
+      file: full.cpp
+      text: |
+        Mỗi bệnh nhân vào và ra hàng đợi một lần: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có 10⁶ mức ưu tiên thì ba hàng đợi không còn đủ. Bạn sẽ thay bằng cấu trúc dữ liệu nào?

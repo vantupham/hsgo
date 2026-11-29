@@ -1,0 +1,99 @@
+id: biendoi
+title: Biến đổi mảng
+summary: Thao tác trên cả mảng bằng biến chung cộng dồn và mốc thời gian, không sửa từng phần tử.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: BIENDOI.INP, output: BIENDOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 7
+      1 2 3
+      C 10
+      S 2 5
+      Q 1
+      Q 2
+      G 0
+      C 1
+      Q 3
+    out: |
+      11
+      5
+      1
+    note: "Sau C 10: 11 12 13. Sau S 2 5: 11 5 13. Sau G 0 và C 1: 1 1 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-quen-thoi-diem.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 2, mảng `5 6`, các thao tác: `C 2`, `S 1 0`, `C 3`, `Q 1`. Câu hỏi trả lời bao nhiêu?
+    answer: "3"
+    verify: { input: "2 4\n5 6\nC 2\nS 1 0\nC 3\nQ 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Làm đúng như đề: `C` và `G` duyệt cả mảng."
+      - "Giá trị có thể vượt 10⁹ sau nhiều lần cộng: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        O(N · Q) = 10⁶ phép tính.
+
+  - id: luoi
+    type: choice
+    title: Cộng chung
+    prompt: |
+      Giữ biến `add` là tổng mọi lệnh `C` từ đầu. Khi gặp `S i v`, nên lưu gì vào `base[i]` để sau này giá trị thật là `base[i] + add`?
+    choices: ["v − add (add tại lúc gán)", "v", "v + add", "0"]
+    answer: 0
+    explain: "Các lệnh C xảy ra TRƯỚC lần gán không được tính vào aᵢ. Lưu v − add thì sau này cộng add mới vào, chỉ còn phần cộng xảy ra sau lần gán."
+
+  - id: moc
+    type: choice
+    title: Gán cả mảng
+    prompt: |
+      Sau `S 3 7` rồi `G 0`, phần tử 3 bằng 0; nhưng sau `G 0` rồi `S 3 7`, nó bằng 7. Cần lưu thêm gì?
+    choices: ["Thời điểm (số thứ tự thao tác) của lần gán riêng gần nhất cho mỗi i và của lần gán cả mảng gần nhất", "Số lần gán cả mảng", "Không cần, G chỉ cần đặt add = 0", "Duyệt cả mảng khi gặp G"]
+    answer: 0
+    explain: "Lần gán nào mới hơn thì quyết định giá trị gốc. Với mỗi câu hỏi so t[i] với gTime; mỗi thao tác O(1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Biến chung: `add`, `gBase` (= v − add lúc G), `gTime`. Mỗi phần tử: `base[i]`, `t[i]` (giá trị ban đầu coi như gán ở thời điểm 0)."
+      - "Lúc đầu đặt gTime = −1 để giá trị ban đầu thắng."
+      - "Q i: in `(t[i] > gTime ? base[i] : gBase) + add`."
+    solution:
+      file: full.cpp
+      text: |
+        Mỗi thao tác O(1): tổng O(N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      "Lười": chỉ ghi lại thao tác, đến khi bị hỏi mới tính. Ý tưởng này sau này xuất hiện lại trong cây phân đoạn (lazy propagation). Bạn nhìn thấy điểm giống nhau nào?

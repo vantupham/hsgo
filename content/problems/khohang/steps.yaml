@@ -1,0 +1,89 @@
+id: khohang
+title: Kho hàng nhập trước xuất trước
+summary: Hàng đợi các lô hàng, mỗi lần xuất có thể lấy trọn vài lô và một phần lô cuối.
+topics: [mo-phong, ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: KHOHANG.INP, output: KHOHANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      N 5 10
+      N 3 20
+      X 6
+      X 5
+      N 4 15
+      X 4
+    out: |
+      70
+      THIEU
+      70
+    note: "Lần xuất đầu: 5 đơn vị giá 10 và 1 đơn vị giá 20 → 70. Kho còn 2, không đủ 5. Lần cuối: 2 đơn vị giá 20 và 2 đơn vị giá 15 → 70."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lifo.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các thao tác: `N 2 5`, `N 2 7`, `X 3`. Lần xuất có giá trị bao nhiêu?
+    answer: "17"
+    verify: { input: "3\nN 2 5\nN 2 7\nX 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M ≤ 1000, q ≤ 100. Trong kho không bao giờ có quá 10⁵ đơn vị.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxM", "1000", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Cách đơn giản nhất: một `deque` chứa giá của TỪNG đơn vị hàng."
+      - "Nhập: đẩy q lần giá p vào cuối. Xuất: so q với kích thước deque trước, rồi lấy q phần tử ở đầu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mỗi đơn vị hàng vào và ra deque một lần: O(tổng số đơn vị).
+
+  - id: theo-lo
+    type: choice
+    title: Lưu theo lô
+    prompt: |
+      Ở subtask 2 trong kho có thể có tới 5·10¹¹ đơn vị. Nên lưu gì trong hàng đợi?
+    choices: ["Mỗi phần tử là một lô: (số lượng còn lại, đơn giá)", "Mỗi phần tử là một đơn vị hàng", "Chỉ lưu tổng số hàng và giá trung bình", "Một mảng đếm theo đơn giá"]
+    answer: 0
+    explain: "Mỗi lô chỉ vào hàng đợi một lần và bị bỏ ra một lần. Lần xuất lấy trọn các lô ở đầu, lô cuối chỉ bị giảm số lượng. Giá trung bình hay mảng đếm theo giá làm mất thứ tự nhập."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** M ≤ 10⁶, q ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ thêm biến `stock` (tổng hàng trong kho) để biết ngay có `THIEU` hay không."
+      - "Lấy `take = min(q, qty[head])`, cộng `take · price[head]`; lô hết thì `head++`."
+      - "Giá trị một lần xuất tới 10¹²: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Hàng đợi các lô (hai mảng và chỉ số đầu): mỗi lô bị bỏ ra nhiều nhất một lần,
+        mỗi lần xuất thêm tối đa một lô bị lấy dở. Tổng O(M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu kho đổi sang nguyên tắc "nhập sau xuất trước", bạn chỉ cần sửa chỗ nào? Vì sao gộp theo lô vẫn dùng được?

@@ -1,0 +1,110 @@
+id: bangdiem
+title: Bảng xếp hạng
+summary: Thống kê nhiều chỉ số cho từng đội bằng mảng, rồi sắp xếp theo nhiều tiêu chí.
+topics: [mo-phong, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: BANGDIEM.INP, output: BANGDIEM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 4
+      1 2 2 0
+      3 4 1 1
+      2 3 3 1
+      4 1 2 2
+    out: |
+      1 2 4 3
+    note: "Đội 1: 4 điểm. Đội 2, 3, 4 cùng 3, 1, 2 điểm? Không: đội 2 có 3 điểm, đội 4 có 2 điểm, đội 3 có 1 điểm."
+  - in: |
+      3 2
+      1 2 1 1
+      3 1 0 0
+    out: |
+      1 2 3
+    note: "Đội 1 có 2 điểm. Đội 2 và 3 cùng 1 điểm, cùng hiệu số 0; đội 2 ghi 1 bàn, đội 3 ghi 0 bàn."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-hieu-so.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, hai trận: `1 2 3 0` và `3 1 1 0`. Viết bảng xếp hạng (các số cách nhau một dấu cách).
+    answer: "1 3 2"
+    verify: { input: "3 2\n1 2 3 0\n3 1 1 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 100, các đội có điểm đôi một khác nhau. Chỉ cần sắp theo điểm.
+    samples: [1]
+    tests: { group: 1, count: 5 }
+    validator_args: ["--maxN", "100", "--distinct"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng pts[1..N]. Mỗi trận: so x với y để cộng điểm cho đúng đội."
+      - "Sắp mảng số hiệu đội theo pts giảm dần."
+    solution:
+      file: full.cpp
+      text: |
+        Thống kê điểm trong O(M), sắp xếp O(N log N).
+
+  - id: thu-tu
+    type: choice
+    title: Hàm so sánh
+    prompt: |
+      Hàm `cmp(p, q)` trả về true khi đội p phải xếp trước đội q. Dòng đầu tiên nên là gì?
+    choices: ["if (pts[p] != pts[q]) return pts[p] > pts[q];", "return pts[p] >= pts[q];", "if (pts[p] > pts[q]) return true;", "return pts[p] > pts[q] || gd[p] > gd[q];"]
+    answer: 0
+    explain: "Mỗi tiêu chí chỉ quyết định khi hai giá trị khác nhau; bằng nhau thì chuyển sang tiêu chí sau. `>=` làm hàm so sánh sai luật (cmp(p, p) phải là false), còn phương án cuối trộn hai tiêu chí cùng lúc."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 10⁴. Có thể nhiều đội bằng điểm.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "1000", "--maxM", "10000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thêm hai mảng: gf (bàn ghi được), ga (bàn thua). Một trận cộng cho cả hai đội."
+      - "Hiệu số gf − ga có thể âm."
+      - "Viết đủ 4 tiêu chí theo đúng thứ tự trong hàm so sánh."
+    solution:
+      file: sub2.cpp
+      text: |
+        Đúng 4 tiêu chí; sắp xếp chọn trực tiếp O(N²) vẫn đủ nhanh ở đây.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "N² = 10¹⁰: phải dùng `sort` với hàm so sánh."
+      - "Đọc 4·10⁶ số: dùng scanf hoặc tắt đồng bộ cin."
+      - "Tổng bàn của một đội có thể tới 10⁸: int vẫn đủ, nhưng long long an toàn hơn."
+    solution:
+      file: full.cpp
+      text: |
+        `sort` với hàm so sánh 4 tiêu chí: O(M + N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thay vì 4 lệnh if, có thể so sánh `make_tuple(-pts[p], -gd[p], -gf[p], p) < make_tuple(...)`. Bạn thấy cách nào dễ kiểm tra đúng sai hơn?

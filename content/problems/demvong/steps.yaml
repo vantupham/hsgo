@@ -1,0 +1,86 @@
+id: demvong
+title: Đếm vòng loại người
+summary: Mô phỏng vòng tròn loại dần, rồi tìm công thức truy hồi để bỏ hẳn việc mô phỏng.
+topics: [mo-phong]
+level: Chuẩn HSG
+files: { input: DEMVONG.INP, output: DEMVONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7 3
+    out: |
+      4
+    note: "Lần lượt bị loại: 3, 6, 2, 7, 5, 1. Còn lại bạn số 4."
+  - in: |
+      1 5
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thieu-1.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, K = 2. Bạn nào còn lại cuối cùng?
+    answer: "3"
+    verify: { input: "5 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, K ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000", "--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu các bạn còn lại trong một vector theo thứ tự vòng. Gọi idx là vị trí bắt đầu đếm."
+      - "Bạn bị loại ở vị trí (idx + K − 1) mod (số bạn còn lại). Sau khi xóa, người kế tiếp đứng đúng vị trí đó."
+    solution:
+      file: sub1.cpp
+      text: |
+        Xóa trong vector tốn O(N) mỗi lần, tổng O(N²): đủ cho N ≤ 1000.
+        Dùng phép mod thì K lớn cũng không phải đếm từng bước.
+
+  - id: truy-hoi
+    type: choice
+    title: Từ n − 1 người sang n người
+    prompt: |
+      Đánh số vị trí từ 0. Gọi f(n) là vị trí người sống sót khi vòng có n người và bắt đầu đếm từ vị trí 0.
+      Sau khi loại người đầu tiên, vòng còn n − 1 người và bắt đầu đếm từ vị trí K mod n. Hệ thức nào đúng?
+    choices: ["f(n) = (f(n − 1) + K) mod n", "f(n) = f(n − 1) + K", "f(n) = (f(n − 1) + 1) mod n", "f(n) = (f(n − 1) · K) mod n"]
+    answer: 0
+    explain: "Vòng n − 1 người giống hệt bài toán cỡ n − 1 nhưng mọi vị trí bị dịch đi K (vòng quanh n). Vậy f(n) = (f(n − 1) + K) mod n, f(1) = 0. Đáp án là f(N) + 1 vì đề đánh số từ 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, K ≤ 10⁹.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Không mô phỏng nữa: dùng hệ thức f(m) = (f(m − 1) + K) mod m với m = 2, 3, …, N."
+      - "f(m − 1) + K có thể tới gần 2·10⁹: dùng long long."
+      - "Nhớ in f(N) + 1."
+    solution:
+      file: full.cpp
+      text: |
+        Một vòng lặp O(N), bộ nhớ O(1).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở đây ta đổi "mô phỏng" thành "đánh số lại sau mỗi bước". Ý tưởng thu nhỏ bài toán về cỡ nhỏ hơn rồi dịch kết quả ngược lại còn dùng được ở đâu?
