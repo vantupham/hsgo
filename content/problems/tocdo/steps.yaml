@@ -1,0 +1,89 @@
+id: tocdo
+title: So tốc độ
+summary: "Đếm cặp i < j với aᵢ/i > aⱼ/j: merge sort đếm nghịch thế, so sánh hai phân số bằng nhân chéo aᵢ·j với aⱼ·i (long long, tới 5·10¹⁴) để tránh số thực; cùng tốc độ không tính."
+topics: [chia-de-tri]
+level: Chuẩn HSG
+files: { input: TOCDO.INP, output: TOCDO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      3 4 3 8
+    out: |
+      4
+    note: "Tốc độ: 3, 2, 1, 2. Cặp (2, 4) cùng tốc độ 2 nên không tính."
+  - in: |
+      4
+      2 4 6 5
+    out: |
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      a = `5 9 12`. Có bao nhiêu cặp cần đếm?
+    answer: "3"
+    verify: { input: "3\n5 9 12\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "aᵢ/i > aⱼ/j ⇔ aᵢ·j > aⱼ·i (i, j dương). So bằng số nguyên long long, không chia."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²).
+
+  - id: so-sanh
+    type: choice
+    title: So hai phân số
+    prompt: |
+      Merge sort cần so sánh tốc độ của hai tay đua p, q. Cách nào an toàn nhất?
+    choices:
+      - "So a_p · t_q với a_q · t_p bằng long long (t là thời gian)"
+      - "So a_p / t_p với a_q / t_q bằng phép chia nguyên"
+      - "So a_p − t_p với a_q − t_q"
+      - "So a_p · t_q với a_q · t_p bằng int"
+    answer: 0
+    explain: "Chia nguyên làm mất phần lẻ (7/2 = 3 = 6/2 dù 3,5 ≠ 3). Nhân chéo giữ nguyên thứ tự vì thời gian dương; tích tới 10⁹ · 5·10⁵ nên cần long long. Mỗi phần tử phải mang theo thời gian (chỉ số gốc) của mình khi bị sắp lại."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp các cặp (a, thời gian) bằng merge sort; đếm như bài Hàng lộn xộn."
+      - "Lấy trái khi tốc độ trái <= tốc độ phải (a_trái · t_phải <= a_phải · t_trái), để hai tay đua cùng tốc độ không bị đếm."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm nghịch thế với phép so sánh nhân chéo: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao merge sort chỉ cần một phép so sánh "nhỏ hơn hoặc bằng" là đủ, mà không cần biết giá trị cụ thể của tốc độ? Điều đó giúp gì khi giá trị là phân số?

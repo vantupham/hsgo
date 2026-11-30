@@ -1,0 +1,85 @@
+id: tienphat
+title: Tiền phạt xếp hàng
+summary: "Tổng (a[i] − a[j]) trên các cặp nghịch thế: khi trộn, lấy y ở nửa phải ra trước thì mọi phần tử trái còn lại đều lớn hơn y, đóng góp = (tổng trái còn lại) − y·(số trái còn lại). Giữ tổng trái còn lại, O(N log N)."
+topics: [chia-de-tri]
+level: Chuẩn HSG
+files: { input: TIENPHAT.INP, output: TIENPHAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      4 1 3 1 2
+    out: |
+      12
+    note: "Khách số 4 bị phạt 3 + 1 + 3 + 2 = 9, khách số 3 bị phạt 2 + 1 = 3."
+  - in: |
+      3
+      2 2 2
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tongtrai.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Phiếu `5 3 4`. Tổng tiền phạt là bao nhiêu?
+    answer: "3"
+    verify: { input: "3\n5 3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi cặp i < j, cộng a[i] − a[j] khi a[i] > a[j]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²).
+
+  - id: dong-gop
+    type: choice
+    title: Cộng cả nhóm một lúc
+    prompt: |
+      Khi trộn, phần tử y của nửa phải được lấy ra lúc nửa trái còn lại các phần tử x₁, …, x_c (đều lớn hơn y). Tổng phạt của c cặp này bằng gì?
+    choices: ["(x₁ + … + x_c) − c·y", "c·y", "(x₁ + … + x_c) − y", "c · (x₁ − y)"]
+    answer: 0
+    explain: "Σ (xₜ − y) = Σ xₜ − c·y. Giữ biến conLai = tổng các phần tử trái chưa lấy ra (bắt đầu bằng tổng cả nửa trái, trừ dần mỗi khi lấy một phần tử trái). Không được dùng tổng của CẢ nửa trái: các phần tử đã lấy ra đều ≤ y, không tạo cặp phạt với y."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Trong hàm merge sort: conLai = tổng a[l..mid − 1]. Lấy trái (a[i] <= a[j]): conLai −= a[i]. Lấy phải: cộng conLai − a[j] · (mid − i)."
+      - "Tổng tới khoảng 4,5·10¹⁶: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Merge sort mang theo tổng phần còn lại: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề hỏi tổng (a[i] − a[j])² thay vì a[i] − a[j], bạn cần giữ thêm đại lượng nào khi trộn?

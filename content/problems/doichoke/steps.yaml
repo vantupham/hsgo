@@ -1,0 +1,90 @@
+id: doichoke
+title: Xếp lại kệ gia vị
+summary: "Ghép ký tự thứ k của mỗi loại trong B với ký tự thứ k cùng loại trong A (ghép theo thứ tự để các lọ giống nhau không vượt qua nhau), được dãy vị trí; số lần đổi chỗ kề nhau ít nhất = số nghịch thế của dãy đó, đếm bằng merge sort."
+topics: [chia-de-tri, xau]
+level: Chuẩn HSG
+files: { input: DOICHOKE.INP, output: DOICHOKE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abcab
+      bacba
+    out: |
+      2
+    note: "abcab → bacab (đổi hai lọ đầu) → bacba (đổi hai lọ cuối)."
+  - in: |
+      aabb
+      bbaa
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-ghepnguoc.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = `abc`, B = `cba`. Cần ít nhất bao nhiêu lần đổi chỗ?
+    answer: "3"
+    verify: { input: "abc\ncba\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Xếp lần lượt từng vị trí i = 1, 2, …: tìm lọ B[i] gần nhất ở vị trí j ≥ i trong A hiện tại, đẩy nó về vị trí i bằng j − i lần đổi chỗ kề nhau."
+      - "Lấy lọ GẦN NHẤT: đẩy một lọ xa hơn cùng loại chỉ tốn thêm lần đổi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tham lam từng vị trí: O(N²).
+
+  - id: ghep
+    type: choice
+    title: Ghép lọ giống nhau
+    prompt: |
+      Ta gán cho mỗi lọ trong B một lọ cùng nhãn trong A, được dãy pos (pos[i] = vị trí trong A của lọ đứng ở vị trí i trong B). Gán thế nào cho số nghịch thế của pos nhỏ nhất, và vì sao số nghịch thế là đáp án?
+    choices:
+      - "Lọ thứ k mang nhãn c trong B gán với lọ thứ k mang nhãn c trong A; mỗi lần đổi chỗ kề nhau sửa đúng một nghịch thế"
+      - "Gán ngẫu nhiên, số nghịch thế luôn như nhau"
+      - "Gán lọ thứ k trong B với lọ cuối cùng cùng nhãn trong A"
+      - "Không cần gán, chỉ cần đếm số vị trí A[i] ≠ B[i]"
+    answer: 0
+    explain: "Hai lọ cùng nhãn không bao giờ cần vượt qua nhau — gán theo thứ tự giữ chúng không tạo nghịch thế. Khi đó biến A thành B chính là sắp dãy pos tăng dần bằng các phép đổi chỗ kề nhau, mỗi phép giảm đúng 1 nghịch thế (như sắp xếp nổi bọt)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi chữ cái, lưu danh sách các vị trí của nó trong A theo thứ tự tăng; duyệt B, lấy vị trí kế tiếp trong danh sách của B[i]."
+      - "Đếm nghịch thế của pos bằng merge sort. Đáp án tới khoảng 1,2·10¹¹: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Ghép theo thứ tự rồi đếm nghịch thế: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu được đổi chỗ HAI LỌ BẤT KỲ (không cần kề nhau), bài toán khác đi thế nào? (Gợi ý: bài Đổi chỗ ít nhất ở chủ đề Sắp xếp.)

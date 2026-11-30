@@ -1,0 +1,93 @@
+id: chiahop
+title: Chia hộp kẹo
+summary: "f(0) = 1, f(n) = f(⌊n/2⌋) + f(⌊n/3⌋): gọi thẳng tốn cỡ f(n) ≈ 10¹⁴ lời gọi, nhưng mọi đối số đều có dạng ⌊n / (2^a·3^b)⌋ — chỉ vài nghìn giá trị khác nhau. Đệ quy có nhớ bằng map."
+topics: [chia-de-tri, de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: CHIAHOP.INP, output: CHIAHOP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      0
+      1
+      5
+      10
+      100
+    out: |
+      1
+      2
+      5
+      9
+      55
+    note: "Hộp 1 viên → hai hộp rỗng. Hộp 5 viên → hộp 2 viên (→ hộp 1 và hộp 0) và hộp 1 viên: 3 + 2 = 5 hộp rỗng."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  khongnho.cpp: { pass: [sub1], fail: [sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bắt đầu từ hộp 6 viên. Cuối cùng có bao nhiêu hộp rỗng?
+    answer: "7"
+    verify: { input: "1\n6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** n ≤ 10⁶.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "f(n) = số hộp rỗng sinh ra từ hộp n viên: f(0) = 1, f(n) = f(n/2) + f(n/3)."
+      - "Tính sẵn mảng f[0..10⁶] từ nhỏ đến lớn."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mảng QHĐ: O(10⁶).
+
+  - id: dem-trang-thai
+    type: choice
+    title: Bao nhiêu giá trị khác nhau?
+    prompt: |
+      Từ n, đệ quy gọi tới n/2, n/3, rồi n/4, n/6, n/9, … (chia lấy phần nguyên). Các đối số khác nhau có dạng gì, và có khoảng bao nhiêu với n = 10¹⁸?
+    choices:
+      - "⌊n / (2^a · 3^b)⌋ — tối đa khoảng 61 · 39 ≈ 2400 giá trị"
+      - "Mọi số từ 0 tới n"
+      - "Chỉ ⌊n / 2^a⌋ — khoảng 60 giá trị"
+      - "Khoảng √n giá trị"
+    answer: 0
+    explain: "⌊⌊n/a⌋/b⌋ = ⌊n/(a·b)⌋, nên chia nhiều lần bằng chia một lần cho tích. Tích có dạng 2^a·3^b ≤ n: a ≤ 60, b ≤ 38. Không nhớ thì mỗi giá trị bị tính lại vô số lần (tổng số lời gọi cỡ f(n) ≈ 10¹⁴); có nhớ thì mỗi giá trị chỉ tính một lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** n ≤ 10¹⁸, Q ≤ 1000.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Dùng map<long long, long long> (hoặc unordered_map) để nhớ f đã tính."
+      - "f(10¹⁸) khoảng 2·10¹⁴: dùng long long. Đệ quy chỉ sâu khoảng 60 tầng."
+    solution:
+      file: full.cpp
+      text: |
+        Đệ quy có nhớ: mỗi câu hỏi chỉ thêm vài nghìn trạng thái.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở bài Dãy chia đôi, mỗi tầng chỉ có 2 giá trị; ở bài này số giá trị tăng dần theo tầng. Vì sao đệ quy có nhớ vẫn nhanh?

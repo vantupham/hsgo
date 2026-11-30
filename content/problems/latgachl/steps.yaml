@@ -1,0 +1,102 @@
+id: latgachl
+title: Lát gạch chữ L
+summary: "Đi từ cả sân xuống: ở mỗi bước viên gạch ở tâm phủ ô sát tâm của ba phần không chứa lỗ. Nếu ô hỏi là một trong ba ô đó thì xong; nếu không, đi vào phần chứa ô hỏi — lỗ của phần đó là lỗ thật hoặc ô sát tâm vừa bị phủ. O(K) mỗi câu hỏi."
+topics: [chia-de-tri]
+level: Nền tảng
+files: { input: LATGACHL.INP, output: LATGACHL.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 1 1 4
+      1 3
+      3 2
+      4 2
+      2 4
+    out: |
+      3
+      1
+      2
+      3
+    note: "Viên gạch ở tâm phủ (2, 3), (3, 2), (3, 3), khuyết góc 1 (phần chứa ô khuyết). Phần trên-phải có lỗ là (2, 3) — góc dưới-trái của nó — nên viên gạch phủ (1, 3), (1, 4), (2, 4) khuyết góc 3."
+  - in: |
+      3 6 3 4
+      4 4
+      5 5
+      8 1
+      6 4
+    out: |
+      3
+      3
+      2
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-giulo.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 1 (sân 2 × 2), ô khuyết (2, 2). Viên gạch phủ ô (1, 1) khuyết góc nào?
+    answer: "4"
+    verify: { input: "1 2 2 1\n1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** K ≤ 10. Lát thật cả sân.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxK", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết đúng hàm Lát(r0, c0, cạnh, ô lỗ). Phần thứ q (0..3) có ô sát tâm ở hàng r0 + h − 1 hoặc r0 + h, cột c0 + h − 1 hoặc c0 + h (h = cạnh/2)."
+      - "Ghi vào mảng: ô sát tâm của mỗi phần không chứa lỗ nhận giá trị (góc của phần chứa lỗ). Đệ quy chỉ sâu K tầng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng cả quy trình: O(4ᴷ).
+
+  - id: lo-ao
+    type: choice
+    title: Lỗ của từng phần
+    prompt: |
+      Ô hỏi (r, c) nằm trong phần A, ô lỗ hiện tại nằm trong phần B ≠ A, và (r, c) không phải ô sát tâm của A. Khi đi vào phần A, ô lỗ của A là ô nào?
+    choices:
+      - "Ô sát tâm của A — nó vừa bị viên gạch ở tâm phủ, nên với A nó đóng vai trò ô lỗ"
+      - "Vẫn là ô lỗ cũ"
+      - "A không có ô lỗ"
+      - "Ô góc ngoài của A"
+    answer: 0
+    explain: "Mỗi phần nhận đúng một ô đã được phủ sẵn: phần B giữ ô lỗ thật, ba phần còn lại nhận ô sát tâm bị viên gạch ở tâm phủ. Nhờ đó cả bốn phần đều là bài toán cùng dạng (hình vuông khuyết một ô) — điều kiện để chia để trị."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** K ≤ 60 — sân có tới 4⁶⁰ ô.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ (r0, c0, cạnh) và ô lỗ (lr, lc). Mỗi bước tính phần q chứa (r, c) và phần ql chứa lỗ."
+      - "Nếu q ≠ ql và (r, c) là ô sát tâm của phần q: đáp án ql + 1. Nếu q ≠ ql: lỗ mới = ô sát tâm của phần q. Rồi đi vào phần q."
+      - "Dùng long long cho tọa độ (tới 2⁶⁰)."
+    solution:
+      file: full.cpp
+      text: |
+        Chỉ đi theo các hình vuông chứa ô hỏi: O(K) mỗi câu hỏi, không cần lát cả sân.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cách lát này chứng minh rằng mọi sân 2ᴷ × 2ᴷ khuyết một ô đều lát được bằng gạch chữ L. Phép chứng minh đó giống phép quy nạp như thế nào?

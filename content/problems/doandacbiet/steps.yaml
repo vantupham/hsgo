@@ -1,0 +1,90 @@
+id: doandacbiet
+title: Đoạn núi đặc biệt
+summary: "Chia theo ngọn cao nhất: mỗi m làm max của các đoạn trong (L, R) (L, R là ngọn cao hơn gần nhất, tìm bằng ngăn xếp đơn điệu). Duyệt PHÍA NHỎ HƠN của m, tra vị trí của p[m] − x bằng mảng pos. Mỗi phần tử ở phía nhỏ hơn tối đa O(log N) lần: O(N log N)."
+topics: [chia-de-tri, ngan-xep-hang-doi]
+level: Nâng cao
+files: { input: DOANDACBIET.INP, output: DOANDACBIET.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      3 4 2 5 6 1 7
+    out: |
+      1
+    note: "Chỉ có đoạn [4, 6] = (5, 6, 1): 5 + 1 = 6. Đoạn [1, 6] có 3 + 1 = 4 nhưng ngọn cao nhất trong đoạn là 6."
+  - in: |
+      5
+      3 4 1 5 2
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  bentrai.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khongchan.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, độ cao `1 4 2 3`. Có bao nhiêu đoạn đặc biệt?
+    answer: "1"
+    verify: { input: "4\n1 4 2 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định l, kéo r và giữ max chạy; đếm khi p[l] + p[r] = max."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi đoạn với max chạy: O(N²).
+
+  - id: phia-nho
+    type: choice
+    title: Duyệt phía nào?
+    prompt: |
+      Ngọn m là cao nhất trên khoảng (L, R). Ta duyệt các ngọn ở MỘT phía của m và tra ngọn còn lại bằng mảng vị trí. Nếu lúc nào cũng duyệt phía bên trái thì với dãy tăng dần 1, 2, …, N tốn bao nhiêu? Và nên duyệt phía nào?
+    choices:
+      - "Khoảng N²/2 bước; nên duyệt phía NGẮN HƠN — khi đó mỗi ngọn bị duyệt tối đa khoảng log₂N lần"
+      - "N bước; phía nào cũng được"
+      - "N log N bước; nên duyệt phía dài hơn"
+      - "N²/2 bước; không có cách nào tốt hơn"
+    answer: 0
+    explain: "Với dãy tăng dần, ngọn m có m − 1 ngọn ở bên trái, tổng 1 + 2 + … ≈ N²/2. Duyệt phía ngắn hơn: một ngọn x bị duyệt khi nó nằm ở phía ngắn của một khoảng; mỗi lần như vậy khoảng chứa x (theo cây chia theo max) lớn ít nhất gấp đôi phía ngắn đó — giống \"gộp nhỏ vào lớn\" — nên x bị duyệt O(log N) lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính L[m] (ngọn cao hơn gần nhất bên trái, 0 nếu không có) và R[m] (bên phải, N + 1 nếu không có) bằng ngăn xếp đơn điệu; pos[v] = vị trí của ngọn cao v."
+      - "Nếu m − L[m] ≤ R[m] − m: với mỗi i trong (L[m], m), y = p[m] − p[i], j = pos[y]; đếm nếu m < j < R[m]. Ngược lại làm đối xứng với phía phải."
+      - "Phải kiểm tra j < R[m] (hoặc i > L[m]): nếu ngọn còn lại ở ngoài khoảng thì giữa đó có ngọn cao hơn p[m]."
+    solution:
+      file: full.cpp
+      text: |
+        Chia theo max, duyệt phía nhỏ hơn: O(N log N), không cần đệ quy.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Kỹ thuật "luôn duyệt phía nhỏ hơn" còn dùng ở đâu? Hãy so sánh với cách gộp hai tập hợp bằng cách luôn chuyển tập nhỏ vào tập lớn.
