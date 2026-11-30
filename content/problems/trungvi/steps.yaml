@@ -1,0 +1,108 @@
+id: trungvi
+title: Chọn chỗ đặt kho
+summary: Tổng khoảng cách nhỏ nhất đạt ở trung vị (có trọng số), không phải trung bình cộng; sắp xếp rồi cộng dồn trọng số tới khi vượt một nửa.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: TRUNGVI.INP, output: TRUNGVI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 1
+      2 1
+      3 1
+      100 1
+    out: |
+      2 100
+    note: "Đặt ở 2: 1 + 0 + 1 + 98 = 100. Trung bình cộng là 26.5, đặt ở đó tổng là 147."
+  - in: |
+      3
+      0 1
+      10 5
+      20 1
+    out: |
+      10 20
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub2], fail: [sub3] }
+  loi-trung-binh.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hai cửa hàng ở 4 và 8, mỗi nơi 3 chuyến. Viết dòng kết quả (hai số cách nhau một dấu cách).
+    answer: "4 12"
+    verify: { input: "2\n4 3\n8 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, tọa độ 0..1000. Thử mọi p.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Kho tốt nhất không nằm ngoài đoạn [min x, max x], nên thử p = 0..1000 là đủ."
+      - "Chỉ thay kết quả khi tổng nhỏ hơn HẲN, để giữ p nhỏ nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi p: O(1000 · N). Lời giải trâu để đối chiếu.
+
+  - id: trung-vi
+    type: choice
+    title: Trung vị hay trung bình?
+    prompt: |
+      Dịch kho sang phải 1 đơn vị: những cửa hàng bên trái xa thêm 1, bên phải gần lại 1. Tổng giảm chừng nào…
+    choices: ["… tổng trọng số bên phải còn lớn hơn bên trái: điểm dừng là trung vị có trọng số", "… p còn nhỏ hơn trung bình cộng", "… p còn nhỏ hơn điểm xa nhất", "… luôn giảm"]
+    answer: 0
+    explain: "Thay đổi khi dịch = (trọng số bên trái) − (trọng số bên phải). Tổng giảm tới khi bên trái nặng ít nhất một nửa: đó là trung vị có trọng số. Trung bình cộng tối ưu cho tổng BÌNH PHƯƠNG khoảng cách, bị một điểm rất xa kéo lệch."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** mọi wᵢ = 1. Trung vị thường.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--w1"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp các tọa độ; p = x[(N − 1)/2] (với N chẵn, mọi điểm giữa hai phần tử giữa đều tối ưu; lấy điểm nhỏ nhất)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Trung vị: O(N log N).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** trọng số tùy ý. Trung vị có trọng số.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp theo tọa độ, W = tổng trọng số. Cộng dồn trọng số; dừng ở cửa hàng đầu tiên có 2 · (tổng đã cộng) ≥ W."
+      - "Tổng quãng đường tới 2·10¹⁸: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Trung vị có trọng số: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải "trung bình cộng" nghe hợp lý nhưng sai. Bạn đã thấy lời giải trâu ở subtask 1 cho ra p khác trung bình trong ví dụ nào?

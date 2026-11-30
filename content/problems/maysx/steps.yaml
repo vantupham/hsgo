@@ -1,0 +1,104 @@
+id: maysx
+title: Dây chuyền sản xuất
+summary: Tìm kiếm nhị phân thời gian T với điều kiện Σ⌊T/tᵢ⌋ ≥ M; tổng có thể tràn long long, nên dừng cộng ngay khi đã đủ M.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: MAYSX.INP, output: MAYSX.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 7
+      3 2 5
+    out: |
+      8
+    note: "Sau 8 phút: 2 + 4 + 1 = 7 sản phẩm. Sau 7 phút chỉ có 2 + 3 + 1 = 6."
+  - in: |
+      2 1000000000000000000
+      1 1
+    out: |
+      500000000000000000
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-tran.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một máy, t = 6, cần 4 sản phẩm. Cần ít nhất bao nhiêu phút?
+    answer: "24"
+    verify: { input: "1 4\n6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000. Mô phỏng từng sản phẩm.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu thời điểm máy i sẽ xong sản phẩm tiếp theo (ban đầu tᵢ). Mỗi bước chọn máy xong sớm nhất, ghi lại thời điểm đó, cộng thêm tᵢ."
+      - "Sau M bước, thời điểm của bước cuối là đáp án."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng: O(N · M).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M ≤ 10⁹. Tìm kiếm nhị phân T.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--sub2"]
+    time_limit_ms: 1000
+    hints:
+      - "soSP(T) = Σ ⌊T / tᵢ⌋ không giảm theo T. Tìm T nhỏ nhất có soSP(T) ≥ M."
+      - "Cận trên: máy nhanh nhất làm một mình M sản phẩm mất M · min t."
+    solution:
+      file: sub2.cpp
+      text: |
+        Nhị phân trên đáp án: O(N log(M · min t)).
+
+  - id: tran
+    type: choice
+    title: Tổng có tràn không?
+    prompt: |
+      T = 10¹⁸, có 2·10⁵ máy với tᵢ = 1. Σ ⌊T / tᵢ⌋ bằng bao nhiêu, và có vừa long long không?
+    choices: ["2·10²³ — không vừa (long long tới khoảng 9.2·10¹⁸)", "10¹⁸ — vừa", "2·10⁵ — vừa", "Vừa vì mỗi số hạng đều ≤ 10¹⁸"]
+    answer: 0
+    explain: "Mỗi số hạng vừa long long nhưng tổng thì không. Ta chỉ cần biết tổng có ≥ M hay không: cộng dần và dừng ngay khi đã ≥ M. Lúc dừng tổng nhỏ hơn M + 10¹⁸ ≤ 2·10¹⁸, an toàn."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** M ≤ 10¹⁸ (đáp án ≤ 10¹⁸). Hàm kiểm tra dừng sớm để không tràn.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tìm kiếm trên [1, 10¹⁸]."
+      - "Trong hàm kiểm tra: s += T / tᵢ; if (s >= M) return true; — không bao giờ cộng tới mức tràn."
+    solution:
+      file: full.cpp
+      text: |
+        Nhị phân + kiểm tra dừng sớm: O(N log 10¹⁸).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Mẹo "dừng sớm khi đã đủ" giúp tránh tràn số mà không cần __int128. Bạn còn dùng được nó ở bài nào trước đây (gợi ý: Căn bậc k nguyên)?

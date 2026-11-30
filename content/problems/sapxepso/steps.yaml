@@ -1,0 +1,118 @@
+id: sapxepso
+title: Sắp xếp số lớn
+summary: Hàm so sánh trên xâu số — khác dấu thì số âm nhỏ hơn; cùng dấu thì so độ dài rồi mới so như xâu, đảo chiều khi cả hai đều âm.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: SAPXEPSO.INP, output: SAPXEPSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      9
+      10
+      0
+      100
+    out: |
+      0
+      9
+      10
+      100
+  - in: |
+      6
+      9
+      10
+      -5
+      -123
+      0
+      100000000000000000000
+    out: |
+      -123
+      -5
+      0
+      9
+      10
+      100000000000000000000
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub2], fail: [sub3] }
+  loi-xau.cpp: { fail: [sub1] }
+  loi-am.cpp: { pass: [sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các số 7, −20, −3. Số nào đứng ĐẦU sau khi sắp xếp?
+    answer: "-20"
+    verify: { input: "3\n7\n-20\n-3\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |x| < 10¹⁸. Đọc thành long long.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Vì các số không có số 0 thừa, in lại số long long cho đúng cách viết ban đầu."
+    solution:
+      file: sub1.cpp
+      text: |
+        long long + sort.
+
+  - id: do-dai
+    type: choice
+    title: So hai xâu số không âm
+    prompt: |
+      Hai xâu số không âm, không có số 0 thừa ở đầu. Cách so nào đúng?
+    choices: ["Xâu ngắn hơn là số nhỏ hơn; cùng độ dài thì so như xâu", "So như xâu thường", "So chữ số cuối trước", "So tổng các chữ số"]
+    answer: 0
+    explain: "Không có số 0 thừa nên số ít chữ số hơn luôn nhỏ hơn. Cùng độ dài thì thứ tự từ điển trùng thứ tự số. So như xâu thường cho \"10\" < \"9\". Với hai số âm, thứ tự đảo ngược: −123 < −5."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** tới 100 chữ số, mọi số không âm. Viết hàm so sánh hai xâu số.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--sub2"]
+    time_limit_ms: 1000
+    hints:
+      - "`sort(s.begin(), s.end(), cmp)` với cmp(a, b) = a.size() != b.size() ? a.size() < b.size() : a < b."
+    solution:
+      file: sub2.cpp
+      text: |
+        So độ dài rồi so xâu.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** có cả số âm.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Khác dấu: số có '-' đứng trước."
+      - "Cùng âm: bỏ dấu '-' rồi so trị tuyệt đối theo chiều NGƯỢC lại (trị tuyệt đối lớn hơn đứng trước)."
+    solution:
+      file: full.cpp
+      text: |
+        Hàm so sánh ba trường hợp: O(N log N · độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài So sánh số lớn (chủ đề 3) viết hàm so sánh hai số; bài này dùng lại đúng hàm đó cho sort. Bạn có giữ các hàm nhỏ như vậy trong một "thư viện" riêng để dùng lại không?

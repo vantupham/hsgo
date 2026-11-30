@@ -1,0 +1,84 @@
+id: gannhat2
+title: Giá trị gần nhất
+summary: Sau khi sắp xếp, giá trị gần x nhất là lower_bound(x) hoặc phần tử ngay trước nó; xét cả hai, chú ý hai biên và trường hợp hòa.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: GANNHAT2.INP, output: GANNHAT2.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+      10 2 8 20
+      5 9 0 100 14
+    out: |
+      2
+      8
+      2
+      20
+      10
+    note: "x = 5 cách 2 và 8 đều là 3: chọn 2 (nhỏ hơn)."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mot-ben.cpp: { fail: [sub1] }
+  loi-hoa.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 1 4 9, x = 7. Kết quả là bao nhiêu?
+    answer: "9"
+    verify: { input: "3 1\n1 4 9\n7\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 1000. Duyệt cả dãy cho mỗi câu hỏi.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thay kết quả khi gặp phần tử gần hơn hẳn, hoặc gần bằng mà nhỏ hơn."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt: O(N · Q). Lời giải trâu để đối chiếu.
+
+  - id: hai-ung-vien
+    type: choice
+    title: Hai ứng viên
+    prompt: |
+      Dãy đã sắp xếp, p = lower_bound(x) (phần tử đầu tiên ≥ x). Giá trị gần x nhất có thể nằm ở đâu?
+    choices: ["Ở vị trí p hoặc p − 1", "Chỉ ở vị trí p", "Ở bất kỳ đâu, phải duyệt cả dãy", "Ở vị trí p + 1"]
+    answer: 0
+    explain: "Mọi phần tử từ p trở đi ≥ x, gần nhất trong số đó là a[p]; mọi phần tử trước p < x, gần nhất là a[p − 1]. Cần xét riêng p = 0 (không có bên trái) và p = N (mọi phần tử < x)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵. Sắp xếp, mỗi câu hỏi một lần lower_bound.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "So x − a[p − 1] với a[p] − x; dùng <= để khi hòa thì chọn a[p − 1] (nhỏ hơn)."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + lower_bound: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ba trường hợp đặc biệt (p = 0, p = N, hòa) đều chỉ xảy ra với dữ liệu "khéo". Bạn đã tự tạo những câu hỏi nhỏ nào để kiểm tra chúng?
