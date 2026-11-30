@@ -1,0 +1,127 @@
+id: tongluythua
+title: Đàn vi khuẩn
+summary: "Tổng 1 + a + … + aⁿ mod m với m bất kỳ: không chia được theo modulo, nên chia đôi số hạng T(2h) = T(h)·(1 + a^h), T(2h + 1) = T(2h) + a^(2h), tính kèm a^k — O(log n); m tới 10¹⁸ cần nhân __int128."
+topics: [chia-de-tri, so-hoc]
+level: Chuẩn HSG
+files: { input: TONGLUYTHUA.INP, output: TONGLUYTHUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      2 3 100
+      3 4 7
+      10 5 1000
+    out: |
+      15
+      2
+      111
+    note: "1 + 2 + 4 + 8 = 15;  1 + 3 + 9 + 27 + 81 = 121, chia 7 dư 2;  111111 chia 1000 dư 111."
+  - in: |
+      3
+      1 1000000 1000
+      0 0 5
+      5 2 1
+    out: |
+      1
+      1
+      0
+    note: "a = 1: tổng là n + 1 = 1000001.  0⁰ = 1.  Mọi số chia 1 đều dư 0."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-nghich-dao.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      a = 2, n = 4, m = 10. Đáp án là bao nhiêu?
+    answer: "1"
+    verify: { input: "1\n2 4 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 10, n ≤ 10⁶, m ≤ 10⁹.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxQ", "10", "--maxN", "1000000", "--maxM", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ số hạng hiện tại h (ban đầu 1 mod m) và tổng s; lặp n + 1 lần: s += h, h = h · a. Lấy mod sau mỗi phép."
+      - "Lấy a mod m trước khi nhân: a tới 10¹⁸, nhân thẳng sẽ tràn. Số hạng đầu là 1 % m (bằng 0 khi m = 1)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng từng số hạng: O(n) mỗi câu hỏi.
+
+  - id: khong-chia
+    type: choice
+    title: Công thức có dùng được?
+    prompt: |
+      Ta biết S = (aⁿ⁺¹ − 1) / (a − 1) khi a ≠ 1. Tính aⁿ⁺¹ mod m bằng lũy thừa nhanh, rồi "chia cho a − 1" theo modulo m. Cách này dùng được khi nào?
+    choices:
+      - "Chỉ khi a − 1 có nghịch đảo modulo m (ví dụ m nguyên tố và a mod m ≠ 1); đề bài cho m bất kỳ nên không dùng được"
+      - "Luôn dùng được vì phép chia hết"
+      - "Dùng được nếu tính (aⁿ⁺¹ − 1) mod m rồi chia nguyên cho (a − 1)"
+      - "Dùng được khi m chẵn"
+    answer: 0
+    explain: "Lấy dư rồi mới chia thì sai: a = 3, n = 1, m = 6 có S = 1 + 3 = 4, nhưng (3² − 1) mod 6 = 2, chia cho 2 được 1. Nghịch đảo của a − 1 theo modulo m chỉ tồn tại khi ƯCLN(a − 1, m) = 1. Cần cách chỉ dùng cộng và nhân: chia để trị."
+
+  - id: chia-doi
+    type: choice
+    title: Chia đôi số hạng
+    prompt: |
+      Gọi T(k) = 1 + a + … + a^(k−1) (gồm k số hạng). Công thức nào đúng?
+    choices: ["T(2h) = T(h) · (1 + aʰ)", "T(2h) = 2 · T(h)", "T(2h) = T(h)²", "T(2h) = T(h) + aʰ"]
+    answer: 0
+    explain: "T(2h) = (1 + … + a^(h−1)) + (aʰ + … + a^(2h−1)) = T(h) + aʰ · T(h). Với k lẻ: T(2h + 1) = T(2h) + a^(2h). Hàm trả về cả T(k) lẫn a^k, mỗi lần gọi k giảm một nửa: chỉ khoảng 60 tầng cho n tới 10¹⁸. Đáp án là T(n + 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁴, n ≤ 10¹⁸, m ≤ 10⁹.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxM", "1000000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm tinh(k) trả về pair (T(k), a^k mod m). tinh(0) = (0, 1 % m)."
+      - "Từ (t, p) = tinh(k / 2): T = t · (1 + p), lũy thừa = p · p. Nếu k lẻ: T += lũy thừa mới, rồi lũy thừa *= a."
+      - "m ≤ 10⁹ nên tích hai số < m vẫn vừa long long."
+    solution:
+      file: sub2.cpp
+      text: |
+        Chia để trị trên số hạng: O(log n) mỗi câu hỏi, đúng với mọi m (không cần nghịch đảo).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** m ≤ 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hai số < 10¹⁸ nhân nhau được tới 10³⁶ — tràn cả unsigned long long."
+      - "Nhân bằng (unsigned __int128)x * y % m. Cộng hai số < m vẫn vừa unsigned long long (< 2·10¹⁸)."
+    solution:
+      file: full.cpp
+      text: |
+        Như subtask 2, nhân modulo bằng __int128.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lũy thừa nhanh và bài này dùng chung một ý chia đôi. Hãy viết một câu so sánh: mỗi bài cần "nhớ" thêm những đại lượng nào khi đi từ k/2 lên k?

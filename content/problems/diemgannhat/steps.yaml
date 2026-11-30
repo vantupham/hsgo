@@ -1,0 +1,108 @@
+id: diemgannhat
+title: Trạm phát sóng gây nhiễu
+summary: "Cặp điểm gần nhất bằng chia để trị: chia theo x, giải hai nửa được d; cặp vắt qua chỉ nằm trong dải |x − xm| < d, xếp dải theo y (trộn như merge sort) và mỗi điểm chỉ so với vài điểm có Δy < d. O(N log N); bình phương khoảng cách tới 8·10¹⁸ vẫn vừa long long."
+topics: [chia-de-tri, sap-xep-tim-kiem]
+level: Nâng cao
+files: { input: DIEMGANNHAT.INP, output: DIEMGANNHAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      0 0
+      5 5
+      1 3
+      7 2
+    out: |
+      10
+    note: "Trạm (0, 0) và (1, 3): 1² + 3² = 10."
+  - in: |
+      3
+      -1000000000 -1000000000
+      1000000000 1000000000
+      1000000000 -1000000000
+    out: |
+      4000000000000000000
+    note: "Bình phương khoảng cách tới 4·10¹⁸ (thậm chí 8·10¹⁸): cần long long."
+  - in: |
+      5
+      0 0
+      10 0
+      0 10
+      10 10
+      5 5
+    out: |
+      50
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  quet-x.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lancan.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba trạm ở (0, 0), (3, 4), (6, 0). Đáp án là bao nhiêu?
+    answer: "25"
+    verify: { input: "3\n0 0\n3 4\n6 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi cặp.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp i < j, tính dx · dx + dy · dy và giữ giá trị nhỏ nhất."
+      - "dx tới 2·10⁹ — nhân trong int sẽ tràn; khai báo tọa độ là long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²) ≈ 4,5·10⁶ cặp.
+
+  - id: dai-giua
+    type: choice
+    title: Dải ở giữa
+    prompt: |
+      Sắp các trạm theo x, chia đôi tại đường thẳng đứng x = xm. Giải đệ quy hai nửa, được d = khoảng cách nhỏ nhất trong cùng một nửa. Cặp **vắt qua** (một trạm mỗi bên) nào cần xét?
+    choices:
+      - "Chỉ các trạm có |x − xm| < d; xếp chúng theo y, mỗi trạm chỉ cần so với các trạm phía trên có Δy < d — không quá vài trạm"
+      - "Mọi cặp một trái một phải"
+      - "Chỉ hai trạm gần đường chia nhất"
+      - "Không cần xét: cặp gần nhất luôn nằm trong một nửa"
+    answer: 0
+    explain: "Trạm cách đường chia ≥ d thì mọi cặp vắt qua của nó dài ≥ d. Trong dải rộng 2d, hình chữ nhật 2d × d phía trên một trạm chỉ chứa được ít trạm (mỗi nửa các trạm cách nhau ≥ d), nên mỗi trạm chỉ so với tối đa khoảng 7 trạm. Ví dụ: (−1, 0) và (1, 0) nằm hai bên, nhưng hai nửa có thể toàn trạm thưa — cặp gần nhất vắt qua."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp theo x. Hàm giai(l, r) xử lý đoạn [l, r): gọi giai cho hai nửa (nhớ xm = x của điểm giữa TRƯỚC khi gọi), best là biến toàn cục."
+      - "Sau khi giải hai nửa, trộn hai nửa theo y (như merge sort) để đoạn [l, r) đã xếp theo y — không cần sắp lại ở mỗi tầng."
+      - "Duyệt đoạn theo y, giữ danh sách các điểm có (x − xm)² < best đã gặp; với điểm mới, so ngược lại danh sách tới khi (Δy)² ≥ best. So sánh bình phương để chỉ dùng số nguyên."
+      - "Có thể thử cách đơn giản hơn: sắp theo x, với mỗi i chỉ xét j > i khi (x_j − x_i)² < best. Nó đúng — nhưng khi mọi trạm có cùng x thì sao?"
+    solution:
+      file: full.cpp
+      text: |
+        Chia để trị: T(N) = 2T(N/2) + O(N) = O(N log N). Cách "quét theo x rồi cắt" nhìn có vẻ nhanh nhưng là O(N²) khi các trạm nằm trên một đường thẳng đứng; cách "chỉ so 5 điểm kế tiếp theo x" thì sai.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Merge sort đếm nghịch thế và bài này cùng có dạng "giải hai nửa + xử lý phần vắt qua trong O(N)". Trong bài này, điều gì giúp phần vắt qua chỉ tốn O(N)?

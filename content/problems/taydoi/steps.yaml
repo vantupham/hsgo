@@ -1,0 +1,93 @@
+id: taydoi
+title: Thi đấu tay đôi
+summary: "Bước trộn của merge sort: hai dãy đã sắp, con trỏ j chỉ tiến (j = số b nhỏ hơn hẳn a[i]) nên đếm N·M cặp trong O(N + M); cặp hòa không tính, số cặp cần long long."
+topics: [chia-de-tri]
+level: Nền tảng
+files: { input: TAYDOI.INP, output: TAYDOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      2 5 7
+      1 5 6 7
+    out: |
+      5
+    note: "2 thắng 1; 5 thắng 1 (hòa với 5); 7 thắng 1, 5, 6 (hòa với 7)."
+  - in: |
+      4 3
+      3 3 3 3
+      3 3 3
+    out: |
+      0
+    note: "Mọi trận đều hòa."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bạch Hổ: `1 4 4`, Thanh Long: `2 4`. Bạch Hổ thắng bao nhiêu trận?
+    answer: "2"
+    verify: { input: "3 2\n1 4 4\n2 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 2000. Thử mọi cặp.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp lồng nhau: với mỗi i, mỗi j, đếm khi a[i] > b[j] (dấu lớn hơn HẲN: hòa không tính)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N·M) ≤ 4·10⁶ phép so sánh.
+
+  - id: con-tro
+    type: choice
+    title: Con trỏ chỉ tiến
+    prompt: |
+      Gọi c(i) = số người Thanh Long có sức mạnh **nhỏ hơn hẳn** a[i]. Vì sao có thể tính c(1), c(2), …, c(N) bằng một con trỏ j chỉ tăng, không bao giờ lùi?
+    choices:
+      - "Vì a không giảm: mọi b[j] < a[i] cũng < a[i + 1], nên c(i + 1) ≥ c(i) và b đã sắp nên các b đó nằm ở đầu dãy"
+      - "Vì b không giảm nên c(i) luôn bằng i"
+      - "Vì N = M"
+      - "Không thể; phải tìm kiếm nhị phân cho từng a[i]"
+    answer: 0
+    explain: "Các b nhỏ hơn a[i] là một đoạn đầu b[1..c(i)] (b đã sắp). Khi a tăng, đoạn đầu ấy chỉ dài thêm. Nên j tiến từ vị trí cũ: tổng số bước của j không quá M, cả thuật toán O(N + M). Đây chính là bước TRỘN trong sắp xếp trộn (merge sort). Tìm kiếm nhị phân cũng đúng, nhưng tốn O(N log M)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, M ≤ 5·10⁵. N·M tới 2,5·10¹¹ cặp — không thể thử từng cặp.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ j = 0. Với i từ 1 đến N: trong khi j < M và b[j] < a[i] thì tăng j. Sau đó cộng j vào kết quả."
+      - "Dùng b[j] < a[i], không phải b[j] <= a[i]: người bằng sức là hòa."
+      - "Kết quả có thể tới N·M = 2,5·10¹¹: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ: j chỉ tiến, nên O(N + M). Đây là bước trộn mà merge sort dùng để đếm các cặp "trái lớn hơn phải" trong các bài sau của chủ đề.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu danh sách CHƯA được sắp xếp, bạn sẽ làm thế nào để vẫn đếm nhanh? Sắp xếp có làm thay đổi đáp án không, vì sao?

@@ -1,0 +1,112 @@
+id: sonhangrao
+title: Sơn hàng rào
+summary: "Chia theo tấm thấp nhất: f(đoạn, nền) = min(độ dài, (min − nền) + tổng f của các phần hai bên tấm thấp nhất). Đệ quy thẳng là O(N²) và sâu N tầng; dựng cây Descartes bằng ngăn xếp rồi tính từ lá lên gốc trong O(N)."
+topics: [chia-de-tri, ngan-xep-hang-doi]
+level: Nâng cao
+files: { input: SONHANGRAO.INP, output: SONHANGRAO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      2 2 1 2 1
+    out: |
+      3
+    note: "Một nét ngang ở độ cao thấp nhất phủ cả 5 tấm, một nét ngang phủ tấm 1–2 ở tầng thứ hai, một nét dọc cho tấm 4."
+  - in: |
+      6
+      1 1 1 1 1 10
+    out: |
+      2
+    note: "Một nét ngang qua cả 6 tấm, rồi một nét dọc cho tấm cao 10."
+  - in: |
+      8
+      3 0 2 2 9 2 0 4
+    out: |
+      5
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tham.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, độ cao `1 5 1`. Cần ít nhất bao nhiêu nét cọ?
+    answer: "2"
+    verify: { input: "3\n1 5 1\n" }
+
+  - id: hai-cach
+    type: choice
+    title: Hai lựa chọn
+    prompt: |
+      Xét một đoạn ván liên tiếp, phần thấp hơn độ cao `nen` đã được sơn sẵn bởi các nét ngang trước đó, min là độ cao tấm thấp nhất trong đoạn. Nếu dùng nét ngang thì nên dùng như thế nào?
+    choices:
+      - "Quét (min − nen) nét ngang chạy suốt cả đoạn, nâng phần đã sơn lên độ cao min; các tấm bằng min xong, phần còn lại tách thành các đoạn nhỏ độc lập với nền mới = min"
+      - "Quét hᵢ nét ngang cho từng tấm"
+      - "Chỉ quét một nét ngang ở độ cao lớn nhất"
+      - "Nét ngang không bao giờ có lợi"
+    answer: 0
+    explain: "Đã dùng nét ngang ở một tầng nào đó dưới min thì kéo nó suốt cả đoạn không tốn thêm. Nên với mỗi đoạn chỉ có hai cách tốt: sơn dọc mọi tấm (bằng độ dài đoạn) hoặc (min − nen) nét ngang cộng lời giải của từng phần hai bên các tấm thấp nhất. Lấy cách ít nét hơn — ở MỌI đoạn, không chỉ ở cả hàng rào."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm f(l, r, nen): nếu l > r trả về 0. Tìm min của đoạn."
+      - "ngang = (min − nen) + tổng f(các phần nằm giữa các tấm bằng min, nền = min). Trả về min(r − l + 1, ngang)."
+      - "Đáp án f(1, N, 0). Mỗi lần gọi quét đoạn O(N), có ≤ N lần gọi: O(N²)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chia để trị theo tấm thấp nhất, O(N²). Với dãy tăng dần, mỗi lần chỉ bớt được một tấm nên đệ quy sâu N tầng.
+
+  - id: uoc-luong
+    type: choice
+    title: Ước lượng
+    prompt: |
+      Hàng rào tăng dần 1, 2, …, N với N = 5·10⁵. Lời giải subtask 1 gặp vấn đề gì?
+    choices:
+      - "Khoảng N²/2 ≈ 1,25·10¹¹ phép tính và đệ quy sâu 5·10⁵ tầng — vừa quá chậm vừa tràn ngăn xếp"
+      - "Chỉ chậm, đệ quy không sâu"
+      - "Không vấn đề gì vì có log N tầng"
+      - "Tràn số vì độ cao tới 10⁹"
+    answer: 0
+    explain: "Tấm thấp nhất luôn ở đầu đoạn, mỗi tầng chỉ bỏ được 1 tấm. Cần một cách không đệ quy, tính f cho mọi đoạn \"tấm v là thấp nhất\" trong O(N)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+
+      Lưu ý: trên trình duyệt, đệ quy sâu quá khoảng 7.000 tầng sẽ tràn ngăn xếp.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Các đoạn mà f được gọi tạo thành một cây: gốc là tấm thấp nhất cả hàng, con trái/phải là tấm thấp nhất của phần bên trái/bên phải. Đó là CÂY DESCARTES theo min."
+      - "Dựng cây bằng ngăn xếp tăng dần: thêm tấm i, bật mọi tấm cao hơn hᵢ; tấm bật ra cuối cùng là con trái của i; i là con phải của đỉnh còn lại."
+      - "f[v] = min(số tấm trong cây con v, h[v] − h[cha v] + f[con trái] + f[con phải]) (gốc: nền 0). Lấy thứ tự cha-trước-con bằng ngăn xếp tự quản lý, rồi duyệt ngược để con được tính trước cha."
+    solution:
+      file: full.cpp
+      text: |
+        Cây Descartes theo min dựng bằng ngăn xếp đơn điệu trong O(N), rồi tính f từ lá lên gốc. Mỗi nút ứng với đúng một lần gọi của chia để trị; tách tại một tấm thấp nhất là đủ vì các tấm bằng min còn lại trong cây con có nền = min nên không tốn thêm nét ngang.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải tham lam "min(N, số nét nếu chỉ dùng nét ngang)" sai ở ví dụ 3. Vì sao cần so sánh hai cách ở MỌI đoạn chứ không chỉ ở cả hàng rào?

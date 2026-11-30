@@ -1,0 +1,91 @@
+id: demnghich
+title: Hàng lộn xộn
+summary: "Đếm nghịch thế bằng merge sort: số cặp trong mỗi nửa (đệ quy) cộng số cặp vắt qua hai nửa, đếm ngay lúc trộn — lấy phải[j] ra trước thì cộng số phần tử trái còn lại. Cặp bằng nhau không đếm; kết quả long long."
+topics: [chia-de-tri, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DEMNGHICH.INP, output: DEMNGHICH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 1 4 1 2
+    out: |
+      5
+    note: "Các cặp sai thứ tự (theo vị trí): (1, 2), (1, 4), (1, 5), (3, 4), (3, 5). Cặp (2, 4) gồm hai bạn cùng cao 1 nên không tính."
+  - in: |
+      4
+      2 2 2 2
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hàng có chiều cao `4 3 2 1`. Có bao nhiêu cặp đứng sai thứ tự?
+    answer: "6"
+    verify: { input: "4\n4 3 2 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000. Thử mọi cặp.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp i < j, đếm khi a[i] > a[j]. Khoảng 1,25·10⁷ cặp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²).
+
+  - id: chia-doi
+    type: choice
+    title: Chia đôi
+    prompt: |
+      Chia hàng thành nửa trái và nửa phải. Mỗi cặp sai thứ tự thuộc đúng một loại: cả hai ở trái, cả hai ở phải, hoặc một ở trái một ở phải (cặp **vắt qua**).
+      Giả sử hai nửa đã được **sắp xếp tăng dần** (riêng từng nửa). Vì sao việc sắp xếp này không làm sai số cặp vắt qua?
+    choices:
+      - "Cặp vắt qua chỉ cần x ở nửa trái, y ở nửa phải và x > y; xáo thứ tự bên trong một nửa không đổi nửa nào chứa phần tử nào"
+      - "Vì sắp xếp không làm thay đổi đáp án của cả bài"
+      - "Vì sau khi sắp xếp không còn cặp vắt qua"
+      - "Sắp xếp có làm sai; phải đếm trước rồi mới sắp"
+    answer: 0
+    explain: "Mọi phần tử nửa trái đều đứng trước mọi phần tử nửa phải, bất kể thứ tự bên trong. Nên số cặp vắt qua = số cặp (x ở trái, y ở phải) với x > y — giống bài Thi đấu tay đôi! Hai nửa đã sắp thì đếm bằng hai con trỏ ngay trong bước trộn: khi phải[j] được lấy ra trước trái[i], mọi phần tử trái còn lại đều lớn hơn phải[j]."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵. N²/2 ≈ 1,25·10¹¹ cặp — cần O(N log N).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm dem(l, r) sắp xếp đoạn [l, r) và trả về số nghịch thế trong đoạn: = dem(l, mid) + dem(mid, r) + số cặp vắt qua."
+      - "Khi trộn: nếu trái[i] <= phải[j] lấy trái[i]; ngược lại lấy phải[j] và cộng (mid − i) — số phần tử trái chưa lấy, tất cả đều lớn hơn phải[j]."
+      - "Dùng <= để hai người cao bằng nhau không bị đếm. Số cặp tới 1,25·10¹¹: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Merge sort đếm nghịch thế: T(N) = 2T(N/2) + O(N) = O(N log N). Đệ quy chỉ sâu khoảng log₂N tầng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Mỗi lần đổi chỗ hai bạn ĐỨNG CẠNH NHAU đang sai thứ tự làm số nghịch thế giảm đúng 1. Vậy số lần đổi chỗ ít nhất để xếp xong hàng bằng bao nhiêu? Hãy giải thích.
