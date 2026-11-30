@@ -1,0 +1,86 @@
+id: canbang
+title: Đoạn cân bằng
+summary: "Coi A = +1, B = −1; đoạn (j, i] cân bằng ⇔ p[i] = p[j]. Lưu vị trí xuất hiện đầu tiên của mỗi giá trị tiền tố, kể cả p[0] = 0. O(N)."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: CANBANG.INP, output: CANBANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      AABABBBA
+    out: |
+      8
+    note: "Cả xâu có 4 phiếu A và 4 phiếu B."
+  - in: |
+      3
+      AAA
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-goc0.cpp: { fail: [sub1, sub2] }
+  loi-cuoi.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Xâu phiếu `ABBAAA`. Đoạn cân bằng dài nhất dài bao nhiêu?
+    answer: "4"
+    verify: { input: "6\nABBAAA\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000. Thử mọi đoạn.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định đầu trái, kéo dài sang phải và giữ hiệu (số A − số B); hiệu bằng 0 là đoạn cân bằng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn: O(N²).
+
+  - id: bang-nhau
+    type: choice
+    title: Hai tiền tố bằng nhau
+    prompt: |
+      Coi A = +1, B = −1 và p[i] là tổng i phiếu đầu (p[0] = 0). Với mỗi i, để có đoạn cân bằng DÀI NHẤT kết thúc tại i, cần j nào?
+    choices: ["j nhỏ nhất có p[j] = p[i] (tính cả j = 0)", "j lớn nhất nhỏ hơn i có p[j] = p[i]", "j = i − 2", "j nhỏ nhất có p[j] = 0"]
+    answer: 0
+    explain: "Đoạn (j, i] cân bằng khi p[i] − p[j] = 0. j càng nhỏ đoạn càng dài, nên chỉ cần nhớ vị trí ĐẦU TIÊN mỗi giá trị xuất hiện. Quên p[0] = 0 thì bỏ sót các đoạn bắt đầu từ phiếu 1 — như ví dụ 1, nơi đáp án là cả xâu."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Dùng tiền tố và vị trí xuất hiện đầu tiên.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "p luôn nằm trong [−N, N]. Mảng first có 2N + 1 ô, chỉ số p + N; ban đầu mọi ô là −1."
+      - "first[0 + N] = 0. Mỗi bước: nếu first[p + N] chưa có thì ghi i, ngược lại cập nhật i − first[p + N]."
+      - "Không ghi đè first khi đã có giá trị: vị trí sớm nhất mới cho đoạn dài nhất."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố + vị trí đầu tiên: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có ba đội A, B, C và cần đoạn dài nhất có số phiếu ba đội bằng nhau, bạn sẽ biến đổi tiền tố thế nào để vẫn dùng ý tưởng "hai tiền tố bằng nhau"?

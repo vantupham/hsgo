@@ -1,0 +1,86 @@
+id: dendai
+title: Dãy đèn sáng dài nhất
+summary: "Tìm đoạn dài nhất chứa không quá K số 0 bằng hai con trỏ: thêm s[r], khi số 0 vượt K thì tiến l. Con trỏ trái không bao giờ lùi, O(N)."
+topics: [tien-to]
+level: Nền tảng
+files: { input: DENDAI.INP, output: DENDAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      10 2
+      1101001110
+    out: |
+      6
+    note: "Sửa hai bóng ở vị trí 6 và 7: đoạn từ vị trí 5 đến 10 sáng liên tiếp."
+  - in: |
+      5 0
+      00000
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-nhay.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 1, dãy đèn `0101`. Đoạn đèn sáng liên tiếp dài nhất sau khi sửa dài bao nhiêu?
+    answer: "3"
+    verify: { input: "4 1\n0101\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử từng đầu trái.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sửa K bóng hỏng tốt nhất là sửa các bóng nằm trong một đoạn: đề bài thành 'đoạn dài nhất có không quá K số 0'."
+      - "Với mỗi l, kéo dài sang phải tới khi gặp số 0 thứ K + 1 thì dừng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng đầu trái: O(N²).
+
+  - id: khong-lui
+    type: choice
+    title: Khi số 0 vượt K
+    prompt: |
+      Cửa sổ [l, r] vừa có K + 1 số 0 sau khi thêm s[r]. Làm gì tiếp?
+    choices: ["Tiến l từng bước, bỏ dần phần tử bên trái, tới khi số 0 trong cửa sổ còn K", "Đặt l = r, bắt đầu cửa sổ mới tại r", "Đặt l = r + 1, bỏ cả cửa sổ", "Lùi l về 0 và đếm lại"]
+    answer: 0
+    explain: "Chỉ cần bỏ đi số 0 ở bên trái nhất của cửa sổ (cùng các số 1 đứng trước nó); phần còn lại vẫn dùng được. Bắt đầu lại tại r sẽ mất các số 1 nằm giữa — với 0101 và K = 1 chỉ được 2 thay vì 3."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Hai con trỏ.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đi r từ 0 đến N − 1; z = số 0 trong [l, r]."
+      - "while (z > K) { if (s[l] == '0') z--; l++; } — sau đó [l, r] hợp lệ, cập nhật r − l + 1."
+      - "Đọc xâu bằng scanf(\"%s\") vào mảng char đủ chỗ cho 10⁶ ký tự."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cách khác: tiền tố số 0 z[i] tăng dần, nên với mỗi r có thể tìm kiếm nhị phân l nhỏ nhất. Hai cách khác nhau thế nào về độ phức tạp và độ dài code?

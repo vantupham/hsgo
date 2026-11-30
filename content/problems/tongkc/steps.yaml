@@ -1,0 +1,91 @@
+id: tongkc
+title: Tổng quãng đường
+summary: "Sắp xếp tọa độ, lập tiền tố P; với p, k = lower_bound(p) nhà ở bên trái: tổng = k·p − P[k] + (P[N] − P[k]) − (N − k)·p. O((N + Q) log N)."
+topics: [tien-to, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: TONGKC.INP, output: TONGKC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3
+      7 1 4 4 10
+      4
+      0
+      12
+    out: |
+      12
+      26
+      34
+  - in: |
+      2 1
+      1000000000 1000000000
+      0
+    out: |
+      2000000000
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+  loi-khong-sap.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn nhà ở tọa độ 2 9 5 3, kho đặt ở p = 5. Tổng quãng đường là bao nhiêu?
+    answer: "9"
+    verify: { input: "4 1\n2 9 5 3\n5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000. Cộng trực tiếp.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi câu hỏi một vòng for cộng llabs(p − x[i]). Tổng tới 2000 · 10⁹: long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng trực tiếp: O(N · Q).
+
+  - id: hai-phia
+    type: choice
+    title: Tách hai phía
+    prompt: |
+      Dãy x đã sắp xếp, P là tiền tố của nó, k nhà đầu tiên có x < p. Tổng quãng đường từ p tới k nhà đó là gì?
+    choices: ["k · p − P[k]", "P[k] − k · p", "P[k]", "(p − x[k]) · k"]
+    answer: 0
+    explain: "Với nhà bên trái, |p − xᵢ| = p − xᵢ; cộng lại được k · p − (x₁ + … + x_k) = k · p − P[k]. Tương tự N − k nhà bên phải góp (P[N] − P[k]) − (N − k) · p. Công thức này cần dãy đã sắp xếp: k nhà đầu phải đúng là các nhà bên trái p."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3·10⁵. Cộng trực tiếp tới 9·10¹⁰ phép tính.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp x, lập P[0..N] kiểu long long."
+      - "k = lower_bound(x.begin(), x.end(), p) − x.begin(). Nhà có x = p ở bên nào cũng được: nó góp 0."
+      - "k · p có thể tới 3·10¹⁴: k và p đều nên là long long trước khi nhân."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + tiền tố + tìm kiếm nhị phân: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Chọn chỗ đặt kho (chủ đề 6) chỉ ra rằng tổng quãng đường nhỏ nhất khi p là trung vị. Bạn có thể dùng chương trình bài này để kiểm tra lại điều đó trên vài ví dụ không?

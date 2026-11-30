@@ -1,0 +1,82 @@
+id: traitham
+title: Trải thảm hội trường
+summary: "Mảng hiệu 2D: mỗi tấm thảm chỉ ghi bốn góc (+1, −1, −1, +1); tổng tiền tố 2D của mảng hiệu là số lớp thảm ở từng ô. O(Q + M·N)."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: TRAITHAM.INP, output: TRAITHAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5 3
+      1 1 2 3
+      2 2 4 4
+      2 3 2 3
+    out: |
+      7 3
+    note: "Ô (2, 3) nằm dưới cả ba tấm thảm."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-goc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sàn 3 × 3, hai tấm thảm (1, 1)–(2, 2) và (2, 2)–(3, 3). Ghi kết quả đúng như file output (hai số cách nhau một dấu cách).
+    answer: "2 2"
+    verify: { input: "3 3 2\n1 1 2 2\n2 2 3 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M, N ≤ 100, Q ≤ 1000. Đếm trực tiếp.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxMN", "100", "--maxQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng c[i][j] = số lớp; mỗi tấm tăng mọi ô trong hình chữ nhật của nó."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm trực tiếp: O(Q · M · N).
+
+  - id: bon-goc
+    type: choice
+    title: Bốn góc
+    prompt: |
+      Mảng hiệu 2D: ghi d[x₁][y₁] += 1, d[x₁][y₂+1] −= 1, d[x₂+1][y₁] −= 1. Ô thứ tư cần ghi gì?
+    choices: ["d[x₂+1][y₂+1] += 1", "d[x₂+1][y₂+1] −= 1", "d[x₂][y₂] += 1", "Không cần ô thứ tư"]
+    answer: 0
+    explain: "Sau khi lấy tiền tố 2D, mỗi giá trị ở d lan ra mọi ô phía dưới bên phải nó. Vùng dưới bên phải góc (x₂+1, y₂+1) nhận +1 từ (x₁, y₁) và hai lần −1 — tổng là −1, nên phải cộng lại 1 để thành 0. Đây là bao hàm – loại trừ, giống công thức hỏi tổng của tiền tố 2D."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** M, N ≤ 1000, Q ≤ 10⁵. Đếm trực tiếp có thể tốn 10¹¹ phép cộng. Dùng mảng hiệu 2D.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Khai báo mảng toàn cục d[1002][1002] — các chỉ số x₂ + 1, y₂ + 1 có thể tới 1001."
+      - "Mỗi tấm thảm ghi bốn góc. Đọc xong mới lấy tiền tố 2D: d[i][j] += d[i−1][j] + d[i][j−1] − d[i−1][j−1]."
+      - "Trong cùng vòng lặp tiền tố, đếm ô bằng 0 và tìm giá trị lớn nhất."
+    solution:
+      file: full.cpp
+      text: |
+        Mảng hiệu 2D: O(Q + M · N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hãy so sánh với bài Tưới cây (mảng hiệu 1D) và Thu hoạch ruộng (tiền tố 2D). Bốn góc ở đây và bốn số hạng trong công thức hỏi tổng 2D có điểm gì giống nhau?

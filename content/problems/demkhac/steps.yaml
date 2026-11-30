@@ -1,0 +1,87 @@
+id: demkhac
+title: Đoạn ít loại hàng
+summary: "Hai con trỏ với mảng đếm cnt và số loại khac: thêm a[r], khi khac > K thì bỏ a[l] (khac chỉ giảm khi cnt về 0); mỗi r cộng r − l + 1 đoạn. O(N), đáp án long long."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: DEMKHAC.INP, output: DEMKHAC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 2
+      1 2 1 3 3
+    out: |
+      11
+    note: "Có 15 đoạn; 4 đoạn chứa cả ba loại 1, 2, 3 bị loại."
+  - in: |
+      4 1
+      7 7 7 7
+    out: |
+      10
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-giam.cpp: { fail: [sub1, sub2] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 2, kệ hàng 1 2 3 1. Có bao nhiêu đoạn có không quá 2 loại?
+    answer: "7"
+    verify: { input: "4 2\n1 2 3 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử từng đầu trái.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng đánh dấu cnt[1..10⁶]. Với mỗi l, kéo dài r; gặp loại mới khi đã đủ K loại thì dừng."
+      - "Xóa cnt bằng cách đi lại đúng các vị trí vừa dùng, không memset cả mảng 10⁶ ô cho mỗi l."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng đầu trái: O(N²).
+
+  - id: dem-doan
+    type: choice
+    title: Đếm theo đầu phải
+    prompt: |
+      Đang ở r, cửa sổ [l, r] là đoạn dài nhất kết thúc tại r có ≤ K loại. Có bao nhiêu đoạn hợp lệ kết thúc tại r?
+    choices: ["r − l + 1", "1", "r − l", "(r − l + 1)(r − l + 2) / 2"]
+    answer: 0
+    explain: "Mọi đoạn [l', r] với l ≤ l' ≤ r đều là đoạn con của [l, r] nên cũng có ≤ K loại; l' < l thì không hợp lệ. Vậy có r − l + 1 đoạn. Cộng cho mọi r là được đáp án — mỗi đoạn được đếm đúng một lần, theo đầu phải của nó."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Hai con trỏ.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Thêm a[r]: nếu cnt[a[r]] trước đó bằng 0 thì khac++."
+      - "Khi khac > K: giảm cnt[a[l]], CHỈ khi nó về 0 mới khac−−; rồi l++."
+      - "K = N: mọi đoạn đều thỏa, N(N + 1)/2 ≈ 2·10¹⁰ — long long."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ + mảng đếm: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Làm sao dùng chương trình này để đếm số đoạn có ĐÚNG K loại khác nhau? (Gợi ý: "đúng K" = "không quá K" trừ "không quá K − 1".)

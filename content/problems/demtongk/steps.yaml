@@ -1,0 +1,105 @@
+id: demtongk
+title: Đếm đoạn có tổng K
+summary: "Tổng đoạn = K ⇔ p[l − 1] = p[r] − K: đi r tăng dần, đếm trong map các tiền tố đã gặp bằng p[r] − K rồi mới thêm p[r]. Có số âm nên không dùng được hai con trỏ."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: DEMTONGK.INP, output: DEMTONGK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      1 2 1 2 1 3
+    out: |
+      5
+  - in: |
+      5 0
+      1 -1 0 2 -2
+    out: |
+      6
+    note: "Các đoạn có tổng 0: [1, −1], [1, −1, 0], [0], [2, −2], [0, 2, −2], [1, −1, 0, 2, −2]."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  sub2.cpp: { pass: [sub2], fail: [sub1, sub3] }
+  loi-thu-tu.cpp: { fail: [sub1, sub3] }
+  loi-dem-int.cpp: { pass: [sub1, sub2], fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 0, dãy 0 0 0 0. Có bao nhiêu đoạn có tổng bằng 0?
+    answer: "10"
+    verify: { input: "4 0\n0 0 0 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi đoạn.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định l, kéo dài r và cộng dồn; đếm khi tổng bằng K."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn: O(N²). Lời giải trâu để đối chiếu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, mọi aᵢ ≥ 1. Số dương: dùng hai con trỏ được.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--pos"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ cửa sổ [l, r] và tổng s. Thêm a[r]; khi s > K thì bỏ a[l] (while)."
+      - "Sau khi co lại, nếu s = K thì có đúng một đoạn kết thúc tại r thỏa mãn."
+    solution:
+      file: sub2.cpp
+      text: |
+        Hai con trỏ: O(N). Chỉ đúng vì mọi aᵢ dương.
+
+  - id: vi-sao-map
+    type: choice
+    title: Khi có số âm
+    prompt: |
+      Vì sao hai con trỏ không dùng được khi dãy có số âm hoặc số 0?
+    choices: ["Vì khi đó thêm phần tử không chắc làm tổng tăng: với một r có thể có nhiều l cho tổng K, và con trỏ trái có lúc phải lùi", "Vì tổng có thể tràn long long", "Vì phải sắp xếp dãy trước", "Vẫn dùng được, chỉ chậm hơn"]
+    answer: 0
+    explain: "Ví dụ 0 0 0 với K = 0: đoạn kết thúc ở r = 3 có ba l hợp lệ. Cách đúng: tổng đoạn [l, r] = p[r] − p[l − 1] = K ⇔ p[l − 1] = p[r] − K, nên số đoạn kết thúc tại r là số tiền tố đã gặp có giá trị p[r] − K — đếm bằng map."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, aᵢ có thể âm hoặc bằng 0.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "map<long long, int> cnt; ban đầu cnt[0] = 1 (ứng với p[0] = 0)."
+      - "Mỗi bước: cộng cnt[p − K] vào đáp án, RỒI mới cnt[p]++. Đổi thứ tự thì với K = 0 sẽ đếm cả đoạn rỗng."
+      - "Toàn số 0 và K = 0: N(N + 1)/2 ≈ 2·10¹⁰ đoạn — long long."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố + map: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Không dùng map, bạn có thể sắp xếp các tiền tố rồi đếm bằng equal_range không? Cần chú ý gì để chỉ đếm cặp (l − 1, r) với l − 1 < r?
