@@ -1,0 +1,85 @@
+id: doandail
+title: Đoạn dài ít nhất L
+summary: "Tổng đoạn (j, r] = p[r] − p[j] với j ≤ r − L: đi r tăng dần, đưa p[r − L] vào min rồi lấy p[r] − min. Giống min tiền tố nhưng trễ L bước. O(N)."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: DOANDAIL.INP, output: DOANDAIL.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7 3
+      -1 9 -5 -5 2 3 -1
+    out: |
+      4
+    note: "Đoạn 2 3 có tổng 5 nhưng chỉ dài 2. Tốt nhất là 9 −5 −5 2 3 hoặc 2 3 −1 (tổng 4)."
+  - in: |
+      4 2
+      -3 -1 -4 -2
+    out: |
+      -4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bo-L.cpp: { fail: [sub1, sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      L = 2, điểm các buổi: 4 −6 7 −9 1. Tổng lớn nhất của một đoạn dài ít nhất 2 buổi là bao nhiêu?
+    answer: "5"
+    verify: { input: "5 2\n4 -6 7 -9 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi đoạn.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định l, kéo dài r và cộng dồn; chỉ cập nhật đáp án khi r − l + 1 ≥ L."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn: O(N²).
+
+  - id: tre-L
+    type: choice
+    title: Tiền tố nào được dùng
+    prompt: |
+      Đang xét đầu phải r. Đoạn (j, r] có độ dài r − j. Những tiền tố p[j] nào được phép trừ đi?
+    choices: ["p[0], p[1], …, p[r − L]", "p[0], p[1], …, p[r − 1]", "p[0], p[1], …, p[r − L + 1]", "Chỉ p[r − L]"]
+    answer: 0
+    explain: "Độ dài r − j ≥ L ⇔ j ≤ r − L. Mỗi lần r tăng 1, chỉ thêm đúng một tiền tố mới được phép là p[r − L]; vì vậy giữ mn = min(p[0..r − L]) bằng một phép min mỗi bước. Dùng tới p[r − L + 1] là cho phép đoạn dài L − 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Tiền tố + min tiền tố có độ trễ.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lưu cả mảng p[0..N] (cần truy cập p[r − L])."
+      - "Đi r từ L đến N: mn = min(mn, p[r − L]) rồi best = max(best, p[r] − mn)."
+    solution:
+      file: full.cpp
+      text: |
+        Min tiền tố trễ L bước: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề yêu cầu trung bình cộng lớn nhất của đoạn dài ít nhất L (thay vì tổng), bạn có thể trừ mỗi aᵢ đi một số x rồi hỏi "có đoạn nào tổng ≥ 0 không" và tìm kiếm nhị phân x được không? Vì sao?

@@ -1,0 +1,108 @@
+id: khudat
+title: Khu đất trống
+summary: "Tiền tố 2D cho số cây của mọi hình vuông trong O(1); \"có sân cạnh s\" đơn điệu theo s nên tìm kiếm nhị phân s, bắt đầu từ lo = 0. O(M·N·log)."
+topics: [tien-to, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: KHUDAT.INP, output: KHUDAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5 1
+      00100
+      01000
+      00001
+      10010
+    out: |
+      2
+    note: "Mọi hình vuông 3 × 3 đều chứa 2 cây."
+  - in: |
+      2 2 0
+      11
+      11
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khong0.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 3 × 3 gồm các hàng `010`, `000`, `100`, T = 0. Cạnh lớn nhất của sân không có cây là bao nhiêu?
+    answer: "2"
+    verify: { input: "3 3 0\n010\n000\n100\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** M, N ≤ 50. Thử mọi sân, đếm cây trực tiếp.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxMN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Ba vòng chọn cạnh s và góc trên trái (i, j), hai vòng đếm cây trong sân."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm trực tiếp mọi sân.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M, N ≤ 300. Dùng tiền tố 2D để đếm cây trong một sân bằng O(1).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxMN", "300"]
+    time_limit_ms: 1000
+    hints:
+      - "P[i][j] = số cây trong (1, 1)–(i, j). Sân cạnh s có góc dưới phải (i, j) chứa P[i][j] − P[i − s][j] − P[i][j − s] + P[i − s][j − s] cây."
+      - "Thử s từ min(M, N) xuống 1, gặp cạnh đầu tiên khoanh được thì in ra."
+    solution:
+      file: sub2.cpp
+      text: |
+        Tiền tố 2D, thử mọi cạnh: O(M · N · min(M, N)).
+
+  - id: don-dieu
+    type: choice
+    title: Vì sao tìm kiếm nhị phân được
+    prompt: |
+      Gọi "được(s)" là: có một sân cạnh s chứa không quá T cây. Tính chất nào cho phép tìm kiếm nhị phân s?
+    choices: ["Nếu được(s) thì được(s − 1): một hình vuông nhỏ hơn đặt trong sân đó có ít cây hơn hoặc bằng", "Số cây trong lưới tăng theo s", "Đáp án luôn ít nhất là 1", "Lưới đã được sắp xếp"]
+    answer: 0
+    explain: "Các cạnh được tạo thành một khoảng 0, 1, …, s*: đúng rồi sai. Vậy tìm kiếm nhị phân s* trên [0, min(M, N)], bắt đầu với lo = 0 (luôn được). Đáp án có thể bằng 0 khi T = 0 và mọi ô đều có cây — như ví dụ 2."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** M, N ≤ 3000. Thử mọi cạnh tốn tới ~9·10⁹ phép tính khi đáp án nhỏ. Tìm kiếm nhị phân trên s.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Hàm duoc(s) duyệt mọi góc dưới phải (i, j) với i, j ≥ s, trả về true ngay khi gặp sân có ≤ T cây."
+      - "lo = 0, hi = min(M, N); mid = (lo + hi + 1) / 2; được thì lo = mid, không thì hi = mid − 1."
+      - "Mảng P 3001 × 3001 số int khai báo toàn cục (khoảng 36 MB); đọc từng dòng lưới bằng scanf(\"%s\")."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố 2D + tìm kiếm nhị phân trên cạnh: O(M · N · log min(M, N)).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này ghép hai chủ đề: tiền tố 2D (chủ đề 7) và nhị phân trên kết quả (chủ đề 6). Còn bài nào bạn đã gặp có tính chất "được(s) thì được(s − 1)" tương tự?

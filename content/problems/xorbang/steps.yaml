@@ -1,0 +1,86 @@
+id: xorbang
+title: Đoạn XOR bằng X
+summary: "Tiền tố XOR: XOR đoạn [l, r] = p[r] ^ p[l − 1]; đếm tiền tố đã gặp bằng p[r] ^ X bằng mảng cnt (nhớ cnt[0] = 1). O(N), đáp án long long."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: XORBANG.INP, output: XORBANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      4 2 2 6 4
+    out: |
+      4
+    note: "Các đoạn: [4, 2], [4, 2, 2, 6, 4], [2, 2, 6], [6]."
+  - in: |
+      3 0
+      0 0 0
+    out: |
+      6
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-goc0.cpp: { fail: [sub1, sub2] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      X = 3, dãy 1 2 3 0. Có bao nhiêu đoạn có XOR bằng 3?
+    answer: "3"
+    verify: { input: "4 3\n1 2 3 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi đoạn.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định l, kéo dài r và XOR dồn: s ^= a[r]; đếm khi s == X."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn: O(N²).
+
+  - id: xor-doan
+    type: choice
+    title: XOR của một đoạn
+    prompt: |
+      p[i] = a[1] ^ … ^ a[i], p[0] = 0. XOR của đoạn a[l..r] bằng gì?
+    choices: ["p[r] ^ p[l − 1]", "p[r] − p[l − 1]", "p[r] ^ p[l]", "p[r] & ~p[l − 1]"]
+    answer: 0
+    explain: "x ^ x = 0 nên trong p[r] ^ p[l − 1], các số a[1..l − 1] xuất hiện hai lần và triệt tiêu, còn lại đúng a[l..r]. XOR đóng vai trò phép trừ ở đây. Từ đó: p[r] ^ p[l − 1] = X ⇔ p[l − 1] = p[r] ^ X."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Đếm tiền tố XOR.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mọi p đều < 2²⁰: dùng mảng toàn cục cnt[1 << 20] thay cho map."
+      - "cnt[0] = 1 trước vòng lặp. Mỗi bước: p ^= a; đáp án += cnt[p ^ X]; cnt[p]++."
+      - "Toàn số 0 và X = 0: mọi đoạn đều thỏa — long long."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố XOR + mảng đếm: O(N + 2²⁰).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này với Đếm đoạn có tổng K. Phép XOR có tính chất gì giống phép cộng mà nhờ đó cùng một ý tưởng dùng được? Phép AND có tính chất đó không?

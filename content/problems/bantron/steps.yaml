@@ -1,0 +1,86 @@
+id: bantron
+title: Bàn tròn
+summary: "Cửa sổ trượt độ dài K trên vòng tròn: nhân đôi dãy rồi trượt cửa sổ qua N vị trí bắt đầu, cộng phần tử vào, trừ phần tử ra. Khởi tạo bằng cửa sổ đầu, không phải 0."
+topics: [tien-to]
+level: Nền tảng
+files: { input: BANTRON.INP, output: BANTRON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      5 -2 -1 -3 4 2
+    out: |
+      11
+    note: "Ba ghế 5, 6, 1 (vòng qua ghế cuối): 4 + 2 + 5 = 11."
+  - in: |
+      4 2
+      -5 -1 -3 -7
+    out: |
+      -4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-vong.cpp: { fail: [sub1, sub2] }
+  loi-max0.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm ghế với phần quà 3 −1 −1 −1 4, K = 2. Tổng điểm lớn nhất là bao nhiêu?
+    answer: "7"
+    verify: { input: "5 2\n3 -1 -1 -1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử từng ghế bắt đầu.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Ghế thứ j sau ghế bắt đầu i (đánh số từ 0) là ghế (i + j) % N."
+      - "Đáp án có thể âm: khởi tạo bằng LLONG_MIN."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng ghế bắt đầu: O(N · K).
+
+  - id: vong
+    type: choice
+    title: Xử lý vòng tròn
+    prompt: |
+      Cách nào giúp coi mọi nhóm K ghế liền nhau quanh bàn như một đoạn liên tiếp của một mảng?
+    choices: ["Nối dãy với chính nó (độ dài 2N) và xét các đoạn bắt đầu ở 1..N", "Sắp xếp dãy giảm dần rồi lấy K số đầu", "Chỉ xét các đoạn bắt đầu ở 1..N − K + 1", "Đảo ngược dãy rồi xét thêm một lần"]
+    answer: 0
+    explain: "Trong dãy nhân đôi a₁ … a_N a₁ … a_N, nhóm bắt đầu ở ghế i (kể cả khi vòng qua ghế N) chính là đoạn b[i..i + K − 1]. Chỉ xét các đoạn nằm gọn trong 1..N là bỏ sót các nhóm vòng — như ví dụ 1. Sắp xếp làm mất tính liền nhau."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵. Với K ≈ N/2, cách thử từng ghế tốn ~10¹¹ phép cộng. Trượt cửa sổ.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính tổng s của K phần tử đầu. Dịch cửa sổ sang phải một ô: s += b[i + K − 1] − b[i − 1]."
+      - "Không cần lưu mảng nhân đôi: b[j] = a[j % N]."
+    solution:
+      file: full.cpp
+      text: |
+        Cửa sổ trượt trên dãy nhân đôi: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu nhóm được chọn số ghế tùy ý (từ 1 đến N) thay vì đúng K, bài toán trở thành "đoạn con tổng lớn nhất trên vòng tròn". Bạn có thể kết hợp bài Chuỗi ngày lãi nhất với nhận xét "tổng cả bàn trừ đi đoạn tổng nhỏ nhất" không?

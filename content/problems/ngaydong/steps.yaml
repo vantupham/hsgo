@@ -1,0 +1,90 @@
+id: ngaydong
+title: Ngày đông khách
+summary: "Mảng hiệu cho số lượt đặt mỗi ngày, đánh dấu ngày có ≥ T lượt, rồi tiền tố của dấu để mỗi câu hỏi là P[v] − P[u − 1]. Ba bước O(N)."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: NGAYDONG.INP, output: NGAYDONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8 4 2 3
+      1 4
+      3 6
+      4 8
+      7 8
+      1 8
+      2 3
+      5 6
+    out: |
+      6
+      1
+      2
+    note: "Số lượt đặt của 8 ngày: 1 1 2 3 2 2 2 2; ngày đông là các ngày 3 đến 8."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chiso.cpp: { fail: [sub1, sub2] }
+  loi-nguong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, T = 2, ba lượt đặt [1, 3], [2, 5], [5, 6]. Trong các ngày 1 đến 6 có bao nhiêu ngày đông?
+    answer: "3"
+    verify: { input: "6 3 2 1\n1 3\n2 5\n5 6\n1 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M, Q ≤ 2000. Đếm trực tiếp.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000", "--maxMQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng c[i] = số lượt chứa ngày i: mỗi lượt cộng 1 vào c[l..r]."
+      - "Mỗi câu hỏi đếm các ngày i trong [u, v] có c[i] ≥ T."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm trực tiếp: O(N · M + N · Q).
+
+  - id: ket-hop
+    type: choice
+    title: Ghép hai kỹ thuật
+    prompt: |
+      Mảng hiệu và mảng tiền tố được dùng ở hai chỗ khác nhau trong bài. Ghép nào đúng?
+    choices: ["Mảng hiệu để tính số lượt mỗi ngày; tiền tố của dấu \"ngày đông\" để trả lời câu hỏi", "Tiền tố của số lượt mỗi ngày để trả lời câu hỏi", "Mảng hiệu để trả lời câu hỏi; tiền tố để tính số lượt", "Chỉ cần mảng hiệu"]
+    answer: 0
+    explain: "Câu hỏi đếm số NGÀY đông, không phải tổng số lượt. Nên phải đổi c[i] thành 0/1 (c[i] ≥ T) trước khi lập tiền tố. Lấy tiền tố của c trực tiếp sẽ ra tổng số lượt đặt trong đoạn — một đại lượng khác."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, M, Q ≤ 2·10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng hiệu d[1..N + 1]: d[l]++, d[r + 1]−−."
+      - "Một vòng i = 1..N: c += d[i]; P[i] = P[i − 1] + (c ≥ T)."
+      - "Câu hỏi: P[v] − P[u − 1]. Ngày có đúng T lượt cũng là ngày đông."
+    solution:
+      file: full.cpp
+      text: |
+        Mảng hiệu → đánh dấu → tiền tố: O(N + M + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi câu hỏi có một ngưỡng T riêng, cách làm trên còn dùng được không? Bạn sẽ tốn bao nhiêu bộ nhớ nếu lập sẵn tiền tố cho mọi T?

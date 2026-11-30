@@ -1,0 +1,87 @@
+id: hanhtrinh
+title: Hành trình tiết kiệm
+summary: "Tiền tố P tăng ngặt vì mọi chi phí dương; chặng cuối đi được là upper_bound(P[l − 1] + B) − 1. Dùng upper_bound để đi được cả khi tiền vừa đủ. O((N + Q) log N)."
+topics: [tien-to, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: HANHTRINH.INP, output: HANHTRINH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 4
+      3 1 4 1 5 9
+      1 8
+      2 5
+      5 4
+      3 100
+    out: |
+      3
+      2
+      0
+      4
+    note: "Hành khách 1: 3 + 1 + 4 = 8, vừa đủ tiền cho ba chặng."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lower.cpp: { fail: [sub1, sub2] }
+  loi-tu-dau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Chi phí các chặng: 2 7 1 8. Hành khách xuất phát ở chặng 2 với 8 nghìn đồng đi được bao nhiêu chặng?
+    answer: "2"
+    verify: { input: "4 1\n2 7 1 8\n2 8\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000. Mô phỏng.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Từ chặng l, còn đủ tiền (a[i] ≤ B) thì trừ tiền và đi tiếp. B tới 10¹⁵: long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng: O(N · Q).
+
+  - id: upper
+    type: choice
+    title: lower_bound hay upper_bound
+    prompt: |
+      P tăng ngặt. Cần r lớn nhất sao cho P[r] ≤ P[l − 1] + B. Viết thế nào?
+    choices: ["upper_bound(P, P[l − 1] + B) − 1", "lower_bound(P, P[l − 1] + B) − 1", "upper_bound(P, B) − 1", "lower_bound(P, P[l − 1] + B)"]
+    answer: 0
+    explain: "upper_bound trả về phần tử đầu tiên LỚN HƠN giá trị, nên lùi một là phần tử cuối cùng ≤ giá trị. lower_bound trả về phần tử đầu tiên ≥ giá trị: khi P[r] đúng bằng P[l − 1] + B (tiền vừa đủ), lùi một sẽ mất chặng r. Quên cộng P[l − 1] là coi như ai cũng xuất phát từ chặng 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵. Mô phỏng tốn tới 4·10¹⁰ bước khi khách có nhiều tiền.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lập P[0..N] (long long). Chi phí đi từ chặng l tới hết chặng r là P[r] − P[l − 1]."
+      - "r = upper_bound(P.begin(), P.end(), P[l − 1] + B) − P.begin() − 1; đáp án là r − (l − 1)."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố + tìm kiếm nhị phân: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có chặng chi phí 0 hoặc âm (được hoàn tiền), P không còn tăng ngặt và tìm kiếm nhị phân trên P sai. Hãy tìm một ví dụ nhỏ cho thấy điều đó.
