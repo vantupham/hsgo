@@ -1,0 +1,84 @@
+id: doansapxep
+title: Đoạn cần sắp xếp
+summary: So dãy với bản đã sắp xếp; đoạn ngắn nhất đi từ vị trí lệch đầu tiên tới vị trí lệch cuối cùng. Dãy đã sắp xếp in 0.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: DOANSAPXEP.INP, output: DOANSAPXEP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      1 3 5 2 6 4 7
+    out: |
+      2 6
+    note: "Sắp xếp đoạn 3 5 2 6 4 được 1 2 3 4 5 6 7. Chỉ sắp xếp 5 2 6 4 thì còn 3 > 2."
+  - in: |
+      3
+      1 2 2
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cho-giam.cpp: { fail: [sub1] }
+  loi-da-sap.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 2 2 1 2 2. Viết dòng kết quả.
+    answer: "1 3"
+    verify: { input: "5\n2 2 1 2 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 100. Thử mọi đoạn từ ngắn tới dài.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi đoạn, sắp xếp thử trên một bản sao và kiểm tra is_sorted. Đoạn đầu tiên tìm được (theo độ dài tăng dần) là đáp án."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn: lời giải trâu để đối chiếu.
+
+  - id: so-voi-ban-sap
+    type: choice
+    title: So với bản đã sắp xếp
+    prompt: |
+      b là bản đã sắp xếp của a. Vì sao đoạn cần sắp xếp phải chứa vị trí đầu tiên có aᵢ ≠ bᵢ?
+    choices: ["Phần tử ở vị trí đó đang sai; nếu nó nằm ngoài đoạn thì không bao giờ được sửa", "Vì đó là vị trí có giá trị nhỏ nhất", "Vì aᵢ > aᵢ₊₁ ở vị trí đó", "Không cần, chỉ cần chứa chỗ giảm đầu tiên"]
+    answer: 0
+    explain: "Phần tử nằm ngoài đoạn giữ nguyên chỗ, nên mọi vị trí lệch phải nằm trong đoạn: đoạn chứa từ lệch đầu tiên tới lệch cuối cùng. Ngược lại đoạn đó là đủ, vì các phần tử bên trong đúng là các giá trị cần có ở đó. 'Chỗ giảm đầu tiên' có thể nằm sau vị trí lệch đầu tiên (ví dụ 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "b = a, sort(b). l = vị trí đầu tiên có a[l] ≠ b[l]; nếu không có thì in 0. r = vị trí cuối cùng có a[r] ≠ b[r]."
+    solution:
+      file: full.cpp
+      text: |
+        So với bản đã sắp xếp: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Có cách làm O(N) không cần sắp xếp: đi từ trái sang giữ giá trị lớn nhất đã gặp, đi từ phải sang giữ giá trị nhỏ nhất. Bạn có thấy vì sao nó cho cùng đoạn không?

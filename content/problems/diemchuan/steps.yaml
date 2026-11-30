@@ -1,0 +1,71 @@
+id: diemchuan
+title: Điểm chuẩn
+summary: Sắp xếp giảm dần, điểm chuẩn là điểm người thứ K; số trúng tuyển phải tính cả những người đồng điểm chuẩn đứng sau vị trí K.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: DIEMCHUAN.INP, output: DIEMCHUAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      25 18 22 22 18 22
+    out: |
+      22 4
+    note: "Giảm dần: 25 22 22 22 18 18. Người thứ 3 có 22 điểm; cả ba người 22 điểm đều đỗ, tổng 4 người."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cat-k.cpp: { fail: [sub1] }
+  loi-tang-dan.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, K = 2, điểm 9 9 9 1 5. Viết dòng kết quả (hai số cách nhau một dấu cách).
+    answer: "9 3"
+    verify: { input: "5 2\n9 9 9 1 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000. Thử từng mức điểm.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi điểm c có trong danh sách, đếm số người ≥ c. Điểm chuẩn là c lớn nhất mà số đó ≥ K; số người trúng tuyển là số đếm tương ứng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng mức: O(N²). Lời giải trâu để đối chiếu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵. Sắp xếp giảm dần.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "sort(a.begin(), a.end(), greater<int>()); điểm chuẩn c = a[K − 1]."
+      - "Đếm tiếp từ vị trí K chừng nào a[i] == c."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + quét: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu chỉ cần điểm chuẩn mà không cần sắp xếp cả dãy, hàm nth_element có thể tìm phần tử thứ K trong O(N) trung bình. Bạn sẽ đếm số người trúng tuyển thế nào sau đó?

@@ -1,0 +1,86 @@
+id: doicho
+title: Đổi chỗ ít nhất
+summary: Sắp xếp kèm vị trí ban đầu tạo ra một hoán vị; mỗi chu trình độ dài L cần L − 1 lần đổi, nên đáp án là N − số chu trình.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DOICHO.INP, output: DOICHO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      2 1 4 3
+    out: |
+      2
+    note: "Đổi 2 với 1, rồi 4 với 3. Có 4 phần tử sai chỗ nhưng chỉ cần 2 lần đổi."
+  - in: |
+      5
+      50 10 20 30 40
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech.cpp: { fail: [sub1] }
+  loi-ke-nhau.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 30 20 10. Cần ít nhất bao nhiêu lần đổi chỗ?
+    answer: "1"
+    verify: { input: "3\n30 20 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 8. Tìm kiếm theo chiều rộng trên các hoán vị.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Trạng thái là cả dãy (vector); từ mỗi trạng thái thử mọi cặp (i, j) đổi chỗ. Dùng map<vector<int>, int> lưu số bước và một hàng đợi."
+      - "Có không quá 8! = 40320 trạng thái."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS: lời giải trâu để phát hiện và kiểm tra công thức.
+
+  - id: chu-trinh
+    type: choice
+    title: Chu trình
+    prompt: |
+      Dãy 50 10 20 30 40: phần tử ở vị trí 1 cần về vị trí 5, ở vị trí 2 về vị trí 1, … tạo thành MỘT chu trình độ dài 5. Cần ít nhất bao nhiêu lần đổi?
+    choices: ["4", "5", "1", "10"]
+    answer: 0
+    explain: "Mỗi lần đổi đưa ít nhất một phần tử về đúng chỗ; lần cuối cùng của một chu trình đưa đúng hai phần tử về chỗ. Chu trình L phần tử cần L − 1 lần, không ít hơn được. Cả dãy: N − số chu trình (phần tử đã đúng chỗ là một chu trình độ dài 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Sắp xếp kèm chỉ số, đếm chu trình.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp các cặp (giá trị, vị trí ban đầu). Phần tử thứ k sau khi sắp xếp đang ở vị trí p[k]: đi từ k sang p[k], sang p[p[k]], … sẽ quay về k."
+      - "Đánh dấu đã thăm; mỗi lần gặp k chưa thăm là một chu trình mới. Đáp án N − số chu trình."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + đếm chu trình: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu chỉ được đổi hai phần tử KỀ NHAU, đáp án là số nghịch thế (chủ đề 9 sẽ đếm nhanh bằng chia để trị). Hai bài nghe giống nhau nhưng khác hẳn — bạn sẽ đọc đề thế nào để không nhầm?

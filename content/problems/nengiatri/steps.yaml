@@ -1,0 +1,78 @@
+id: nengiatri
+title: Nén giá trị
+summary: Sort + unique tạo danh sách giá trị khác nhau; hạng của x là vị trí lower_bound(x) + 1. Kỹ thuật nén tọa độ dùng rất nhiều về sau.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: NENGIATRI.INP, output: NENGIATRI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      40 10 40 -5
+    out: |
+      3 2 3 1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-unique.cpp: { fail: [sub1] }
+  loi-tu-0.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 7 3 7 7 100. Viết dòng kết quả.
+    answer: "2 1 2 2 3"
+    verify: { input: "5\n7 3 7 7 100\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000. Đếm trực tiếp.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hạng của aᵢ = 1 + số giá trị khác nhau nhỏ hơn aᵢ. Đánh dấu mỗi giá trị ở lần xuất hiện đầu tiên để không đếm hai lần."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm trực tiếp: O(N²).
+
+  - id: unique
+    type: choice
+    title: Bỏ giá trị trùng
+    prompt: |
+      v = dãy đã sắp xếp 10 10 20. Cần thêm bước nào để lower_bound(v, 20) + 1 cho hạng 2?
+    choices: ["v.erase(unique(v.begin(), v.end()), v.end()) — xóa các giá trị trùng liền nhau", "reverse(v)", "Không cần, lower_bound đã cho 2", "Dùng upper_bound thay lower_bound"]
+    answer: 0
+    explain: "unique dồn các giá trị khác nhau lên đầu (dãy phải được sắp xếp trước) và trả về vị trí cuối phần đó; erase xóa phần thừa. Khi đó v = 10 20 và lower_bound(20) ở vị trí 1, hạng 2. Nếu không xóa, 20 ở vị trí 2, hạng 3."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Sort, unique, lower_bound.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sao chép a sang v, sort, erase(unique(…)), rồi với mỗi aᵢ in lower_bound(v, aᵢ) − v.begin() + 1."
+    solution:
+      file: full.cpp
+      text: |
+        Nén tọa độ: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Sau khi nén, mọi giá trị nằm trong 1..N, nên có thể dùng chúng làm chỉ số của một mảng đếm. Bài nào trước đây bạn đã phải dùng map chỉ vì giá trị quá lớn?

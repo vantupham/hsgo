@@ -1,0 +1,87 @@
+id: gapgiua
+title: Gặp nhau ở giữa
+summary: 2⁴⁰ tập con là quá nhiều; chia đôi, liệt kê 2²⁰ tổng mỗi nửa, sắp xếp một nửa rồi với mỗi tổng nửa kia đếm bằng upper_bound.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: GAPGIUA.INP, output: GAPGIUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 5
+      2 3 4
+    out: |
+      5
+    note: "Không mua gì, {2}, {3}, {4}, {2, 3}."
+  - in: |
+      40 1000000000000000000
+      1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40
+    out: |
+      1099511627776
+    note: "Mọi 2⁴⁰ tập con."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lower.cpp: { fail: [sub1] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn món đều giá 1, S = 0. Có bao nhiêu cách chọn?
+    answer: "1"
+    verify: { input: "4 0\n1 1 1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 20. Thử mọi tập con.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mask từ 0 tới 2ᴺ − 1, cộng giá các món có bit bật, đếm khi tổng ≤ S. Nhớ tập rỗng (mask 0)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi tập con: O(2ᴺ · N).
+
+  - id: chia-doi
+    type: choice
+    title: Chia đôi
+    prompt: |
+      N = 40. Chia thành hai nửa 20 món, liệt kê A (2²⁰ tổng nửa đầu) và B (2²⁰ tổng nửa sau). Một tập con của cả 40 món có tổng ≤ S khi nào?
+    choices: ["Khi a + b ≤ S với a ∈ A, b ∈ B là tổng của phần nằm ở mỗi nửa", "Khi a ≤ S và b ≤ S", "Khi a ≤ S / 2 và b ≤ S / 2", "Khi max(a, b) ≤ S"]
+    answer: 0
+    explain: "Mỗi tập con là một cặp (phần ở nửa đầu, phần ở nửa sau). Sắp xếp B, với mỗi a đếm các b ≤ S − a bằng upper_bound: khoảng 2²⁰ · 20 phép so sánh thay vì 2⁴⁰ ≈ 10¹² tập con."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 40. Gặp nhau ở giữa.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sinh mọi tổng tập con của một nửa: bắt đầu {0}; với mỗi món x, thêm x vào mọi tổng đã có (danh sách gấp đôi)."
+      - "Với mỗi a trong A mà a ≤ S: cộng upper_bound(B, S − a) − B.begin() (upper_bound để đếm cả b = S − a)."
+      - "Số cách tới 2⁴⁰: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Gặp nhau ở giữa: O(2^(N/2) · N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Gặp nhau ở giữa biến 2ᴺ thành khoảng 2^(N/2) · N. Kỹ thuật này dùng được khi bài toán "tách được" thành hai nửa độc lập. Bạn nghĩ nó có dùng được cho bài đếm tập con có tích ≤ P không?
