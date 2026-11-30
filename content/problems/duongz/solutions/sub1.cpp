@@ -1,7 +1,7 @@
 // Subtask 1: K ≤ 10 — điền cả bảng 1024 × 1024 bằng đệ quy chia bốn góc, lưu thêm vị trí của từng số.
 #include <bits/stdc++.h>
 using namespace std;
-int so[1024][1024], hang[1 << 20], cot[1 << 20], dem = 0;
+int so[1024][1024], hang[(1 << 20) + 1], cot[(1 << 20) + 1], dem = 0;
 void dien(int r, int c, int canh) {
     if (canh == 1) { so[r][c] = ++dem; hang[dem] = r; cot[dem] = c; return; }
     int h = canh / 2;
