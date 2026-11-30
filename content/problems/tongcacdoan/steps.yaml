@@ -1,0 +1,119 @@
+id: tongcacdoan
+title: Tổng các đoạn con
+summary: "a[k] nằm trong (k − l + 1)(r − k + 1) đoạn con; khai triển theo k² , k, 1 để chỉ cần ba tiền tố Σa, Σk·a, Σk²·a theo modulo. Chuẩn hóa số dư âm. O(N + Q)."
+topics: [tien-to, so-hoc]
+level: Nâng cao
+files: { input: TONGCACDOAN.INP, output: TONGCACDOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3
+      1 2 3 4 5
+      1 3
+      2 5
+      4 4
+    out: |
+      20
+      70
+      4
+  - in: |
+      3 1
+      1000000000 1000000000 1000000000
+      1 3
+    out: |
+      999999937
+    note: "Độ nặng là 10·10⁹ = 10¹⁰; chia lấy dư cho 10⁹ + 7."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-am.cpp: { fail: [sub3] }
+  loi-tran.cpp: { fail: [sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 2 0 1 3. Độ nặng của cả dãy (l = 1, r = 4) là bao nhiêu?
+    answer: "26"
+    verify: { input: "4 1\n2 0 1 3\n1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N, Q ≤ 300. Cộng tổng của từng đoạn con.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "300"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi i từ l, kéo dài j tới r và cộng dồn s = tổng a[i..j]; cộng s vào đáp án. Lấy dư sau mỗi phép cộng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng mọi đoạn con: O(N² · Q).
+
+  - id: dong-gop
+    type: choice
+    title: Mỗi phần tử góp bao nhiêu lần
+    prompt: |
+      Trong đoạn [l, r], phần tử a[k] nằm trong bao nhiêu đoạn con [i, j] (l ≤ i ≤ j ≤ r)?
+    choices: ["(k − l + 1) · (r − k + 1)", "(r − l + 1)", "k · (r − k + 1)", "(k − l + 1) + (r − k + 1)"]
+    answer: 0
+    explain: "Đoạn con chứa k khi i ∈ [l, k] (k − l + 1 cách) và j ∈ [k, r] (r − k + 1 cách), chọn độc lập. Nên độ nặng = Σ a[k] · (k − l + 1)(r − k + 1) — một vòng lặp cho mỗi câu hỏi."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 5000. Mỗi câu hỏi một vòng lặp theo số lần góp mặt.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxNQ", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "ans += a[k] · ((k − l + 1)(r − k + 1) mod P), lấy dư sau mỗi bước; a[k] < P nên tích < 10¹⁸ vừa long long."
+    solution:
+      file: sub2.cpp
+      text: |
+        Đếm số lần góp mặt: O(N · Q).
+
+  - id: khai-trien
+    type: choice
+    title: Tách phần phụ thuộc k
+    prompt: |
+      (k − l + 1)(r − k + 1) = −k² + (l + r)·k − (l − 1)(r + 1). Vậy độ nặng(l, r) cần những tổng nào trên đoạn [l, r]?
+    choices: ["Σ a[k], Σ k·a[k] và Σ k²·a[k] — ba mảng tiền tố", "Chỉ Σ a[k]", "Σ a[k] và Σ a[k]²", "Không tách được, phải duyệt"]
+    answer: 0
+    explain: "Độ nặng = −Σ k²a[k] + (l + r)·Σ k·a[k] − (l − 1)(r + 1)·Σ a[k]. Các hệ số chỉ phụ thuộc l, r, còn ba tổng là tổng đoạn của ba dãy a[k], k·a[k], k²·a[k] — mỗi dãy một mảng tiền tố."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵. Ba mảng tiền tố theo modulo.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "P1[k] = (P1[k − 1] + k · a[k]) % P, P2[k] = (P2[k − 1] + k · k % P · a[k]) % P — lấy dư sau MỖI phép nhân: k² · a[k] tới 4·10¹⁹ vượt long long."
+      - "Tổng đoạn theo modulo: (P[r] − P[l − 1] + P) % P."
+      - "Kết quả cuối có phép trừ: ans = (ans % P + P) % P trước khi in."
+    solution:
+      file: full.cpp
+      text: |
+        Ba tiền tố theo modulo: O(N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Bón phân bậc thang dùng "tách thành hệ số của i và hằng số" cho mảng hiệu; bài này dùng cùng ý tưởng cho tiền tố. Hãy phát biểu chung kỹ thuật đó bằng lời của bạn.

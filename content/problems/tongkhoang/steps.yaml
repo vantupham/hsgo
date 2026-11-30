@@ -1,0 +1,80 @@
+id: tongkhoang
+title: Đoạn có tổng trong khoảng
+summary: "f(X) = số đoạn tổng ≤ X đếm bằng hai con trỏ (cộng r − l + 1 mỗi bước); đáp án f(B) − f(A − 1). O(N), đáp án long long."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: TONGKHOANG.INP, output: TONGKHOANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4 6
+      1 3 2 4 1
+    out: |
+      6
+    note: "Các đoạn: 1 3, 1 3 2, 3 2, 2 4, 4, 4 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = B = 2, doanh thu 1 1 1 1. Có bao nhiêu đoạn có tổng đúng bằng 2?
+    answer: "3"
+    verify: { input: "4 2 2\n1 1 1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi đầu trái.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định l, kéo dài r và cộng dồn; vượt B thì dừng (các số dương nên tổng chỉ tăng)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đầu trái: O(N²).
+
+  - id: hieu-hai
+    type: choice
+    title: Đếm trong khoảng bằng hai lần đếm
+    prompt: |
+      f(X) là số đoạn có tổng ≤ X. Số đoạn có tổng trong [A, B] bằng gì?
+    choices: ["f(B) − f(A − 1)", "f(B) − f(A)", "f(B) − f(A) + 1", "f(B − A)"]
+    answer: 0
+    explain: "f(B) đếm các đoạn tổng ≤ B; trừ đi các đoạn tổng ≤ A − 1 (tức < A) còn đúng các đoạn có A ≤ tổng ≤ B. f(B) − f(A) loại luôn các đoạn có tổng đúng bằng A. Ý tưởng \"đếm ≤ rồi trừ\" biến bài hai đầu thành hai bài một đầu dễ hơn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵. Hai con trỏ cho f(X), gọi hai lần.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "f(X): đi r, thêm a[r]; while (tổng > X) bỏ a[l]; cộng r − l + 1 (các đoạn kết thúc tại r có tổng ≤ X)."
+      - "Khi A = 1 thì f(A − 1) = f(0) = 0: không đoạn nào có tổng ≤ 0. Đáp án tới 4.5·10¹⁰ — long long."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ hai lần: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Đoạn ít loại hàng và bài này cùng dùng "đếm theo đầu phải, cộng r − l + 1". Điều kiện nào trên đoạn khiến cách đếm đó đúng?

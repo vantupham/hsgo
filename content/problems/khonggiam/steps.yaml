@@ -1,0 +1,86 @@
+id: khonggiam
+title: Đoạn không giảm
+summary: "Đánh dấu điểm gãy i (a[i] > a[i + 1]) và lập tiền tố; đoạn [l, r] không giảm khi không có điểm gãy trong [l, r − 1]. O(N + Q)."
+topics: [tien-to]
+level: Nền tảng
+files: { input: KHONGGIAM.INP, output: KHONGGIAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7 4
+      2 3 3 7 4 5 9
+      1 4
+      3 5
+      5 7
+      6 6
+    out: |
+      CO
+      KHONG
+      CO
+      CO
+    note: "Mực nước giảm duy nhất từ ngày 4 (7) sang ngày 5 (4). Đoạn [1, 4] kết thúc đúng trước chỗ giảm nên vẫn không giảm."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bien.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mực nước 1 4 6 2 8. Giai đoạn từ ngày 1 đến ngày 3 có không giảm không? Ghi `CO` hoặc `KHONG`.
+    answer: "CO"
+    verify: { input: "5 1\n1 4 6 2 8\n1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000. So sánh từng cặp ngày liền nhau.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với i từ l đến r − 1, nếu a[i] > a[i + 1] thì trả lời KHONG."
+    solution:
+      file: sub1.cpp
+      text: |
+        So sánh trực tiếp: O(N · Q).
+
+  - id: diem-gay
+    type: choice
+    title: Điểm gãy nào thuộc đoạn
+    prompt: |
+      Gọi i là điểm gãy nếu a[i] > a[i + 1], và g[i] = số điểm gãy trong 1..i. Đoạn [l, r] không giảm khi nào?
+    choices: ["g[r − 1] − g[l − 1] = 0", "g[r] − g[l − 1] = 0", "g[r] − g[l] = 0", "g[r] = 0"]
+    answer: 0
+    explain: "Đoạn [l, r] có r − l cặp liền nhau: (l, l + 1), …, (r − 1, r), ứng với các điểm gãy l..r − 1. Điểm gãy r so sánh a[r] với a[r + 1] — nằm ngoài đoạn. Dùng g[r] sẽ trả lời sai mọi đoạn kết thúc ngay trước chỗ giảm, như [1, 4] ở ví dụ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3·10⁵. Tiền tố của điểm gãy.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "g[i] = g[i − 1] + (a[i] > a[i + 1]) với i < N; g[N] = g[N − 1]."
+      - "Câu hỏi: g[r − 1] − g[l − 1] == 0. Khi l = r, hiệu này là g[l − 1] − g[l − 1] = 0 — đúng."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố điểm gãy: O(N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Dùng cùng ý tưởng, làm sao trả lời "đoạn [l, r] có gồm toàn các giá trị bằng nhau không?" và "đoạn có tăng ngặt không?"
