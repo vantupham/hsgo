@@ -1,0 +1,85 @@
+id: latbanh
+title: Lật bánh
+summary: "Tìm kiếm sâu dần: thử giới hạn d = 0, 1, 2, … ; DFS không quá d lần lật. Cận dưới = số chỗ gãy (mỗi lần lật sửa tối đa một chỗ). Sắp xếp tham lam đưa bánh lớn nhất xuống đáy không cho số lần ít nhất."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: LATBANH.INP, output: LATBANH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      2 3 1
+    out: |
+      2
+    note: "Lật 2 bánh trên: 3 2 1; lật cả 3: 1 2 3."
+  - in: |
+      4
+      2 4 3 1
+    out: |
+      3
+    note: "Lật 3: 3 4 2 1; lật 2: 4 3 2 1; lật 4: 1 2 3 4."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-tham-lam.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Chồng bánh `3 1 4 2` (từ trên xuống). Cần ít nhất bao nhiêu lần lật?
+    answer: "4"
+    verify: { input: "4\n3 1 4 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 6.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "6"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử d = 0, 1, 2, …: với mỗi d, quay lui thử mọi k = 2..N, lật, đi tiếp, lật lại; dừng khi đã lật d lần. d đầu tiên sắp xếp được là đáp án."
+    solution:
+      file: full.cpp
+      text: |
+        Tìm kiếm sâu dần.
+
+  - id: tham-lam
+    type: choice
+    title: Cách sắp xếp quen thuộc
+    prompt: |
+      Cách "đưa bánh lớn nhất chưa đúng chỗ lên đỉnh rồi lật xuống vị trí của nó" cho chồng `2 4 3 1` cần mấy lần lật?
+    choices: ["5 — trong khi chỉ cần 3, nên cách này không cho số lần ít nhất", "3 — đúng bằng số lần ít nhất", "2", "4"]
+    answer: 0
+    explain: "Bánh 4: lật 2 (4 2 3 1), lật 4 (1 3 2 4). Bánh 3: lật 2 (3 1 2 4), lật 3 (2 1 3 4). Bánh 2: lật 2 (1 2 3 4). Tổng 5 lần. Cách này luôn sắp xếp được trong tối đa 2N − 3 lần, nhưng tìm số lần ÍT NHẤT cần tìm kiếm."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10. Thêm cận dưới để cắt nhánh.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Chỗ gãy: hai bánh kề nhau chênh khác 1, và bánh đáy khác N. Đã sắp xếp ⇔ không có chỗ gãy."
+      - "Một lần lật k chỉ đổi cặp kề nhau ở vị trí (k, k + 1), nên giảm tối đa 1 chỗ gãy. Cắt khi daLat + soChoGay > d."
+      - "Không lật lại ngay đúng k vừa lật (hai lần lật như nhau triệt tiêu nhau)."
+    solution:
+      file: full.cpp
+      text: |
+        Tìm kiếm sâu dần có cận dưới.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      BFS trên 10! ≈ 3.6·10⁶ trạng thái cũng tìm được số lần ít nhất. So sánh BFS và tìm kiếm sâu dần về thời gian và bộ nhớ. Khi nào bạn chọn cách nào?

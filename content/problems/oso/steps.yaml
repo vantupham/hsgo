@@ -1,0 +1,95 @@
+id: oso
+title: Ô số bí mật
+summary: "Quay lui điền 9 ô theo hàng, thử 1..9 chưa dùng (ô điền sẵn chỉ nhận đúng số của nó); kiểm tra tổng hàng ngay khi đủ hàng, tổng cột khi đủ bảng. Thử tăng dần nên cách đầu tiên là nhỏ nhất."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: OSO.INP, output: OSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 15 24
+      12 15 18
+      0 0 0
+      0 0 0
+      0 0 0
+    out: |
+      1
+      1 2 3
+      4 5 6
+      7 8 9
+  - in: |
+      15 15 15
+      15 15 15
+      0 0 0
+      0 5 0
+      0 0 8
+    out: |
+      2
+      2 7 6
+      9 5 1
+      4 3 8
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-cot.cpp: { fail: [sub1, sub2] }
+  loi-san.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mọi tổng hàng và tổng cột đều bằng 15, bảng ban đầu trống. Có bao nhiêu cách điền? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "72"
+    verify: { input: "15 15 15\n15 15 15\n0 0 0\n0 0 0\n0 0 0\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** bảng ban đầu trống.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--empty"]
+    time_limit_ms: 1000
+    hints:
+      - "Có thể thử mọi hoán vị của 1..9 (9! = 362 880) bằng next_permutation, kiểm tra 3 tổng hàng và 3 tổng cột."
+      - "Hoặc quay lui điền theo hàng, kiểm tra tổng hàng ngay khi điền xong mỗi hàng."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui có kiểm tra tổng hàng sớm.
+
+  - id: kiem-som
+    type: choice
+    title: Kiểm tra sớm
+    prompt: |
+      Điền theo hàng. Điều kiện nào có thể kiểm tra ngay khi vừa điền xong ô thứ 3 (hết hàng 1)?
+    choices: ["Tổng hàng 1 bằng R₁ — sai thì bỏ cả nhánh, không điền 6 ô còn lại", "Tổng cột 1 bằng C₁", "Mọi tổng", "Không kiểm tra được gì"]
+    answer: 0
+    explain: "Khi hàng 1 đã đủ, tổng của nó không đổi nữa, nên so với R₁ được ngay. Tổng cột chỉ biết khi cả ba hàng đã điền. Cắt sớm theo hàng loại bỏ phần lớn trong 9! cách."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** có thể có ô điền sẵn.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ở ô điền sẵn số x, chỉ thử đúng v = x (và x cũng phải chưa bị dùng ở ô khác)."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui có kiểm tra tổng hàng sớm.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao R₁ + R₂ + R₃ phải bằng 45? Kiểm tra điều đó trước khi quay lui có giúp gì không?

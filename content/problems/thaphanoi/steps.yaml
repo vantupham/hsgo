@@ -1,0 +1,85 @@
+id: thaphanoi
+title: Tháp Hà Nội
+summary: "Chuyển n đĩa a → c = chuyển n − 1 đĩa a → b, đĩa lớn a → c (bước 2^(n−1)), rồi n − 1 đĩa b → c. Tìm bước thứ K bằng cách so với 2^(n−1) và đi vào một nửa: O(N), không mô phỏng 2^N bước."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: THAPHANOI.INP, output: THAPHANOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 5
+    out: |
+      7
+      2 1
+    note: "Bảy bước: 1→3, 1→2, 3→2, 1→3, 2→1, 2→3, 1→3."
+  - in: |
+      2 1
+    out: |
+      3
+      1 2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-coc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4. Bước thứ 6 chuyển đĩa từ cọc nào sang cọc nào? (Ghi hai số u v — dòng thứ hai của file kết quả.)
+    answer: "3 2"
+    verify: { input: "4 6\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 15 (tối đa 32 767 bước). Mô phỏng.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm chuyen(n, a, b, c): chuyen(n − 1, a, c, b); in/đếm bước a → c; chuyen(n − 1, b, a, c)."
+      - "Đếm số bước, khi tới K thì ghi lại và dừng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng đệ quy: O(2^N).
+
+  - id: nua
+    type: choice
+    title: Bước thứ K nằm ở đâu
+    prompt: |
+      Khi chuyển n đĩa, bước thứ 2^(n−1) là bước chuyển đĩa lớn nhất. Nếu K < 2^(n−1) thì bước thứ K thuộc phần nào?
+    choices: ["Phần chuyển n − 1 đĩa từ a sang b (cọc trung gian), và vẫn là bước thứ K của phần đó", "Phần chuyển n − 1 đĩa từ b sang c", "Là bước chuyển đĩa lớn nhất", "Không xác định được nếu không mô phỏng"]
+    answer: 0
+    explain: "Phần đầu gồm 2^(n−1) − 1 bước, nên K < 2^(n−1) nằm trong đó với cùng số thứ tự. Nếu K > 2^(n−1), nó là bước thứ K − 2^(n−1) của phần chuyển n − 1 đĩa từ b sang c. Mỗi lần chỉ đi vào một nửa nên chỉ mất N lần gọi."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 60 — có tới 2⁶⁰ − 1 ≈ 1.15·10¹⁸ bước.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "tim(n, a, b, c, K): nua = 2^(n−1) (1LL << (n − 1)). K = nua → in a c. K < nua → tim(n − 1, a, c, b, K). K > nua → tim(n − 1, b, a, c, K − nua)."
+      - "Tổng số bước (1LL << N) − 1 vẫn vừa long long."
+    solution:
+      file: full.cpp
+      text: |
+        Đi vào một nửa mỗi lần: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở bước thứ K, đĩa được chuyển là đĩa số mấy (đĩa 1 nhỏ nhất)? Hãy thử với vài K và tìm mối liên hệ với biểu diễn nhị phân của K.

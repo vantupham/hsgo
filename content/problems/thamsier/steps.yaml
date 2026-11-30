@@ -1,0 +1,90 @@
+id: thamsier
+title: Thảm Sierpinski
+summary: "Đi từ cấp N xuống: ở mỗi cấp xác định khối 3 × 3 chứa ô; khối giữa thì trống, ngược lại vào khối con và xét tiếp. O(N) mỗi câu hỏi, không dựng cả tấm thảm cạnh 3^N."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: THAMSIER.INP, output: THAMSIER.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 6
+      5 5
+      2 2
+      2 5
+      2 1
+      1 9
+      4 6
+    out: |
+      .
+      .
+      .
+      #
+      #
+      .
+    note: "Thảm cấp 2 (9 × 9): ô (5, 5) và (4, 6) ở khối giữa lớn (hàng 4–6, cột 4–6); ô (2, 2), (2, 5) ở khối giữa của một khối con. Ô (2, 1) chỉ có HÀNG ở phần giữa nên vẫn được dệt."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cap-lon.cpp: { fail: [sub1, sub2] }
+  loi-hoac.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Thảm cấp 1 (3 × 3). Ô hàng 2, cột 3 được dệt hay để trống? Ghi `#` hoặc `.`.
+    answer: "#"
+    verify: { input: "1 1\n2 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 6 (thảm cạnh tối đa 729). Dựng cả tấm thảm.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "6"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm det(x, y, canh, trong): nếu canh = 1 thì đặt ô; ngược lại chia 3 × 3 khối cạnh canh/3 và gọi đệ quy; khối (1, 1) truyền trong = true."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dựng cả tấm thảm bằng đệ quy: O(9^N).
+
+  - id: cap
+    type: choice
+    title: Ô trống ở cấp nào
+    prompt: |
+      Ô (x, y) (đếm từ 0) để trống khi nào?
+    choices: ["Khi ở MỘT cấp nào đó, ô nằm trong khối giữa (1, 1) của lưới 3 × 3 ở cấp đó — tức có một vị trí mà chữ số hệ 3 của x và y cùng bằng 1", "Chỉ khi ô nằm ở khối giữa của cấp lớn nhất", "Khi ở một cấp nào đó, chữ số hệ 3 của x HOẶC y bằng 1", "Khi x = y"]
+    answer: 0
+    explain: "Mỗi khối không trống lại là một thảm nhỏ có khối giữa trống, nên phải xét mọi cấp. Ở một cấp, ô thuộc khối giữa chỉ khi CẢ hàng lẫn cột đều ở phần giữa; riêng hàng ở giữa (như ô (2, 1) ở ví dụ) thì ô thuộc khối giữa-trái — vẫn được dệt."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 35 (cạnh 3³⁵ ≈ 5·10¹⁶), Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "trong(k, x, y, canh): s = canh / 3; nếu x / s = 1 và y / s = 1 thì trống; ngược lại gọi trong(k − 1, x % s, y % s, s)."
+      - "Đổi x, y về đếm từ 0. Dùng long long cho 3^N."
+    solution:
+      file: full.cpp
+      text: |
+        Đệ quy theo cấp: O(N) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thảm cấp N có bao nhiêu ô được dệt? Viết công thức đệ quy cho số đó rồi giải ra công thức trực tiếp.

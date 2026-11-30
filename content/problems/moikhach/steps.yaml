@@ -1,0 +1,96 @@
+id: moikhach
+title: Mời khách dự tiệc
+summary: "Tập độc lập lớn nhất bằng nhánh cận trên mặt nạ bit: xét bạn nhỏ nhất còn lại, mời (loại các bạn không hợp) hoặc không mời; cắt khi đã mời + còn lại ≤ kỷ lục. Thử \"mời\" trước để được tập nhỏ nhất theo từ điển."
+topics: [de-quy-quay-lui]
+level: Nâng cao
+files: { input: MOIKHACH.INP, output: MOIKHACH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4
+      1 2
+      2 3
+      3 4
+      4 5
+    out: |
+      3
+      1 3 5
+  - in: |
+      7 7
+      1 3
+      1 7
+      3 4
+      4 5
+      4 6
+      5 6
+      5 7
+    out: |
+      4
+      2 3 6 7
+    note: "Cách \"mỗi lần mời bạn ít mâu thuẫn nhất\" chỉ mời được 3 bạn ở ví dụ này."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tham-lam.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, các cặp không hợp: (1, 2), (1, 3), (1, 4). Mời được nhiều nhất bao nhiêu bạn? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "3"
+    verify: { input: "4 3\n1 2\n1 3\n1 4\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 20. Duyệt mọi tập khách.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "ke[i] = mặt nạ các bạn không hợp với i. Tập s hợp lệ khi với mọi i thuộc s, ke[i] & s = 0."
+      - "Giữ tập lớn nhất; khi bằng nhau, so sánh danh sách tăng dần để lấy tập nhỏ nhất theo từ điển."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập: O(2^N · N).
+
+  - id: hai-nhanh
+    type: choice
+    title: Hai nhánh và cận
+    prompt: |
+      ung = tập các bạn còn có thể mời, v là bạn số nhỏ nhất trong ung. Hai nhánh quay lui và điều kiện cắt nào đúng?
+    choices: ["Mời v: ung bỏ v và các bạn không hợp với v; không mời v: ung chỉ bỏ v. Cắt khi soDa + |ung| ≤ kỷ lục", "Mời v: ung bỏ v; không mời v: ung bỏ các bạn không hợp với v. Cắt khi soDa ≥ kỷ lục", "Chỉ có nhánh mời v", "Mời v: ung bỏ v và các bạn không hợp với v; cắt khi |ung| = 0"]
+    answer: 0
+    explain: "Mời v thì những bạn không hợp với v không còn mời được. Dù mời hết các bạn còn lại cũng chỉ được soDa + |ung| người — không hơn kỷ lục thì cắt. Thử nhánh \"mời\" trước, và chỉ nhận kỷ lục khi lớn hơn hẳn: tập lớn nhất gặp đầu tiên là nhỏ nhất theo từ điển."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 35. 2³⁵ ≈ 3.4·10¹⁰ tập — cần nhánh cận.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Dùng unsigned long long làm mặt nạ; __builtin_ctzll(ung) cho bạn số nhỏ nhất, __builtin_popcountll(ung) cho số bạn còn lại."
+      - "thu(ung, da, soDa): cắt nếu soDa + popcount(ung) ≤ best; ung = 0 thì ghi kỷ lục."
+    solution:
+      file: full.cpp
+      text: |
+        Nhánh cận trên mặt nạ bit.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu bạn v có ≤ 1 bạn không hợp trong ung, ta luôn có thể mời v mà không mất gì (không cần nhánh "không mời"). Vì sao? Quy tắc này giúp cây tìm kiếm nhỏ đi thế nào?

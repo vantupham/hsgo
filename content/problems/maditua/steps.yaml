@@ -1,0 +1,81 @@
+id: maditua
+title: Mã đi tuần
+summary: "DFS thử đủ 8 nước của quân mã, chỉ sang ô chưa đi; đánh dấu khi đến, bỏ đánh dấu khi quay lui; đi đủ M·N ô thì đếm. Bàn 5 × 5 có khoảng 1.7·10⁶ nút."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: MADITUA.INP, output: MADITUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 1 1
+    out: |
+      2
+  - in: |
+      5 5 1 1
+    out: |
+      304
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-huong.cpp: { fail: [sub1, sub2] }
+  loi-quen-bo.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bàn 4 × 5, quân mã xuất phát ở góc (1, 1). Có bao nhiêu hành trình?
+    answer: "32"
+    verify: { input: "4 5 1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** M · N ≤ 16.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxArea", "16"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai mảng dx, dy cho 8 nước: (±1, ±2) và (±2, ±1)."
+      - "di(x, y, k): đã ghé k ô. k = M·N thì đếm. Ngược lại thử 8 nước sang ô trong bàn và chưa ghé."
+    solution:
+      file: full.cpp
+      text: |
+        DFS quay lui đếm hành trình.
+
+  - id: tam-nuoc
+    type: choice
+    title: Các nước đi của quân mã
+    prompt: |
+      Từ ô (x, y), quân mã có thể tới những ô nào (nếu còn trong bàn)?
+    choices: ["(x ± 1, y ± 2) và (x ± 2, y ± 1) — đủ 8 tổ hợp dấu", "Chỉ (x + 1, y + 2), (x + 2, y + 1), (x + 2, y − 1), (x + 1, y − 2)", "(x ± 1, y ± 1)", "(x ± 2, y) và (x, y ± 2)"]
+    answer: 0
+    explain: "Mỗi nước là 2 ô theo một trục và 1 ô theo trục kia, với cả hai chiều dấu: 2 · 2 · 2 = 8 nước. Chỉ khai báo các nước \"đi xuống\" (dx > 0) thì quân mã không bao giờ quay lên được, và hầu như không có hành trình nào."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** M · N ≤ 25.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Cùng chương trình; nhớ bỏ đánh dấu ô khi quay lui."
+    solution:
+      file: full.cpp
+      text: |
+        DFS quay lui: khoảng 1.7·10⁶ nút với bàn 5 × 5.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Quy tắc Warnsdorff (luôn đi tới ô có ÍT nước đi tiếp nhất) thường tìm được MỘT hành trình rất nhanh trên bàn lớn. Vì sao nó không giúp khi cần ĐẾM mọi hành trình?
