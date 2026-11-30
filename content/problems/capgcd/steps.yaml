@@ -1,0 +1,90 @@
+id: capgcd
+title: Cặp số từ ƯCLN và BCNN
+summary: Viết a = G·x, b = G·y với x·y = L/G và gcd(x, y) = 1; mỗi thừa số nguyên tố của L/G về trọn một phía, nên có 2^k cặp.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: CAPGCD.INP, output: CAPGCD.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      2 12
+      4 6
+      5 5
+    out: |
+      4
+      0
+      1
+    note: "G = 4, L = 6: BCNN luôn chia hết cho ƯCLN nên không có cặp nào. G = L = 5: chỉ có (5, 5)."
+  - in: |
+      1
+      1 200560490130
+    out: |
+      2048
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chia-het.cpp: { fail: [sub1] }
+  loi-khong-thu-tu.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      G = 3, L = 36. Có bao nhiêu cặp có thứ tự?
+    answer: "4"
+    verify: { input: "1\n3 36\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** L ≤ 10⁵. Thử mọi a.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxL", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "a · b = ƯCLN · BCNN = G · L, nên khi biết a thì b = G · L / a. a phải là ước của L và là bội của G."
+      - "Kiểm tra lại gcd(a, b) = G và lcm(a, b) = L cho chắc."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi a: O(L) mỗi câu hỏi. Lời giải trâu để đối chiếu.
+
+  - id: chia-doi
+    type: choice
+    title: Chia thừa số
+    prompt: |
+      x · y = M = 2³ · 5 và gcd(x, y) = 1. Thừa số 2³ có thể chia cho x và y thế nào?
+    choices: ["Trọn 2³ cho x, hoặc trọn 2³ cho y", "2 cho x và 2² cho y được", "Phải chia đều", "Có 4 cách (2⁰, 2¹, 2², 2³ cho x)"]
+    answer: 0
+    explain: "Nếu cả x và y đều chứa thừa số 2 thì 2 là ước chung, trái với gcd = 1. Mỗi thừa số nguyên tố của M có đúng 2 lựa chọn, độc lập với nhau: 2^k cặp có thứ tự, k là số ước nguyên tố KHÁC NHAU của M (ở đây k = 2, có 4 cặp)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** L ≤ 10¹².
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đầu tiên: nếu L không chia hết cho G thì đáp án 0."
+      - "Đếm số ước nguyên tố khác nhau k của M = L / G bằng thử ước tới √M (nhớ phần còn lại > 1). Đáp án 2^k."
+    solution:
+      file: full.cpp
+      text: |
+        Phân tích L / G: O(√(L / G)) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải trâu ở subtask 1 nhanh chóng cho thấy đáp án luôn là lũy thừa của 2. Khi gặp một dãy đáp án "đẹp" như vậy, bạn làm gì để chuyển từ phỏng đoán sang chứng minh?

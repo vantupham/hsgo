@@ -1,0 +1,92 @@
+id: bupchinhphuong
+title: Bù thành số chính phương
+summary: Số chính phương có mọi số mũ chẵn; k nhỏ nhất là tích các thừa số nguyên tố có số mũ lẻ trong N.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: BUPCHINHPHUONG.INP, output: BUPCHINHPHUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      12
+      1
+      7
+      72
+    out: |
+      3
+      1
+      7
+      2
+    note: "12 = 2² · 3: nhân 3 được 36 = 6². 72 = 2³ · 3²: nhân 2 được 144 = 12²."
+  - in: |
+      1
+      999999999989
+    out: |
+      999999999989
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-con-lai.cpp: { fail: [sub1] }
+  loi-moi-p.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 50. Tìm k nhỏ nhất.
+    answer: "2"
+    verify: { input: "1\n50\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵. Thử k = 1, 2, 3, …
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "k = N luôn được (N · N là chính phương), nên vòng lặp dừng sau không quá N bước."
+      - "Kiểm tra chính phương bằng căn nguyên chính xác (bài Đếm số chính phương): r = sqrt(x) gần đúng, chỉnh r bằng phép nhân số nguyên rồi so r · r với x."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử k: O(N) mỗi câu hỏi. Lời giải trâu để đối chiếu.
+
+  - id: so-mu
+    type: choice
+    title: Khi nào là số chính phương?
+    prompt: |
+      x = p₁^e₁ · p₂^e₂ · … là số chính phương khi và chỉ khi:
+    choices: ["Mọi số mũ e₁, e₂, … đều chẵn", "Có ít nhất một số mũ chẵn", "Tổng các số mũ chẵn", "x có số ước chẵn"]
+    answer: 0
+    explain: "x = y² thì mỗi số mũ trong x gấp đôi số mũ trong y. Ngược lại, mọi số mũ chẵn thì lấy một nửa được y. Vì vậy chỉ cần nhân thêm một lần mỗi thừa số đang có số mũ lẻ. (Số chính phương có số ước LẺ.)"
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10¹². Phân tích N bằng thử ước tới √N.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi ước nguyên tố p, đếm số mũ e; nếu e lẻ thì nhân k với p."
+      - "Phần còn lại sau vòng lặp, nếu lớn hơn 1, là một thừa số nguyên tố có số mũ 1 (lẻ): nhân vào k."
+    solution:
+      file: full.cpp
+      text: |
+        Phân tích thừa số: O(√N) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này và bài Phân tích thừa số nguyên tố có chung một cái bẫy: thừa số nguyên tố còn lại sau vòng lặp. Bạn có cách nào để không bao giờ quên nó nữa (ví dụ một hàm phân tích dùng chung)?

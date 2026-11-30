@@ -1,0 +1,90 @@
+id: ucfibo
+title: ƯCLN của hai số Fibonacci
+summary: gcd(F(a), F(b)) = F(gcd(a, b)) — phát hiện nhờ lời giải trâu; rồi tính F(g) theo modulo bằng lũy thừa ma trận. Không lấy gcd của các số dư.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: UCFIBO.INP, output: UCFIBO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      6 9
+      1 1
+      90 60
+    out: |
+      2
+      1
+      832040
+    note: "F(6) = 8, F(9) = 34, ƯCLN là 2 = F(3). ƯCLN(F(90), F(60)) = F(30) = 832040."
+  - in: |
+      1
+      1000000000000000000 999999999999999990
+    out: |
+      55
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-gcd-so-du.cpp: { fail: [sub1] }
+  loi-lech.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      a = 12, b = 18. Kết quả là bao nhiêu?
+    answer: "8"
+    verify: { input: "1\n12 18\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** a, b ≤ 90. Tính đúng F(a), F(b) rồi lấy ƯCLN.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxAB", "90"]
+    time_limit_ms: 1000
+    hints:
+      - "F(90) ≈ 2.9 · 10¹⁸ vẫn vừa long long (F(93) thì tràn)."
+      - "Thử in vài kết quả cùng với gcd(a, b): bạn có thấy quy luật không?"
+    solution:
+      file: sub1.cpp
+      text: |
+        Tính chính xác: lời giải trâu để phát hiện và kiểm tra quy luật.
+
+  - id: quy-luat
+    type: choice
+    title: Quy luật
+    prompt: |
+      gcd(F(6), F(9)) = 2 = F(3), gcd(F(12), F(18)) = 8 = F(6), gcd(F(90), F(60)) = F(30). Phỏng đoán nào khớp?
+    choices: ["gcd(F(a), F(b)) = F(gcd(a, b))", "gcd(F(a), F(b)) = gcd(a, b)", "gcd(F(a), F(b)) = F(|a − b|)", "gcd(F(a), F(b)) = F(min(a, b))"]
+    answer: 0
+    explain: "Đây là một định lý: F(m + n) = F(m) · F(n + 1) + F(m − 1) · F(n) cho gcd(F(a), F(b)) = gcd(F(a − b), F(b)) — giống thuật toán Euclid chạy trên chỉ số — và hai số Fibonacci liên tiếp luôn nguyên tố cùng nhau, nên cuối cùng còn F(gcd(a, b))."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** a, b ≤ 10¹⁸, Q ≤ 10⁴.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "g = gcd(a, b), rồi in F(g) mod (10⁹ + 7) bằng lũy thừa ma trận của bài Fibonacci theo modulo."
+      - "Đừng tính F(a) mod P, F(b) mod P rồi lấy gcd: ƯCLN của các số dư không phải số dư của ƯCLN."
+    solution:
+      file: full.cpp
+      text: |
+        Euclid trên chỉ số + lũy thừa ma trận: O(log) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Phép lấy dư "đi qua" được phép cộng và phép nhân, nhưng không đi qua phép chia và ƯCLN. Hãy tìm một ví dụ nhỏ (x, y, P) cho thấy gcd(x mod P, y mod P) ≠ gcd(x, y) mod P.

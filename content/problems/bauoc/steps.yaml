@@ -1,0 +1,91 @@
+id: bauoc
+title: Số có đúng ba ước
+summary: Số có đúng ba ước chính là bình phương của một số nguyên tố; đếm số nguyên tố tới ⌊√N⌋ bằng sàng và mảng cộng dồn.
+topics: [so-hoc]
+level: Nền tảng
+files: { input: BAUOC.INP, output: BAUOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      10
+      25
+      1
+      100
+    out: |
+      2
+      3
+      0
+      4
+    note: "Các số có đúng ba ước không quá 100: 4, 9, 25, 49."
+  - in: |
+      1
+      100000000000000
+    out: |
+      664579
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mot.cpp: { fail: [sub1] }
+  loi-nho-hon.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 50. Có bao nhiêu số trong [1, 50] có đúng ba ước?
+    answer: "4"
+    verify: { input: "1\n50\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 10, N ≤ 10⁴. Đếm ước của từng số.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng lại cách đếm ước theo cặp của bài Đếm ước. In ra vài số có đúng ba ước rồi nhìn xem chúng có điểm gì chung."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm ước từng số: O(N √N). Lời giải trâu để đối chiếu, và để phát hiện quy luật.
+
+  - id: quy-luat
+    type: choice
+    title: Quy luật
+    prompt: |
+      4, 9, 25, 49, 121, … có đúng ba ước. Số n có đúng ba ước khi và chỉ khi:
+    choices: ["n = p² với p là số nguyên tố", "n là số chính phương", "n là số nguyên tố", "n = p · q với p, q nguyên tố"]
+    answer: 0
+    explain: "Ước đi theo cặp (d, n/d) nên số ước lẻ chỉ khi n là số chính phương m². Khi đó n có các ước 1, m, m² và thêm các cặp từ ước khác của m. Có đúng ba ước khi m không có ước nào khác: m nguyên tố. 36 = 6² là số chính phương nhưng có 9 ước."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁵, N ≤ 10¹⁴. Đếm số nguyên tố không vượt ⌊√N⌋ ≤ 10⁷.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sàng tới 10⁷ một lần (nhớ 0 và 1 không nguyên tố) và mảng cộng dồn dem[x] = số số nguyên tố ≤ x."
+      - "Mỗi câu hỏi in dem[r] với r = ⌊√N⌋ tính chính xác: r = sqrt(N), giảm khi r · r > N, tăng khi (r + 1)² ≤ N."
+    solution:
+      file: full.cpp
+      text: |
+        Sàng + cộng dồn: O(10⁷ log log 10⁷ + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Quy luật "đúng ba ước ⇔ bình phương số nguyên tố" được phát hiện nhờ in kết quả của lời giải trâu. Bạn có thể dùng cách này để tìm quy luật cho "số có đúng bốn ước" không?

@@ -1,0 +1,92 @@
+id: hieubp
+title: Hiệu hai bình phương
+summary: x² − y² = (x − y)(x + y), nên mỗi nghiệm ứng với một cặp ước d ≤ N/d cùng tính chẵn lẻ; đếm ước tới √N.
+topics: [so-hoc]
+level: Chuẩn HSG
+files: { input: HIEUBP.INP, output: HIEUBP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      15
+      9
+      6
+      1
+    out: |
+      2
+      2
+      0
+      1
+    note: "9 = 5² − 4² = 3² − 0². 6 không viết được (6 chia 4 dư 2)."
+  - in: |
+      1
+      720720
+    out: |
+      72
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chan-le.cpp: { fail: [sub1] }
+  loi-y-duong.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 45. Có bao nhiêu cặp (x, y)?
+    answer: "3"
+    verify: { input: "1\n45\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵. Thử mọi y.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi y ≥ 0, kiểm tra N + y² có phải số chính phương không (căn nguyên chính xác)."
+      - "Khi 2y + 1 > N thì (y + 1)² − y² > N: không còn nghiệm, có thể dừng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi y: O(N) mỗi câu hỏi. Lời giải trâu để đối chiếu.
+
+  - id: cung-chan-le
+    type: choice
+    title: Khi nào x, y nguyên?
+    prompt: |
+      d = x − y, e = x + y, d · e = N. Từ d, e tính lại x = (d + e)/2, y = (e − d)/2. x, y là số nguyên khi:
+    choices: ["d và e cùng chẵn hoặc cùng lẻ", "d và e đều lẻ", "d chia hết e", "d + e chia hết cho 4"]
+    answer: 0
+    explain: "d + e và e − d chẵn khi và chỉ khi d, e cùng tính chẵn lẻ. Hệ quả: N lẻ thì mọi cặp ước đều dùng được; N chia 4 dư 2 thì không có cặp nào (một ước chẵn, một ước lẻ); N chia hết cho 4 thì chỉ các cặp cùng chẵn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10¹².
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt d từ 1 khi d · d ≤ N; nếu d chia hết N và d, N / d cùng tính chẵn lẻ thì đếm thêm 1."
+      - "Trường hợp d = N / d (N chính phương) ứng với y = 0, vẫn được tính."
+    solution:
+      file: full.cpp
+      text: |
+        Duyệt ước tới √N: O(√N) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Đổi biến d = x − y, e = x + y biến một phương trình bậc hai thành bài đếm ước. Bạn có nhớ bài nào khác trong chủ đề này cũng "đổi biến cho dễ đếm" không (gợi ý: bài Cặp số từ ƯCLN và BCNN)?
