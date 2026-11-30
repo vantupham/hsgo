@@ -1,0 +1,85 @@
+id: tohopke
+title: Tổ hợp kế tiếp
+summary: "Phương pháp sinh: vị trí i có giá trị lớn nhất N − K + i; tìm i lớn nhất chưa đạt, tăng xᵢ, đặt các vị trí sau thành xᵢ + 1, xᵢ + 2, … O(K) mỗi câu hỏi, không cần liệt kê."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: TOHOPKE.INP, output: TOHOPKE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3 4
+      1 2 3
+      1 4 5
+      2 4 5
+      3 4 5
+    out: |
+      1 2 4
+      2 3 4
+      3 4 5
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-can.cpp: { fail: [sub1, sub2] }
+  loi-reset.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, K = 4. Tổ hợp đứng ngay sau `2 3 5 6` là gì? (Ghi 4 số cách nhau một dấu cách.)
+    answer: "2 4 5 6"
+    verify: { input: "6 4 1\n2 3 5 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 12. Có thể liệt kê mọi tổ hợp.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "12"]
+    time_limit_ms: 1000
+    hints:
+      - "Sinh mọi tổ hợp chập K (mặt nạ bit hoặc quay lui), sắp xếp, tìm tổ hợp đã cho và in tổ hợp ngay sau."
+    solution:
+      file: sub1.cpp
+      text: |
+        Liệt kê rồi tìm.
+
+  - id: gioi-han
+    type: choice
+    title: Giá trị lớn nhất của từng vị trí
+    prompt: |
+      Trong tổ hợp chập K của {1..N}, vị trí thứ i (đếm từ 1) lớn nhất có thể bằng bao nhiêu?
+    choices: ["N − K + i", "N", "N − i", "K + i"]
+    answer: 0
+    explain: "Sau vị trí i còn K − i số lớn hơn xᵢ, tất cả ≤ N, nên xᵢ ≤ N − (K − i). Nếu chỉ so với N, với 1 4 5 (N = 5, K = 3) ta sẽ tăng số 4 thành 5 và được 1 5 6 — sai. Đúng: 4 = 5 − 3 + 2 đã tối đa, phải tăng x₁ được 2 3 4."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁹, K ≤ 100. Không thể liệt kê — dùng phương pháp sinh.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tìm i từ K về 1, dừng ở i đầu tiên có xᵢ < N − K + i. Không có thì in −1."
+      - "xᵢ++, rồi với j = i + 1..K: xⱼ = xⱼ₋₁ + 1. Dùng long long cho N − K + i cho an toàn."
+    solution:
+      file: full.cpp
+      text: |
+        Sinh tổ hợp kế tiếp: O(K) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Phương pháp sinh và quay lui đều liệt kê được mọi tổ hợp. Khi nào phương pháp sinh tiện hơn? (Gợi ý: khi chỉ cần cấu hình kế tiếp của một cấu hình cho trước.)

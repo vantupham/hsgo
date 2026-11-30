@@ -1,0 +1,96 @@
+id: tro24
+title: Trò chơi 24
+summary: "Quay lui: chọn cặp CÓ THỨ TỰ (a, b) trong danh sách, thay bằng a + b, a − b, a × b, a ÷ b, đến khi còn một số. Tính bằng phân số chính xác — 8 ÷ (3 − 8 ÷ 3) = 24 cần giá trị trung gian 8/3."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: TRO24.INP, output: TRO24.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      4 24 4 7 8 8
+      4 24 3 3 8 8
+      4 24 1 1 1 1
+      2 -1 2 3
+      3 6 1 2 3
+    out: |
+      CO
+      CO
+      KHONG
+      CO
+      CO
+    note: "Ván 1: (7 − 8 ÷ 8) × 4. Ván 2: 8 ÷ (3 − 8 ÷ 3). Ván 4: 2 − 3."
+  - in: |
+      2
+      2 2 3 6
+      3 10 1 2 3
+    out: |
+      CO
+      KHONG
+    note: "Ván 1: 6 ÷ 3."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-chia-nguyen.cpp: { fail: [sub2] }
+  loi-mot-chieu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một ván: bốn lá 1 2 3 4, mục tiêu 24. Làm được không? Ghi `CO` hoặc `KHONG`.
+    answer: "CO"
+    verify: { input: "1\n4 24 1 2 3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3.
+    samples: [2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(v): nếu v còn một số thì so với T. Ngược lại với mọi i ≠ j, bỏ v[i], v[j] ra và thử thêm từng kết quả phép tính."
+      - "Trừ và chia không giao hoán: duyệt mọi cặp có thứ tự (i, j), không chỉ i < j."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui ghép cặp.
+
+  - id: phan-so
+    type: choice
+    title: Vì sao cần phân số
+    prompt: |
+      Ván 3 3 8 8 với T = 24. Nếu chỉ cho phép chia khi chia hết (tính toàn bằng số nguyên), kết quả là gì?
+    choices: ["KHONG — trong khi 8 ÷ (3 − 8 ÷ 3) = 8 ÷ (1/3) = 24 cần giá trị trung gian 8/3", "Vẫn CO, không ảnh hưởng", "Chương trình chia cho 0", "CO, vì 3 × 8 = 24"]
+    answer: 0
+    explain: "Kết quả cuối là số nguyên nhưng bước giữa có thể là phân số. Lưu mỗi giá trị dưới dạng tử/mẫu (rút gọn bằng gcd, mẫu dương) thì tính chính xác. Dùng double thì so sánh bằng phải có sai số, dễ nhầm."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 4.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Phân số {t, m}: cộng = (t₁m₂ + t₂m₁)/(m₁m₂), nhân = t₁t₂/(m₁m₂), chia = t₁m₂/(m₁t₂) khi t₂ ≠ 0. Rút gọn và giữ mẫu dương."
+      - "Còn một số: bằng T khi mẫu = 1 và tử = T."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui ghép cặp với phân số chính xác.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Với N = 4 có bao nhiêu nút trong cây tìm kiếm (ước lượng: 12 cặp × 4 phép, rồi 6 × 4, rồi 2 × 4)? Nếu cần in luôn một biểu thức làm được, bạn sẽ lưu thêm gì cho mỗi số?

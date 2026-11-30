@@ -1,0 +1,91 @@
+id: phantichtich
+title: Phân tích thành tích
+summary: "Quay lui chọn thừa số không giảm, d² ≤ phần còn lại, thử trong danh sách ước của N; lựa chọn \"kết thúc bằng chính phần còn lại\" xét sau cùng để đúng thứ tự từ điển. Số cách tới vài triệu: chỉ đếm, in 5 cách đầu."
+topics: [de-quy-quay-lui, so-hoc]
+level: Chuẩn HSG
+files: { input: PHANTICHTICH.INP, output: PHANTICHTICH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      12
+    out: |
+      4
+      2 2 3
+      2 6
+      3 4
+      12
+  - in: |
+      36
+    out: |
+      9
+      2 2 3 3
+      2 2 9
+      2 3 6
+      2 18
+      3 3 4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-thu-tu.cpp: { fail: [sub1, sub2] }
+  loi-trung.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Số 24 có bao nhiêu cách viết thành tích các thừa số không giảm, lớn hơn 1? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "7"
+    verify: { input: "24\n", line: 1 }
+
+  - id: thu-tu
+    type: choice
+    title: Thứ tự từ điển
+    prompt: |
+      Phần còn lại là m = 12, thừa số tiếp theo phải ≥ 2. Theo thứ tự từ điển, cách "kết thúc bằng 12" (tức thừa số cuối là 12) đứng ở đâu so với các cách tiếp tục bằng 2, 3?
+    choices: ["Sau cùng — vì 12 lớn hơn mọi thừa số d ≤ √12 có thể đứng ở vị trí này", "Đầu tiên — vì nó ngắn nhất", "Giữa cách bắt đầu bằng 2 và cách bắt đầu bằng 3", "Không xác định"]
+    answer: 0
+    explain: "So sánh từ điển xét phần tử đầu khác nhau: (…, 12) và (…, 2, …) khác nhau ở vị trí này, 12 > 2. Vì vậy trong hàm quay lui phải thử các d tăng dần trước, rồi mới ghi cách kết thúc bằng m. Ghi trước sẽ in \"12\" trước \"2 2 3\"."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "thu(m, tu): thử d ≥ tu với d · d ≤ m và m chia hết cho d: thêm d, gọi thu(m / d, d), bỏ d. Cuối cùng ghi cách kết thúc bằng m."
+      - "Gọi thu(N, 2). Chỉ dựng chuỗi kết quả cho 5 cách đầu; các cách sau chỉ cần đếm."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui thừa số không giảm.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁹ (có số có hơn ba triệu cách).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mọi thừa số đều là ước của N. Lập danh sách ước một lần (chia thử tới √N), rồi chỉ thử các ước đó."
+      - "Số cách có thể tới vài triệu — dùng long long cho biến đếm cho an toàn, và đừng lưu mọi cách."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui trên danh sách ước.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Số cách phân tích chỉ phụ thuộc vào các số mũ trong phân tích thừa số nguyên tố (ví dụ 12 = 2²·3 và 75 = 5²·3 có cùng số cách). Vì sao?

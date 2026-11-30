@@ -1,0 +1,89 @@
+id: hoanvixau
+title: Hoán vị chữ cái
+summary: "Hoán vị có lặp: đếm số thẻ còn lại của từng CHỮ CÁI và ở mỗi vị trí thử mỗi chữ một lần — không sinh trùng, thử 'a'..'z' tăng dần cho thứ tự từ điển."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: HOANVIXAU.INP, output: HOANVIXAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      bac
+    out: |
+      6
+      abc
+      acb
+      bac
+      bca
+      cab
+      cba
+  - in: |
+      aab
+    out: |
+      3
+      aab
+      aba
+      baa
+    note: "Hai thẻ 'a' đổi chỗ cho nhau vẫn cho cùng một xâu."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-trung.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bộ thẻ `banana`. Có bao nhiêu xâu khác nhau? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "60"
+    verify: { input: "banana\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** các chữ cái đôi một khác nhau, N ≤ 8.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--distinct"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp xâu rồi dùng next_permutation, hoặc quay lui với mảng đánh dấu vị trí."
+    solution:
+      file: full.cpp
+      text: |
+        Hoán vị thường (mọi cách đều khác nhau).
+
+  - id: dem-chu
+    type: choice
+    title: Tránh in trùng
+    prompt: |
+      Bộ thẻ `aab`. Nếu đánh dấu theo vị trí thẻ (thẻ 1, 2, 3) và thử mọi thẻ chưa dùng, xâu "aab" được sinh mấy lần?
+    choices: ["2 lần — nên đếm theo chữ cái: mỗi vị trí chỉ thử mỗi CHỮ một lần", "1 lần", "3 lần", "6 lần"]
+    answer: 0
+    explain: "Thẻ 1 rồi thẻ 2, hoặc thẻ 2 rồi thẻ 1, đều cho \"aa\" ở hai vị trí đầu. Dùng dem[c] = số thẻ chữ c còn lại và thử c = 'a'..'z': chữ 'a' chỉ được chọn một lần ở mỗi vị trí, bất kể còn bao nhiêu thẻ 'a'."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 8, có thể có chữ cái lặp.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "dem[c]: số thẻ chữ c. thu(i): với c từ 0 đến 25, nếu dem[c] > 0 thì dem[c]−−, đặt s[i], gọi thu(i + 1), rồi dem[c]++."
+    solution:
+      file: full.cpp
+      text: |
+        Hoán vị có lặp bằng mảng đếm.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Số xâu khác nhau bằng N! / (n_a! · n_b! · …) với n_c là số thẻ chữ c. Kiểm tra công thức với `banana`. Vì sao lại chia như vậy?

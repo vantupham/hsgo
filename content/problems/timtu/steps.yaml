@@ -1,0 +1,101 @@
+id: timtu
+title: Tìm từ trên bảng chữ
+summary: "Với mỗi ô khớp chữ đầu, DFS sang ô kề chưa dùng có chữ kế tiếp; đánh dấu khi đi vào, bỏ đánh dấu khi quay ra (kể cả khi nhánh thất bại), dừng ngay khi tìm thấy."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: TIMTU.INP, output: TIMTU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 5
+      CATS
+      ORMA
+      BINH
+      CAT
+      COB
+      TAT
+      MATS
+      CATSAH
+    out: |
+      CO
+      CO
+      KHONG
+      KHONG
+      CO
+    note: "TAT cần dùng ô T hai lần. CATSAH đi C-A-T-S rồi xuống A, H."
+  - in: |
+      3 3 2
+      CBC
+      BCC
+      CCA
+      CCB
+      ACA
+    out: |
+      CO
+      KHONG
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-lap.cpp: { fail: [sub1, sub2] }
+  loi-quen-tra.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với bảng của ví dụ 1, từ `MAR` có trên bảng không? Ghi `CO` hoặc `KHONG`.
+    answer: "KHONG"
+    verify: { input: "3 4 1\nCATS\nORMA\nBINH\nMAR\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mỗi từ dài không quá 3.
+    samples: [2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxLen", "3"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi ô bắt đầu khớp chữ đầu. Hàm di(x, y, k): ô (x, y) đã khớp w[k]; thử 4 ô kề chưa dùng có chữ w[k + 1]."
+      - "Đánh dấu ô xuất phát trước khi gọi di."
+    solution:
+      file: full.cpp
+      text: |
+        DFS có đánh dấu và trả lại trạng thái.
+
+  - id: tra-lai
+    type: choice
+    title: Khi một hướng thử thất bại
+    prompt: |
+      Đang ở ô X, thử đi sang ô Y (đánh dấu Y) nhưng không đọc tiếp được. Trước khi thử hướng khác, cần làm gì với Y?
+    choices: ["Bỏ đánh dấu Y — một đường thử khác có thể cần đi qua Y", "Giữ đánh dấu Y để khỏi thử lại", "Đánh dấu cả các ô kề Y", "Không cần làm gì"]
+    answer: 0
+    explain: "Dấu \"đã dùng\" chỉ đúng cho đường đang đi. Giữ dấu sau khi quay lui là khóa Y với mọi đường khác — ví dụ 2, từ CCB bị trả lời KHONG dù có đường. Ngược lại, không đánh dấu gì cả thì đường có thể đi qua một ô hai lần (TAT, ACA)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** mỗi từ dài không quá 10, Q ≤ 50.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Trả về true ngay khi đọc xong từ để không thử thêm đường thừa."
+      - "Bỏ đánh dấu ô (u, v) sau khi gọi đệ quy, dù kết quả là gì."
+    solution:
+      file: full.cpp
+      text: |
+        DFS có trả lại trạng thái; dừng sớm khi tìm thấy.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bảng toàn chữ A và từ "AAAAAAAAAB" (không có B) là trường hợp chậm nhất. Vì sao? Nếu trước khi tìm, bạn kiểm tra bảng có đủ số lượng mỗi chữ cái mà từ cần không, trường hợp này nhanh hơn thế nào?

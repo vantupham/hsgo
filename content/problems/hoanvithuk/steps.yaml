@@ -1,0 +1,87 @@
+id: hoanvithuk
+title: Hoán vị thứ K
+summary: "Mỗi số đứng đầu ứng với (N − 1)! hoán vị: với K − 1 (đếm từ 0) lấy thương cho số đầu, phần dư làm tiếp — không phải sinh K hoán vị. Ngược lại, thứ tự = 1 + Σ (số chưa dùng nhỏ hơn Pᵢ)·(N − i)!."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: HOANVITHUK.INP, output: HOANVITHUK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      3 1 2
+    out: |
+      2 3 1
+      5
+    note: "Thứ tự: 1 2 3, 1 3 2, 2 1 3, 2 3 1, 3 1 2, 3 2 1."
+  - in: |
+      4 24
+      1 2 3 4
+    out: |
+      4 3 2 1
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4. Hoán vị `2 4 3 1` có số thứ tự bao nhiêu? (Chỉ ghi dòng thứ hai của file kết quả.)
+    answer: "12"
+    verify: { input: "4 10\n2 4 3 1\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 8 (8! = 40 320). Sinh lần lượt.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Bắt đầu từ 1 2 … N, gọi next_permutation và đếm. Ghi lại hoán vị thứ K và số thứ tự khi gặp P."
+    solution:
+      file: sub1.cpp
+      text: |
+        Sinh lần lượt: O(N! · N).
+
+  - id: khoi
+    type: choice
+    title: Chọn số đầu tiên
+    prompt: |
+      N = 4, K = 10. Có bao nhiêu hoán vị bắt đầu bằng mỗi số, và hoán vị thứ 10 bắt đầu bằng số nào?
+    choices: ["3! = 6 hoán vị mỗi số; K − 1 = 9, ⌊9 / 6⌋ = 1 nên bắt đầu bằng số nhỏ thứ hai là 2", "4 hoán vị mỗi số; bắt đầu bằng 3", "6 hoán vị mỗi số; ⌊10 / 6⌋ = 1 nên bắt đầu bằng 1", "24 hoán vị; bắt đầu bằng 4"]
+    answer: 0
+    explain: "Các hoán vị 1..6 bắt đầu bằng 1, 7..12 bắt đầu bằng 2. Đếm từ 0 (K − 1 = 9) thì phép chia cho đúng khối: 9 / 6 = 1 → số nhỏ thứ 2 (chỉ số 1). Dùng K = 10 cũng ra 1 ở đây, nhưng sai ở biên khối, ví dụ K = 6 (phải là khối 0, 6 / 6 lại cho 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 20, K tới 20! ≈ 2.4·10¹⁸.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng gt[i] = i! (long long, 20! vẫn vừa). Danh sách con = các số chưa dùng, tăng dần."
+      - "r = K − 1; với i = N..1: idx = r / gt[i − 1], in con[idx], xóa nó, r %= gt[i − 1]."
+      - "Thứ tự của P: stt = 1; với mỗi i, cộng (số các số chưa dùng nhỏ hơn Pᵢ) · gt[N − i]."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm theo giai thừa: O(N²).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Đây là một song ánh giữa các số 0..N! − 1 và các hoán vị. Ý tưởng "đếm số cấu hình bắt đầu bằng mỗi lựa chọn rồi nhảy qua cả khối" còn dùng được cho xâu nhị phân thứ K của bài Dãy đèn tiết kiệm không?
