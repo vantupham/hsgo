@@ -1,0 +1,86 @@
+id: doandaik
+title: Đoạn dài nhất chia hết cho K
+summary: "Hai tiền tố cùng số dư cho một đoạn chia hết cho K; lưu vị trí ĐẦU TIÊN của mỗi số dư (first[0] = 0) để có đoạn dài nhất. Chuẩn hóa số dư âm. O(N + K)."
+topics: [tien-to, so-hoc]
+level: Chuẩn HSG
+files: { input: DOANDAIK.INP, output: DOANDAIK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 5
+      3 -1 4 -6 2 7
+    out: |
+      4
+    note: "Đoạn 3 −1 4 −6 có tổng 0. Không đoạn nào dài 5 hoặc 6 có tổng chia hết cho 5."
+  - in: |
+      3 3
+      -2 3 3
+    out: |
+      2
+    note: "Đoạn 3 3 có tổng 6. Tiền tố −2 và 1 có cùng số dư 1 khi chia cho 3."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-am.cpp: { fail: [sub1, sub2] }
+  loi-cuoi.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 3, lãi 5 ngày: 2 −2 1 1 5. Đoạn dài nhất có tổng chia hết cho 3 dài bao nhiêu?
+    answer: "3"
+    verify: { input: "5 3\n2 -2 1 1 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi đoạn.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định l, kéo dài r và cộng dồn s; s % K == 0 đúng cả khi s âm."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn: O(N²).
+
+  - id: ghep-y
+    type: choice
+    title: Ghép hai ý đã học
+    prompt: |
+      Bài này ghép ý của Đoạn chia hết cho K (cùng số dư) và Đoạn cân bằng (vị trí đầu tiên). Với mỗi i, nên dùng j nào?
+    choices: ["j nhỏ nhất (kể cả 0) có ((p[j] % K) + K) % K bằng số dư của p[i]", "j lớn nhất nhỏ hơn i có cùng số dư", "j nhỏ nhất có p[j] = p[i]", "j nhỏ nhất có p[j] % K = p[i] % K, không cần chuẩn hóa"]
+    answer: 0
+    explain: "Đoạn (j, i] chia hết cho K ⇔ hai tiền tố cùng số dư (không cần bằng nhau). j càng nhỏ đoạn càng dài, nên chỉ nhớ vị trí đầu tiên mỗi số dư. Số dư phải chuẩn hóa: −2 % 3 = −2 trong C++, nhưng −2 và 1 cùng số dư 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, K ≤ 10⁶. Mảng vị trí đầu tiên theo số dư.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "first[0..K − 1] = −1, rồi first[0] = 0."
+      - "p = ((p + a[i]) % K + K) % K; nếu first[p] < 0 thì ghi i, ngược lại cập nhật i − first[p]."
+    solution:
+      file: full.cpp
+      text: |
+        Số dư tiền tố + vị trí đầu tiên: O(N + K).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Đây là bài cuối của chủ đề. Liệt kê các dạng "tiền tố + một mảng/bảng phụ" bạn đã gặp (đếm, vị trí đầu tiên, min tiền tố…) và câu hỏi mỗi dạng trả lời được.

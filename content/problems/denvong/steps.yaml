@@ -1,0 +1,82 @@
+id: denvong
+title: Đèn sân khấu vòng tròn
+summary: "Mảng hiệu trên vòng tròn: đoạn vòng (l > r) tách thành [l, N] và [1, r], mỗi đoạn ghi +1 ở đầu, −1 sau cuối. O(N + M)."
+topics: [tien-to]
+level: Nền tảng
+files: { input: DENVONG.INP, output: DENVONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8 3
+      7 2
+      2 4
+      5 5
+    out: |
+      1 2
+    note: "Máy 1 chiếu các đèn 7, 8, 1, 2. Chỉ đèn 6 tối; đèn 2 được hai máy chiếu."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-vong.cpp: { fail: [sub1, sub2] }
+  loi-thieu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, hai máy (5, 1) và (1, 3). Ghi kết quả đúng như file output (hai số cách nhau một dấu cách).
+    answer: "1 2"
+    verify: { input: "6 2\n5 1\n1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 2000. Mô phỏng từng máy.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đi từ đèn l, mỗi bước sang đèn i % N + 1, tăng đèn hiện tại, dừng sau khi đã tăng đèn r."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng: O(N · M).
+
+  - id: tach-doan
+    type: choice
+    title: Đoạn vòng
+    prompt: |
+      Máy chiếu (l, r) với l > r. Ghi vào mảng hiệu thế nào?
+    choices: ["Tách thành hai đoạn [l, N] và [1, r], mỗi đoạn một cặp +1 / −1", "Đổi chỗ thành đoạn [r, l]", "Chỉ ghi đoạn [l, N]", "d[l]++ và d[r + 1]−− như bình thường"]
+    answer: 0
+    explain: "Đi theo chiều kim đồng hồ từ l > r là đi hết l..N rồi quay về 1..r. Đổi chỗ thành [r, l] là chiếu phần đèn KHÁC (phần bên trong). Ghi d[l]++, d[r + 1]−− với l > r thì −1 đứng trước +1 — sai hoàn toàn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, M ≤ 2·10⁵. Mảng hiệu.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết một hàm them(l, r): d[l]++, d[r + 1]−−. Đoạn vòng gọi them(l, N) và them(1, r)."
+      - "Tiền tố của d cho số máy chiếu từng đèn; đếm đèn bằng 0 và tìm giá trị lớn nhất trong cùng vòng lặp."
+    solution:
+      file: full.cpp
+      text: |
+        Mảng hiệu, tách đoạn vòng: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Bàn tròn xử lý vòng tròn bằng cách nhân đôi dãy; bài này tách đoạn. Có thể dùng cách nhân đôi (mảng hiệu độ dài 2N) ở đây không? Khi đó số máy chiếu vào đèn i được tính từ những ô nào?

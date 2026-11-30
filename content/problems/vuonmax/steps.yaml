@@ -1,0 +1,90 @@
+id: vuonmax
+title: Mảnh vườn lợi nhất
+summary: "Cố định hàng trên và hàng dưới, nén mỗi cột thành tổng (tiền tố theo cột); bài thành đoạn con tổng lớn nhất trên N cột, giải bằng min tiền tố. O(M² · N)."
+topics: [tien-to]
+level: Nâng cao
+files: { input: VUONMAX.INP, output: VUONMAX.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      1 -2 3 -1
+      -4 5 6 -2
+      2 -1 -3 4
+    out: |
+      12
+    note: "Mảnh hàng 1–2, cột 2–3: −2 + 3 + 5 + 6 = 12."
+  - in: |
+      2 2
+      -3 -1
+      -4 -2
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-rong.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Vườn 2 × 3 gồm hai hàng `2 −5 3` và `4 −1 1`. Tổng lợi nhuận lớn nhất của một mảnh hình chữ nhật là bao nhiêu?
+    answer: "6"
+    verify: { input: "2 3\n2 -5 3\n4 -1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M, N ≤ 50. Tiền tố 2D, thử mọi hình chữ nhật.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxMN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Bốn vòng lặp chọn (x₁, x₂, y₁, y₂); tổng mỗi mảnh lấy bằng công thức tiền tố 2D của bài Thu hoạch ruộng."
+      - "Đáp án có thể âm: khởi tạo bằng LLONG_MIN."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tiền tố 2D + thử mọi mảnh: O(M² · N²).
+
+  - id: nen-cot
+    type: choice
+    title: Đưa về bài một chiều
+    prompt: |
+      Cố định hàng trên t và hàng dưới b. Gọi s[j] là tổng cột j từ hàng t đến b. Mảnh tốt nhất giữa hai hàng này là gì?
+    choices: ["Đoạn con liên tiếp tổng lớn nhất của dãy s[1..N]", "Cột có s[j] lớn nhất", "Tổng mọi s[j] dương", "Cả dãy s[1..N]"]
+    answer: 0
+    explain: "Mảnh từ hàng t đến b, cột l đến r có tổng s[l] + … + s[r]. Vậy mỗi cặp (t, b) là một bài Chuỗi ngày lãi nhất trên N cột — O(N) với min tiền tố. Có M(M + 1)/2 cặp hàng, mỗi s[j] lấy O(1) từ tiền tố theo cột: tổng O(M² · N). Tổng các s[j] dương không phải một đoạn liên tiếp."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** M, N ≤ 600. Thử mọi mảnh tới 3.2·10¹⁰ hình chữ nhật.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "C[i][j] = tổng cột j từ hàng 1 đến i; s[j] = C[b][j] − C[t − 1][j]."
+      - "Với mỗi cặp (t, b): p = 0, mn = 0; đi j: p += s[j]; best = max(best, p − mn); rồi mn = min(mn, p)."
+      - "Tổng tới 3.6·10¹¹: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Nén theo cặp hàng + min tiền tố: O(M² · N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu M = 10 nhưng N = 10⁵, nên cố định cặp hàng hay cặp cột? Tổng quát: cách "cố định hai biên, nén thành một chiều" còn dùng được cho bài nào khác bạn đã gặp?

@@ -1,0 +1,87 @@
+id: buocnhay
+title: Tổng bước nhảy
+summary: "Tiền tố theo bước P[k][i] = a[i] + P[k][i − k] cho k = 1..10; viên cuối là r − (r − l) % k, đáp án P[k][last] − P[k][l − k]. O(10·N + Q)."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: BUOCNHAY.INP, output: BUOCNHAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8 4
+      3 -1 4 1 -5 9 2 6
+      2 8 3
+      1 8 2
+      5 6 4
+      3 7 1
+    out: |
+      0
+      4
+      -5
+      11
+    note: "Câu 1: viên 2, 5, 8 → −1 − 5 + 6 = 0. Câu 3: nhảy 4 từ viên 5 đã vượt viên 6, chỉ đáp viên 5."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cuoi.cpp: { fail: [sub1, sub2] }
+  loi-tru.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Điểm các viên: 1 2 3 4 5 6. Câu hỏi l = 2, r = 6, k = 2. Tổng điểm là bao nhiêu?
+    answer: "12"
+    verify: { input: "6 1\n1 2 3 4 5 6\n2 6 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000. Mô phỏng các bước nhảy.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "for (i = l; i ≤ r; i += k) cộng a[i]. Tổng có thể âm và tới 2·10¹²: long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng: O((r − l)/k) mỗi câu hỏi.
+
+  - id: chuoi
+    type: choice
+    title: Tiền tố theo bước
+    prompt: |
+      P[k][i] = a[i] + a[i − k] + a[i − 2k] + … (tới khi chỉ số ≤ 0). Với l, r, k, viên cuối chú ếch đáp xuống là last = r − (r − l) % k. Đáp án là gì?
+    choices: ["P[k][last] − P[k][l − k] (coi P[k][j] = 0 khi j ≤ 0)", "P[k][r] − P[k][l − k]", "P[k][last] − P[k][l − 1]", "P[1][r] − P[1][l − 1]"]
+    answer: 0
+    explain: "P[k][last] cộng mọi viên cùng chuỗi với l từ đầu tới last; P[k][l − k] là phần của chuỗi đó nằm trước l. r hay l − 1 thường thuộc chuỗi khác (số dư khác khi chia cho k), nên trừ hay lấy chúng là cộng nhầm viên."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵. Mô phỏng với k = 1 và đoạn dài tốn tới 4·10¹⁰ bước. Lập sẵn 10 mảng tiền tố.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng toàn cục long long P[11][200001] (khoảng 18 MB). P[k][i] = a[i] + (i > k ? P[k][i − k] : 0)."
+      - "last = r − (r − l) % k; đáp án = P[k][last] − (l > k ? P[k][l − k] : 0)."
+    solution:
+      file: full.cpp
+      text: |
+        10 mảng tiền tố theo bước: O(10 · N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu k có thể tới N thì không lập được N mảng tiền tố. Nhưng khi k lớn, mỗi câu hỏi mô phỏng chỉ tốn N/k bước. Bạn có thể chọn một ngưỡng S để kết hợp hai cách (k ≤ S dùng tiền tố, k > S mô phỏng) không? Chọn S thế nào?

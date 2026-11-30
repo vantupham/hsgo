@@ -1,0 +1,84 @@
+id: nhieuloai
+title: Cửa sổ nhiều loại nhất
+summary: "Cửa sổ trượt độ dài K với mảng đếm: thêm a[i], bỏ a[i − K] (phần tử vừa rơi khỏi cửa sổ), cập nhật số loại khi cnt đổi giữa 0 và 1. O(N)."
+topics: [tien-to]
+level: Nền tảng
+files: { input: NHIEULOAI.INP, output: NHIEULOAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8 3
+      1 2 1 1 3 4 4 2
+    out: |
+      3
+    note: "Nhóm 1 3 4 (món 4–6) có 3 loại."
+  - in: |
+      4 4
+      5 5 5 5
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 3, băng chuyền 1 2 1 3. Nhóm 3 món liên tiếp nhiều loại nhất có bao nhiêu loại?
+    answer: "3"
+    verify: { input: "4 3\n1 2 1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Đếm lại từng nhóm.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng đánh dấu cnt[1..10⁶]; đếm số loại trong nhóm rồi xóa đúng các ô vừa dùng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm lại từng nhóm: O(N · K).
+
+  - id: phan-tu-ra
+    type: choice
+    title: Phần tử nào rời cửa sổ
+    prompt: |
+      Cửa sổ sau khi thêm a[i] là [i − K + 1, i] (đánh số từ 0). Phần tử nào vừa rời khỏi cửa sổ?
+    choices: ["a[i − K]", "a[i − K + 1]", "a[i − 1]", "a[K]"]
+    answer: 0
+    explain: "Cửa sổ trước đó là [i − K, i − 1]; sau khi thêm a[i], đầu trái tiến lên i − K + 1, nên a[i − K] rời đi. a[i − K + 1] vẫn còn trong cửa sổ — bỏ nó là đếm sai, như ví dụ 1 2 1 3."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Cửa sổ trượt.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Thêm a[i]: nếu cnt[a[i]] trước đó là 0 thì khac++."
+      - "Khi i ≥ K: giảm cnt[a[i − K]], nếu về 0 thì khac−−. Từ i = K − 1 trở đi mới cập nhật đáp án."
+    solution:
+      file: full.cpp
+      text: |
+        Cửa sổ trượt + mảng đếm: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này (cửa sổ độ dài cố định) với bài Đoạn ít loại hàng (cửa sổ co giãn). Con trỏ trái di chuyển theo quy tắc nào trong mỗi bài?

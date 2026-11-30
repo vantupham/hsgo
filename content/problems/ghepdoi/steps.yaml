@@ -1,0 +1,88 @@
+id: ghepdoi
+title: Ghép đôi ăn ý
+summary: "Sắp xếp hai dãy; với a[i] tăng dần, các b trong [a[i] − D, a[i] + D] là một cửa sổ [lo, hi) có hai đầu chỉ tiến. Cộng hi − lo. O(N log N + M log M)."
+topics: [tien-to, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: GHEPDOI.INP, output: GHEPDOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 3 2
+      175 160 170 165
+      180 163 172
+    out: |
+      2
+    note: "Hai cặp: (170, 172) và (165, 163)."
+  - in: |
+      3 3 0
+      160 160 170
+      160 170 170
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-sap.cpp: { fail: [sub1, sub2] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      D = 0, nam cao 160 160 170, nữ cao 160 170 170. Có bao nhiêu cặp ăn ý?
+    answer: "4"
+    verify: { input: "3 3 0\n160 160 170\n160 170 170\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 2000. Thử mọi cặp.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp, đếm khi llabs(a[i] − b[j]) ≤ D."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N · M).
+
+  - id: cua-so
+    type: choice
+    title: Cửa sổ trên dãy b
+    prompt: |
+      Hai dãy đã sắp xếp tăng dần. Khi chuyển từ a[i] sang a[i + 1] ≥ a[i], cửa sổ các b ăn ý [lo, hi) thay đổi thế nào?
+    choices: ["Cả lo và hi chỉ có thể tiến lên (hoặc đứng yên)", "lo tiến, hi lùi", "Phải tìm lại từ đầu dãy b", "lo lùi, hi tiến"]
+    answer: 0
+    explain: "Đoạn [a − D, a + D] dịch sang phải khi a tăng, nên cả đầu trái và đầu phải của cửa sổ trên dãy b đã sắp xếp chỉ tiến. Mỗi con trỏ đi tối đa M bước cho cả bài. Không sắp xếp thì tính đơn điệu này mất — như ví dụ 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, M ≤ 3·10⁵. Thử mọi cặp tới 9·10¹⁰ phép so sánh.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp a và b. lo = hi = 0."
+      - "Với mỗi a[i]: while (lo < M và b[lo] < a[i] − D) lo++; while (hi < M và b[hi] ≤ a[i] + D) hi++; cộng hi − lo."
+      - "D = 10⁹ thì mọi cặp đều ăn ý: N · M = 9·10¹⁰ — long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + cửa sổ hai con trỏ: O(N log N + M log M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cách khác: với mỗi a[i] dùng lower_bound và upper_bound trên b. Độ phức tạp là bao nhiêu? Khi nào nên chọn hai con trỏ, khi nào chọn tìm kiếm nhị phân?
