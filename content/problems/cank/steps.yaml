@@ -1,0 +1,93 @@
+id: cank
+title: Căn bậc k nguyên
+summary: Tìm kiếm nhị phân trên kết quả vì "rᵏ ≤ N" đơn điệu theo r; kiểm tra bằng phép nhân có chặn để không tràn, không dùng pow của số thực.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: CANK.INP, output: CANK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      30 3
+      1 60
+      64 6
+    out: |
+      3
+      1
+      2
+  - in: |
+      3
+      1000000000000000000 3
+      999999999999999999 2
+      1000000000000000000 60
+    out: |
+      1000000
+      999999999
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-pow.cpp: { fail: [sub2] }
+  loi-tran.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 63, k = 2. Kết quả là bao nhiêu?
+    answer: "7"
+    verify: { input: "1\n63 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Thử r = 1, 2, 3, …
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tăng r chừng nào (r + 1)ᵏ ≤ N. Tính lũy thừa bằng vòng lặp và dừng sớm khi tích đã vượt N."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử dần: r không quá 1000.
+
+  - id: don-dieu
+    type: choice
+    title: Tìm kiếm nhị phân trên kết quả
+    prompt: |
+      Vì sao có thể tìm kiếm nhị phân để tìm r lớn nhất với rᵏ ≤ N?
+    choices: ["Vì điều kiện rᵏ ≤ N đúng với mọi r nhỏ và sai với mọi r lớn: có một ranh giới duy nhất", "Vì dãy 1, 2, …, 10⁹ đã được sắp xếp", "Vì k nhỏ", "Vì N là số nguyên"]
+    answer: 0
+    explain: "Tìm kiếm nhị phân không cần một mảng: chỉ cần một điều kiện đơn điệu (đúng, đúng, …, đúng, sai, …, sai). Ta giữ lo luôn đúng, hi là cận trên, mỗi bước thử mid = lo + (hi − lo + 1)/2 và thu hẹp nửa còn lại. Khoảng 30 bước cho 10⁹."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸, k ≤ 60. Tìm kiếm nhị phân r trong [1, 10⁹].
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm khongVuot(r, k, N): nhân dần t = t · r, nhưng trước mỗi lần nhân kiểm tra t > N / r thì trả về false ngay (không bao giờ tràn)."
+      - "Giữ lo luôn thỏa (lo = 1), hi = 10⁹; mid = lo + (hi − lo + 1)/2 (làm tròn lên để vòng lặp không đứng yên)."
+      - "Đừng dùng pow(N, 1.0/k): sai số làm 10¹⁸ với k = 3 thành 999999."
+    solution:
+      file: full.cpp
+      text: |
+        Tìm kiếm nhị phân + phép nhân có chặn: O(Q · 30 · k).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Đếm số chính phương lấy căn bằng sqrt rồi chỉnh lại; bài này tìm kiếm nhị phân. Hai cách khác nhau ở đâu? Cách nào dễ dùng lại cho căn bậc k bất kỳ?

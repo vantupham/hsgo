@@ -1,0 +1,87 @@
+id: demdoan
+title: Đếm trong đoạn giá trị
+summary: Sắp xếp một lần, rồi mỗi câu hỏi là upper_bound(R) − lower_bound(L); phân biệt "≥" và ">" ở hai đầu mút.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: DEMDOAN.INP, output: DEMDOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 4
+      5 1 3 3 9 -2
+      3 3
+      0 5
+      -10 10
+      6 8
+    out: |
+      2
+      4
+      6
+      0
+    note: "Sau khi sắp xếp: −2 1 3 3 5 9. Đoạn [0, 5] chứa 1, 3, 3, 5."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bien.cpp: { fail: [sub1] }
+  loi-chua-sap.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 4 4 4 7 1, câu hỏi L = 4, R = 7. Kết quả là bao nhiêu?
+    answer: "4"
+    verify: { input: "5 1\n4 4 4 7 1\n4 7\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 1000. Duyệt cả dãy cho mỗi câu hỏi.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm các phần tử x với L ≤ x ≤ R."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt: O(N · Q). Lời giải trâu để đối chiếu.
+
+  - id: hai-dau
+    type: choice
+    title: Hai đầu mút
+    prompt: |
+      Dãy đã sắp xếp −2 1 3 3 5 9 (chỉ số từ 0). lower_bound(3) trỏ tới chỉ số 2, upper_bound(3) trỏ tới chỉ số 4. Số phần tử thuộc [L, R] là:
+    choices: ["upper_bound(R) − lower_bound(L)", "lower_bound(R) − lower_bound(L)", "upper_bound(R) − upper_bound(L)", "upper_bound(R) − lower_bound(L) + 1"]
+    answer: 0
+    explain: "lower_bound(x) là vị trí đầu tiên có giá trị ≥ x, upper_bound(x) là vị trí đầu tiên có giá trị > x. Các phần tử trong [L, R] chiếm đúng các vị trí từ lower_bound(L) tới trước upper_bound(R). Với L = R = 3: 4 − 2 = 2 phần tử. Dùng lower_bound(R) thì mất các phần tử bằng R."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵. Sắp xếp rồi tìm kiếm nhị phân.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "sort(a.begin(), a.end()) một lần trước khi trả lời câu hỏi."
+      - "upper_bound(a.begin(), a.end(), R) − lower_bound(a.begin(), a.end(), L) là số phần tử cần đếm."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + tìm kiếm nhị phân: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu không dùng thư viện, bạn sẽ tự viết hàm "vị trí đầu tiên có giá trị ≥ x" như thế nào? Điều kiện dừng của vòng lặp nhị phân là gì?

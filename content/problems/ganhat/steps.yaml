@@ -1,0 +1,90 @@
+id: ganhat
+title: Hai trạm gần nhất
+summary: Sau khi sắp xếp, cặp gần nhất luôn kề nhau; riêng khoảng cách 0 thì một nhóm c trạm trùng nhau cho c·(c − 1)/2 cặp.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: GANHAT.INP, output: GANHAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      7 1 4 10 13
+    out: |
+      3 4
+  - in: |
+      4
+      5 5 5 2
+    out: |
+      0 3
+    note: "Ba trạm cùng ở vị trí 5 tạo thành 3 cặp có khoảng cách 0."
+  - in: |
+      2
+      -1000000000 1000000000
+    out: |
+      2000000000 1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-ke-nhau.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các trạm ở 4, 4, 9, 4, 6. Viết dòng kết quả (hai số cách nhau một dấu cách).
+    answer: "0 3"
+    verify: { input: "5\n4 4 9 4 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000. Xét mọi cặp.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Gặp khoảng cách nhỏ hơn thì cập nhật và đặt lại bộ đếm về 1; bằng thì tăng bộ đếm."
+      - "Hiệu tới 2·10⁹, sát giới hạn int (khoảng 2.147·10⁹): dùng long long cho chắc."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi cặp: O(N²). Lời giải trâu để đối chiếu.
+
+  - id: ke-nhau
+    type: choice
+    title: Chỉ cần xét cặp kề nhau?
+    prompt: |
+      Dãy đã sắp xếp. Vì sao khoảng cách nhỏ nhất luôn đạt ở một cặp kề nhau?
+    choices: ["Với x ≤ y ≤ z, z − x = (y − x) + (z − y) không nhỏ hơn hai khoảng kề", "Vì sắp xếp làm các khoảng bằng nhau", "Chỉ đúng khi không có trạm trùng", "Không đúng, phải xét mọi cặp"]
+    answer: 0
+    explain: "Nên d = min các hiệu kề. Khi d > 0, cặp (x, z) không kề có z − x ≥ 2d > d, nên mọi cặp đạt d đều kề. Khi d = 0 thì khác: ba trạm cùng vị trí có 3 cặp nhưng chỉ 2 cặp kề — phải đếm theo nhóm: c · (c − 1) / 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Sắp xếp rồi xét các cặp kề nhau.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "d = min(x[i + 1] − x[i]). Nếu d > 0: đếm các i có x[i + 1] − x[i] = d."
+      - "Nếu d = 0: đi qua từng nhóm giá trị bằng nhau, nhóm c phần tử cộng c · (c − 1) / 2 (long long)."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + quét: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trường hợp d = 0 chỉ lộ ra khi có ít nhất ba trạm trùng nhau. Lời giải trâu ở subtask 1 đã giúp bạn thấy điều đó chưa? Bạn đã thử những bộ dữ liệu nhỏ nào?

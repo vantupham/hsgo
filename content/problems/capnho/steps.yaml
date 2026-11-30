@@ -1,0 +1,80 @@
+id: capnho
+title: Cặp có tổng không vượt K
+summary: Sắp xếp không làm đổi số cặp; với mỗi i, đếm các j > i có a[j] ≤ K − a[i] bằng upper_bound trên phần bên phải. Số cặp tới 1.25·10¹¹.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: CAPNHO.INP, output: CAPNHO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      1 5 3 2 4
+    out: |
+      6
+    note: "Các cặp giá trị: (1, 2), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4)."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-ca-mang.cpp: { fail: [sub1] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, K = 0, dãy −1 −1 2 0. Có bao nhiêu cặp?
+    answer: "3"
+    verify: { input: "4 0\n-1 -1 2 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000. Xét mọi cặp i < j.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp, j bắt đầu từ i + 1 để không đếm (i, i) và không đếm một cặp hai lần."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi cặp: O(N²). Lời giải trâu để đối chiếu.
+
+  - id: sap-xep-duoc
+    type: choice
+    title: Sắp xếp có làm sai số cặp?
+    prompt: |
+      Điều kiện i < j gắn với chỉ số. Sau khi sắp xếp dãy, số cặp có tổng ≤ K có thay đổi không?
+    choices: ["Không: số cặp chỉ phụ thuộc tập các giá trị, sắp xếp chỉ đổi tên chỉ số", "Có, vì i < j bị thay đổi", "Chỉ không đổi khi các giá trị khác nhau", "Có, trừ khi K ≥ 0"]
+    answer: 0
+    explain: "Một cặp chỉ số {i, j} ứng với hai phần tử; sắp xếp là một hoán vị chỉ số nên các cặp phần tử được giữ nguyên. Sau khi sắp xếp, với mỗi i, các j > i có a[j] ≤ K − a[i] là một đoạn liền nhau: tìm bằng upper_bound."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵. Sắp xếp rồi tìm kiếm nhị phân cho mỗi i.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi i: số j hợp lệ = upper_bound(a + i + 1, a + N, K − a[i]) − (a + i + 1). Chỉ tìm bên phải i."
+      - "Số cặp tới N(N − 1)/2 ≈ 1.25·10¹¹: biến đếm long long. K − a[i] tới 3·10⁹ cũng cần long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + tìm kiếm nhị phân: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi i tăng, a[i] tăng nên K − a[i] giảm: vị trí upper_bound chỉ lùi dần. Bạn có thể bỏ tìm kiếm nhị phân và dùng hai con trỏ (chủ đề 7) để đạt O(N) sau khi sắp xếp không?

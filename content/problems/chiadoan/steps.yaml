@@ -1,0 +1,88 @@
+id: chiadoan
+title: Chia việc
+summary: Tìm kiếm nhị phân trên đáp án X, kiểm tra "chia được với mọi người ≤ X" bằng tham lam; cận dưới phải là việc dài nhất.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: CHIADOAN.INP, output: CHIADOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 2
+      7 2 5 10 8
+    out: |
+      18
+    note: "(7 2 5) và (10 8): 14 và 18 phút."
+  - in: |
+      5 3
+      1 1 100 1 1
+    out: |
+      100
+    note: "Việc dài 100 phút không chia nhỏ được."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-can-duoi.cpp: { fail: [sub1] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, K = 1, các việc dài 5 5 5. Kết quả là bao nhiêu?
+    answer: "15"
+    verify: { input: "3 1\n5 5 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 100, aᵢ ≤ 100. Thử lần lượt từng X.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Với một X cho trước, đếm số người cần: đi từ đầu, cho người hiện tại nhận thêm việc chừng nào tổng còn ≤ X, nếu không thì gọi người mới."
+      - "Thử X từ việc dài nhất trở lên; X đầu tiên cần ≤ K người là đáp án (tổng không quá 10⁴)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng X: O(tổng · N).
+
+  - id: don-dieu
+    type: choice
+    title: Vì sao tìm kiếm nhị phân được?
+    prompt: |
+      Gọi duDuoc(X) là "chia được cho ≤ K người mà ai cũng làm ≤ X phút". Tính chất nào cho phép tìm kiếm nhị phân trên X?
+    choices: ["duDuoc(X) đúng thì duDuoc(X + 1) cũng đúng", "duDuoc(X) đúng với X chẵn", "Dãy aᵢ đã sắp xếp", "K nhỏ hơn N"]
+    answer: 0
+    explain: "Cách chia dùng được với X thì cũng dùng được với X lớn hơn. Các giá trị X đi theo mẫu sai, …, sai, đúng, …, đúng; tìm vị trí đúng đầu tiên trong khoảng [max aᵢ, Σaᵢ] chỉ cần khoảng 50 lần kiểm tra."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, aᵢ ≤ 10⁹. Tìm kiếm nhị phân X trong [max aᵢ, Σaᵢ].
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "lo = max aᵢ, hi = Σaᵢ. Khi lo < hi: mid = lo + (hi − lo)/2; nếu duDuoc(mid) thì hi = mid, ngược lại lo = mid + 1."
+      - "Bắt đầu từ lo = 1 thì hàm tham lam phải xử lý việc dài hơn X (không giao được cho ai): dễ sai. Cận dưới max aᵢ tránh được chuyện đó."
+      - "Σaᵢ tới 2·10¹⁴: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Nhị phân trên đáp án + kiểm tra tham lam: O(N log Σa).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      "Tìm giá trị lớn nhất nhỏ nhất" thường đổi được thành "với X cho trước, có làm được không?". Bạn còn nhận ra dạng này ở bài nào khác chưa?

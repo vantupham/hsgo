@@ -1,0 +1,88 @@
+id: bangnhank
+title: Số thứ k trong bảng nhân
+summary: "Tìm kiếm nhị phân trên giá trị x: đếm số ô ≤ x bằng Σ min(M, ⌊x/i⌋); đáp án là x nhỏ nhất có số đếm ≥ k."
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: BANGNHANK.INP, output: BANGNHANK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      3 3 5
+      3 3 9
+    out: |
+      3
+      9
+    note: "Dãy 1 2 2 3 3 4 6 6 9: số thứ 5 là 3, số thứ 9 là 9."
+  - in: |
+      1
+      500000 1000000000 250000000000000
+    out: |
+      93341396844064
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-nho-hon.cpp: { fail: [sub1] }
+  loi-khong-chan.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bảng 2 × 5. Số thứ 4 trong dãy đã sắp xếp là bao nhiêu?
+    answer: "3"
+    verify: { input: "1\n2 5 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000. Liệt kê cả bảng.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Tối đa 10⁶ số: đưa vào một vector rồi sort (hoặc nth_element), lấy phần tử thứ k − 1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Liệt kê + nth_element: O(N · M).
+
+  - id: dem
+    type: choice
+    title: Đếm số ô ≤ x
+    prompt: |
+      Hàng i của bảng là i, 2i, 3i, …, M·i. Số ô trong hàng i có giá trị ≤ x là:
+    choices: ["min(M, ⌊x / i⌋)", "⌊x / i⌋", "min(M, x − i)", "⌊x / M⌋"]
+    answer: 0
+    explain: "Các bội của i không vượt x là i, 2i, …, ⌊x/i⌋·i, nhưng hàng chỉ có M ô nên phải chặn bởi M. Tổng theo mọi hàng cho dem(x), không giảm theo x. Đáp án là x nhỏ nhất có dem(x) ≥ k."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵, M ≤ 10⁹ (bảng tới 5·10¹⁴ ô). Tìm kiếm nhị phân trên giá trị.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "lo = 1, hi = N · M. Khi lo < hi: mid = lo + (hi − lo)/2; nếu dem(mid) ≥ k thì hi = mid, ngược lại lo = mid + 1."
+      - "Đếm số ô ≤ x, không phải < x: dùng ⌊x / i⌋, chặn bởi M."
+      - "Vì sao x tìm được chắc chắn có trong bảng? Nếu không thì dem(x − 1) = dem(x) ≥ k, trái với x nhỏ nhất."
+    solution:
+      file: full.cpp
+      text: |
+        Nhị phân trên giá trị: O(N · log(N · M)) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Chia việc tìm kiếm nhị phân trên đáp án với hàm kiểm tra tham lam; bài này với hàm đếm. Hãy mô tả khuôn chung của hai bài: cần chứng minh điều gì trước khi dùng tìm kiếm nhị phân?
