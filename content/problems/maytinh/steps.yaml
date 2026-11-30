@@ -1,0 +1,95 @@
+id: maytinh
+title: Máy tính bỏ túi
+summary: "Hai ngăn xếp (giá trị, toán tử): gặp toán tử thì thực hiện các toán tử ở đỉnh có độ ưu tiên ≥ nó (≥ để cùng mức tính từ trái sang phải), '(' đẩy vào, ')' thực hiện tới '('. Không đệ quy nên ngoặc lồng sâu vẫn chạy; lấy modulo, phép trừ cộng thêm MOD."
+topics: [ngan-xep-hang-doi, xau]
+level: Chuẩn HSG
+files: { input: MAYTINH.INP, output: MAYTINH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8-3-2
+    out: |
+      3
+  - in: |
+      2+3*4-5
+    out: |
+      9
+  - in: |
+      (1+2)*(3-10)
+    out: |
+      999999986
+    note: "Kết quả −21; số dư không âm khi chia cho 10⁹ + 7 là 10⁹ + 7 − 21."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-phaitrai.cpp: { fail: [sub1, sub2] }
+  loi-uutien.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Máy in ra gì với biểu thức `10-2*3-(4-1)`?
+    answer: "1"
+    verify: { input: "10-2*3-(4-1)\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** không có ngoặc.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--khongngoac"]
+    time_limit_ms: 1000
+    hints:
+      - "Tách biểu thức thành các hạng tử nối bằng + và −; mỗi hạng tử là tích các số nối bằng *."
+      - "Giữ tích của hạng tử đang đọc và dấu của nó; gặp + hoặc − (hoặc hết xâu) thì cộng/trừ hạng tử vào tổng. Lấy modulo sau mỗi phép, trừ thì cộng thêm MOD."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tính theo hạng tử: O(độ dài).
+
+  - id: hai-ngan-xep
+    type: choice
+    title: Khi nào tính toán tử ở đỉnh?
+    prompt: |
+      Dùng hai ngăn xếp: giá trị và toán tử. Đọc tới toán tử o. Với toán tử p ở đỉnh ngăn xếp toán tử, khi nào phải thực hiện p ngay?
+    choices:
+      - "Khi p có độ ưu tiên LỚN HƠN HOẶC BẰNG o (p ≠ '(')"
+      - "Khi p có độ ưu tiên lớn hơn hẳn o"
+      - "Khi p có độ ưu tiên nhỏ hơn o"
+      - "Không bao giờ, chỉ tính khi hết biểu thức"
+    answer: 0
+    explain: "Ưu tiên lớn hơn: phép nhân trước phép cộng. Bằng nhau: phép đứng TRƯỚC phải tính trước (trái sang phải) — với \"8-3-2\", lúc đọc dấu trừ thứ hai phải tính 8 − 3 trước. Chỉ tính khi lớn hơn hẳn sẽ ra 8 − (3 − 2) = 7."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** có ngoặc, có thể lồng sâu tới 1,5·10⁵ tầng.
+
+      Lưu ý: trên trình duyệt, đệ quy sâu quá khoảng 7.000 tầng sẽ tràn ngăn xếp — cách tính đệ quy theo ngoặc không dùng được.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Số: đọc hết các chữ số liên tiếp, lấy modulo, đẩy vào ngăn xếp giá trị. '(': đẩy vào ngăn xếp toán tử."
+      - "')': thực hiện toán tử ở đỉnh cho tới khi gặp '(' rồi bỏ '('. Toán tử o: thực hiện đỉnh trong khi đỉnh ≠ '(' và ưu tiên(đỉnh) ≥ ưu tiên(o); rồi đẩy o."
+      - "Hết xâu: thực hiện hết các toán tử còn lại. Trừ theo modulo: (a − b + MOD) % MOD."
+    solution:
+      file: full.cpp
+      text: |
+        Hai ngăn xếp (thuật toán của Dijkstra): O(độ dài), không đệ quy.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thêm phép lũy thừa ^ (ưu tiên cao nhất, tính từ PHẢI sang trái: 2^3^2 = 2^9), bạn sửa điều kiện "thực hiện đỉnh" thế nào?

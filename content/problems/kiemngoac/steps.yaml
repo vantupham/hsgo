@@ -1,0 +1,97 @@
+id: kiemngoac
+title: Kiểm tra dấu ngoặc
+summary: "Ngăn xếp lưu vị trí các ngoặc mở chưa đóng: ngoặc đóng phải khớp loại với đỉnh; hết xâu còn ngoặc mở thì lỗi ở đáy ngăn xếp (ngoặc mở sớm nhất). Ba biến đếm riêng không phát hiện được \"([)]\"."
+topics: [ngan-xep-hang-doi]
+level: Nền tảng
+files: { input: KIEMNGOAC.INP, output: KIEMNGOAC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      ([]{})
+    out: |
+      0
+  - in: |
+      ([)]
+    out: |
+      3
+    note: "Ngoặc ) ở vị trí 3 gặp ngoặc mở gần nhất đang chờ là [ — khác loại."
+  - in: |
+      (()[
+    out: |
+      1
+    note: "Còn hai ngoặc mở chưa đóng ở vị trí 1 và 4; báo vị trí sớm nhất."
+  - in: |
+      (()))(
+    out: |
+      5
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dem.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dinh.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `{[]}]`. In ra số nào?
+    answer: "5"
+    verify: { input: "{[]}]\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** S chỉ có `(` và `)`.
+    samples: [4]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--tron"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ danh sách vị trí các ngoặc mở chưa đóng. Gặp `(`: thêm vị trí. Gặp `)`: danh sách rỗng thì báo lỗi tại đây, ngược lại bỏ phần tử cuối."
+      - "Hết xâu mà danh sách còn phần tử: báo phần tử ĐẦU danh sách (ngoặc mở sớm nhất)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Ngăn xếp vị trí: O(N).
+
+  - id: ba-loai
+    type: choice
+    title: Ba loại ngoặc
+    prompt: |
+      Với ba loại ngoặc, có thể dùng ba biến đếm riêng (mỗi loại một biến) không?
+    choices:
+      - "Không: \"([)]\" có số ngoặc mở, đóng của từng loại đều khớp nhưng vẫn sai; phải so ngoặc đóng với ngoặc mở GẦN NHẤT đang chờ — đỉnh ngăn xếp"
+      - "Được, vì mỗi loại độc lập"
+      - "Được nếu đếm thêm tổng số ngoặc"
+      - "Không, phải dùng hàng đợi"
+    answer: 0
+    explain: "Ngoặc đóng phải đóng ngoặc mở mở sau cùng (vào sau, ra trước) — đúng tính chất của ngăn xếp. Ngăn xếp lưu vị trí (không chỉ loại) để còn báo được vị trí lỗi."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** ba loại ngoặc, |S| ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ngoặc đóng: lỗi nếu ngăn xếp rỗng hoặc ngoặc ở đỉnh khác loại; khớp thì bật đỉnh."
+      - "Đọc xâu bằng scanf(\"%s\") vào mảng char đủ lớn (10⁶ + 5)."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp vị trí các ngoặc mở: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao khi còn ngoặc mở chưa đóng, vị trí cần báo nằm ở ĐÁY ngăn xếp chứ không phải ở đỉnh? Một ngăn xếp cài bằng vector cho phép xem đáy dễ dàng — ngăn xếp std::stack thì sao?

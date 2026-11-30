@@ -1,0 +1,91 @@
+id: ngoacdai
+title: Đoạn ngoặc đúng dài nhất
+summary: "Ngăn xếp vị trí các '(' chưa khớp, đáy là mốc (−1 lúc đầu, hoặc vị trí ')' không khớp gần nhất). Sau khi bật, đoạn đúng dài nhất kết thúc ở i dài i − đỉnh. Đếm số lần đạt độ dài lớn nhất; quy ước \"0 1\"."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: NGOACDAI.INP, output: NGOACDAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      )((())))(()())
+    out: |
+      6 2
+    note: "Hai đoạn dài 6: ((())) và (()())."
+  - in: |
+      (()(
+    out: |
+      2 1
+    note: "Đoạn () ở vị trí 2–3."
+  - in: |
+      ))(
+    out: |
+      0 1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motchieu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `()(())`. In ra gì?
+    answer: "6 1"
+    verify: { input: "()(())\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |S| ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định điểm đầu l, đi sang phải với biến cân bằng c (+1 cho '(', −1 cho ')'). c < 0 thì dừng; c = 0 thì [l, r] là dãy ngoặc đúng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi điểm đầu: O(N²).
+
+  - id: moc
+    type: choice
+    title: Mốc ở đáy ngăn xếp
+    prompt: |
+      Ngăn xếp chứa vị trí các '(' chưa khớp, và ở đáy là một "mốc". Khi gặp ')' và bật đỉnh xong mà ngăn xếp rỗng, ta làm gì?
+    choices:
+      - "Đẩy vị trí của ')' này làm mốc mới: không đoạn đúng nào có thể đi qua nó"
+      - "Bỏ qua, giữ ngăn xếp rỗng"
+      - "Đẩy −1 trở lại"
+      - "Kết thúc thuật toán"
+    answer: 0
+    explain: "')' không khớp được thì mọi đoạn đúng phải nằm hẳn bên trái hoặc hẳn bên phải nó. Đặt nó làm mốc: đoạn đúng dài nhất kết thúc ở i (khi ngăn xếp khác rỗng sau khi bật) bắt đầu ngay sau đỉnh, dài i − đỉnh. Đỉnh có thể là một '(' chưa khớp — như trong \"(()\" — nên quét một chiều với hai biến đếm sẽ bỏ sót."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |S| ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ngăn xếp ban đầu {−1}. '(' thì đẩy i. ')' thì bật; rỗng thì đẩy i; ngược lại len = i − đỉnh."
+      - "len > best: best = len, dem = 1; len = best: dem++. Ban đầu best = 0, dem = 1 để đúng quy ước \"0 1\"."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp vị trí với mốc: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cách hai biến đếm sẽ đúng nếu quét thêm một lượt từ phải sang trái. Vì sao? Cách đó có đếm được số đoạn dài nhất không?

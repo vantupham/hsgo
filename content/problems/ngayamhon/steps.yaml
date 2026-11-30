@@ -1,0 +1,88 @@
+id: ngayamhon
+title: Chờ ngày ấm hơn
+summary: "Phần tử lớn hơn kế tiếp bằng ngăn xếp đơn điệu: giữ các ngày chưa có đáp án (nhiệt độ không tăng từ đáy lên đỉnh); gặp ngày ấm hơn hẳn thì bật và ghi đáp án. Mỗi ngày vào/ra một lần: O(N)."
+topics: [ngan-xep-hang-doi]
+level: Nền tảng
+files: { input: NGAYAMHON.INP, output: NGAYAMHON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      23 24 25 21 19 22 26 23
+    out: |
+      1 1 4 2 1 1 0 0
+  - in: |
+      5
+      30 30 31 30 29
+    out: |
+      2 1 0 0 0
+    note: "Ngày 2 cũng 30 độ, không tính là ấm hơn ngày 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Nhiệt độ `5 3 4 6`. Ghi đáp án của cả bốn ngày (cách nhau một dấu cách).
+    answer: "3 1 1 0"
+    verify: { input: "4\n5 3 4 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi ngày i, dò j = i + 1, i + 2, … tới ngày đầu tiên có t[j] > t[i]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dò từng ngày: tới O(N²) khi nhiệt độ giảm dần.
+
+  - id: ngan-xep
+    type: choice
+    title: Ai còn chờ?
+    prompt: |
+      Đi từ trái sang phải, giữ danh sách các ngày CHƯA tìm được ngày ấm hơn. Nhiệt độ của các ngày trong danh sách (theo thứ tự thời gian) có tính chất gì?
+    choices:
+      - "Không tăng: nếu một ngày sau ấm hơn hẳn một ngày trước, ngày trước đã có đáp án và bị bỏ khỏi danh sách"
+      - "Tăng dần"
+      - "Không có quy luật"
+      - "Luôn bằng nhau"
+    answer: 0
+    explain: "Vì danh sách không tăng, ngày mới j chỉ cần so với các ngày ở CUỐI danh sách: bật ra mọi ngày lạnh hơn hẳn t[j] (ghi đáp án j − i), dừng ở ngày đầu tiên không lạnh hơn. Đó là ngăn xếp đơn điệu; mỗi ngày vào và ra tối đa một lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ngăn xếp chứa CHỈ SỐ ngày. Với j: trong khi ngăn xếp khác rỗng và t[đỉnh] < t[j]: kq[đỉnh] = j − đỉnh, bật. Rồi đẩy j."
+      - "Dùng < (ấm hơn HẲN). Các ngày còn lại trong ngăn xếp cuối cùng có đáp án 0. In một lần bằng một xâu lớn."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp đơn điệu: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề hỏi ngày ấm hơn GẦN NHẤT ở PHÍA TRƯỚC (trong quá khứ) thì bạn sửa lời giải thế nào?

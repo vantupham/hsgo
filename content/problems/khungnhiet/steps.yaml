@@ -1,0 +1,89 @@
+id: khungnhiet
+title: Biên độ nhiệt theo khung
+summary: "Max và min của mọi cửa sổ K phần tử bằng hai deque chỉ số: bỏ ở đuôi các phần tử không bao giờ còn là max (min), bỏ ở đầu phần tử đã ra khỏi cửa sổ; đầu deque là đáp án. O(N), tổng long long."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: KHUNGNHIET.INP, output: KHUNGNHIET.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      5 1 4 8 2 7
+    out: |
+      23
+    note: "Các khung: (5 1 4) biên độ 4, (1 4 8) biên độ 7, (4 8 2) biên độ 6, (8 2 7) biên độ 6. Tổng 23."
+  - in: |
+      5 1
+      3 9 2 7 1
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chigiudau.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, K = 2, nhiệt độ `1 5 2 2`. Tổng biên độ là bao nhiêu?
+    answer: "7"
+    verify: { input: "4 2\n1 5 2 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi khung, duyệt K giờ tìm max và min. Tổng có thể vượt int."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt từng khung: O(N·K).
+
+  - id: deque
+    type: choice
+    title: Ứng viên của max
+    prompt: |
+      Khung đang trượt sang phải. Ngày i mới vào có nhiệt độ a[i]. Ngày j < i trong khung với a[j] ≤ a[i] có còn cơ hội là max của một khung nào sau này không?
+    choices:
+      - "Không: mọi khung sau này còn chứa j thì cũng chứa i, và a[i] ≥ a[j] — bỏ j đi được"
+      - "Có, vì j vào trước"
+      - "Chỉ khi a[j] = a[i]"
+      - "Có, khi i ra khỏi khung trước j"
+    answer: 0
+    explain: "i ra khỏi khung SAU j. Nên khi thêm i, bỏ ở đuôi mọi ngày có nhiệt độ ≤ a[i]; danh sách ứng viên còn lại giảm dần, đầu danh sách là max. Ngày ở đầu ra khỏi khung thì bỏ ở đầu. Cần một hàng đợi bỏ được ở cả hai đầu: deque. Làm tương tự với min."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hai deque<int> chứa chỉ số. Thêm i: dqMax bỏ đuôi khi a[đuôi] ≤ a[i]; dqMin bỏ đuôi khi a[đuôi] ≥ a[i]; đẩy i vào cả hai."
+      - "Nếu đầu deque có chỉ số ≤ i − K thì bỏ đầu. Khi i ≥ K − 1, cộng a[đầu dqMax] − a[đầu dqMin]."
+    solution:
+      file: full.cpp
+      text: |
+        Hai deque đơn điệu: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ngăn xếp đơn điệu (bài Chờ ngày ấm hơn) và deque đơn điệu khác nhau ở chỗ nào? Vì sao bài này cần bỏ phần tử ở cả hai đầu?

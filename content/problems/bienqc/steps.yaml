@@ -1,0 +1,91 @@
+id: bienqc
+title: Biển quảng cáo lớn nhất
+summary: "Hình chữ nhật lớn nhất trong biểu đồ cột: ngăn xếp các cột tăng dần; khi gặp cột thấp hơn đỉnh, đỉnh biết biên phải (cột mới) và biên trái (phần tử bên dưới) — tính diện tích rồi bật. Thêm cột cao 0 ở cuối để dọn ngăn xếp. O(N)."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: BIENQC.INP, output: BIENQC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      2 1 5 6 2 3 1
+    out: |
+      10
+    note: "Biển cao 5, phủ hai tấm cao 5 và 6."
+  - in: |
+      4
+      1 2 3 4
+    out: |
+      6
+    note: "Biển cao 2 phủ ba tấm cuối, hoặc cao 3 phủ hai tấm cuối."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-quencuoi.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các tấm cao `3 1 3`. Diện tích lớn nhất là bao nhiêu?
+    answer: "3"
+    verify: { input: "3\n3 1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Biển phủ các tấm l..r thì cao tối đa bằng tấm thấp nhất trong đoạn. Thử mọi l, kéo r và giữ min chạy."
+      - "Diện tích tới 10⁹ · 5000: long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi đoạn với min chạy: O(N²).
+
+  - id: bien
+    type: choice
+    title: Rộng tới đâu?
+    prompt: |
+      Xét biển có chiều cao đúng bằng h[i] (tấm i là tấm thấp nhất mà biển phủ). Biển rộng nhất có thể kéo tới đâu?
+    choices:
+      - "Từ ngay sau tấm thấp hơn h[i] gần nhất bên trái tới ngay trước tấm thấp hơn h[i] gần nhất bên phải"
+      - "Từ tấm 1 tới tấm N"
+      - "Chỉ tấm i"
+      - "Tới hai tấm cao nhất hai bên"
+    answer: 0
+    explain: "Biển cao h[i] không thể phủ tấm thấp hơn h[i]. Đáp án là max theo i của h[i] · (phải − trái − 1). Ngăn xếp đơn điệu tăng tìm cả hai biên: khi tấm j thấp hơn đỉnh, j là biên phải của đỉnh, phần tử ngay dưới đỉnh là biên trái."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với j = 0..N (coi h[N] = 0): trong khi đỉnh có h ≥ h[j]: bật đỉnh, trái = phần tử mới ở đỉnh (hoặc −1), diện tích = h[đã bật] · (j − trái − 1)."
+      - "Cột cao 0 ở cuối buộc mọi cột còn lại phải bật và được tính. Diện tích tới 10¹⁵: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp đơn điệu tăng: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh lời giải này với bài Sơn hàng rào (chủ đề Chia để trị): cả hai đều xoay quanh "tấm thấp nhất". Cây Descartes liên hệ với ngăn xếp đơn điệu thế nào?
