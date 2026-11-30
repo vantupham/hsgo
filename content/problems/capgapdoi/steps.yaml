@@ -1,0 +1,91 @@
+id: capgapdoi
+title: Cặp sụt mạnh
+summary: "Đếm cặp i < j với a[i] > 2·a[j] bằng merge sort: khi hai nửa đã sắp, ĐẾM bằng một lượt hai con trỏ riêng (điều kiện x > 2y khác điều kiện trộn), RỒI mới trộn. Có số âm; 2·a cần long long."
+topics: [chia-de-tri]
+level: Chuẩn HSG
+files: { input: CAPGAPDOI.INP, output: CAPGAPDOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      5 1 3 2 -4
+    out: |
+      6
+    note: "5 > 2·1, 5 > 2·2, và cả bốn số đứng trước đều lớn hơn 2·(−4) = −8. Cặp (3, 2): 3 > 4 sai."
+  - in: |
+      4
+      2 1 0 -1
+    out: |
+      5
+    note: "Cặp (2, 1) không tính vì 2 = 2·1, không lớn hơn hẳn."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tron.cpp: { fail: [sub1, sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy `-1 -3`. Có bao nhiêu cặp sụt mạnh?
+    answer: "1"
+    verify: { input: "2\n-1 -3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp i < j, đếm khi a[i] > 2 * a[j]. Với |a| tới 10⁹, 2·a tới 2·10⁹ vượt int: lưu dãy bằng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²).
+
+  - id: dem-truoc
+    type: choice
+    title: Đếm lúc nào?
+    prompt: |
+      Trong bài Hàng lộn xộn, ta đếm ngay trong lúc trộn hai nửa. Ở bài này có làm như vậy được không?
+    choices:
+      - "Không: lấy phần tử ra theo điều kiện x > 2y thì kết quả trộn không còn tăng dần. Phải đếm bằng một lượt hai con trỏ riêng, rồi mới trộn"
+      - "Được, chỉ cần đổi điều kiện trộn thành x > 2y"
+      - "Không cần trộn, chỉ cần đếm"
+      - "Được, vì x > 2y tương đương x > y"
+    answer: 0
+    explain: "Trộn cần so sánh x ≤ y để mảng sau trộn được sắp — điều kiện mà các tầng trên dựa vào. Đếm cần x > 2y. Hai điều kiện khác nhau nên tách làm hai lượt: với mỗi x của nửa trái theo thứ tự tăng, con trỏ j trên nửa phải chỉ tiến (số y có 2y < x chỉ tăng khi x tăng). Cả hai lượt đều O(độ dài đoạn)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "dem(l, r) = dem(l, mid) + dem(mid, r) + số cặp vắt qua, rồi sắp đoạn [l, r) bằng cách trộn (có thể dùng std::merge)."
+      - "Số cặp vắt qua: j = mid; với i từ l tới mid − 1: trong khi j < r và 2·a[j] < a[i] thì j++; cộng (j − mid)."
+      - "Điều kiện là a[i] > 2·a[j] (ngặt): dừng con trỏ khi 2·a[j] ≥ a[i]."
+    solution:
+      file: full.cpp
+      text: |
+        Merge sort với một lượt đếm riêng trước khi trộn: O(N log N). Cách này dùng được cho mọi điều kiện "đơn điệu" giữa hai nửa đã sắp.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao con trỏ j vẫn chỉ tiến được khi trong dãy có cả số âm? Hãy thử với nửa trái `-5 3` và nửa phải `-4 1`.

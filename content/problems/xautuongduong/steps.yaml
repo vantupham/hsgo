@@ -1,0 +1,100 @@
+id: xautuongduong
+title: Phân loại mật thư
+summary: "Dạng chuẩn đệ quy: chuẩn hóa hai nửa rồi đặt nửa nhỏ hơn lên trước — hai xâu tương đương ⇔ cùng dạng chuẩn. O(L log L) mỗi xâu, rồi sắp xếp và đếm dạng chuẩn khác nhau, thay cho so từng cặp O(N²)."
+topics: [chia-de-tri, xau]
+level: Chuẩn HSG
+files: { input: XAUTUONGDUONG.INP, output: XAUTUONGDUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4
+      abba
+      baab
+      abab
+      bbaa
+      aabb
+    out: |
+      2
+    note: "Nhóm {abba, baab, abab} và nhóm {bbaa, aabb}."
+  - in: |
+      4 6
+      abcxyz
+      xyzabc
+      bacxyz
+      zyxcba
+    out: |
+      3
+    note: "Nửa dài 3 (lẻ) không được chia tiếp: bac không tương đương abc."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dem-chu.cpp: { fail: [sub1, sub2] }
+  loi-chu-dau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: choice
+    title: Đọc hiểu đề
+    prompt: |
+      Xâu nào **tương đương** với `aabc`?
+    choices: ["`bcaa`", "`abac`", "`acab`", "`baca`"]
+    answer: 0
+    explain: "aabc = aa|bc, bcaa = bc|aa: ghép chéo aa–aa, bc–bc. Các xâu còn lại có nửa chứa một a và một chữ khác (ab, ac, ba, ca), không thể tương đương với nửa aa."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 100, N·L ≤ 2000. Làm đúng theo định nghĩa.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "100", "--maxTotal", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm td(a, b) đúng như định nghĩa: bằng nhau thì đúng; độ dài lẻ thì sai; ngược lại thử hai cách ghép cặp các nửa."
+      - "Giữ danh sách đại diện các nhóm. Mỗi mật thư mới: so với từng đại diện; không tương đương ai thì mở nhóm mới."
+    solution:
+      file: sub1.cpp
+      text: |
+        Kiểm tra theo định nghĩa và so với từng đại diện. Với nhiều nhóm, số lần kiểm tra tới N²/2.
+
+  - id: dang-chuan
+    type: choice
+    title: Dạng chuẩn
+    prompt: |
+      Định nghĩa chuan(s): nếu |s| lẻ thì chuan(s) = s; nếu chẵn thì tính x = chuan(nửa đầu), y = chuan(nửa sau) và chuan(s) = min(x + y, y + x) theo thứ tự từ điển. Vì sao dạng chuẩn giúp giải bài nhanh?
+    choices:
+      - "Hai xâu tương đương ⇔ cùng dạng chuẩn; nên chỉ cần chuẩn hóa từng xâu một lần rồi đếm số dạng chuẩn khác nhau (sắp xếp)"
+      - "Vì dạng chuẩn ngắn hơn xâu gốc"
+      - "Vì dạng chuẩn luôn là xâu đã sắp xếp các chữ cái"
+      - "Dạng chuẩn chỉ giúp kiểm tra một cặp, không giúp đếm nhóm"
+    answer: 0
+    explain: "Phép đổi chỗ hai nửa (ở bất kỳ tầng nào) không làm đổi dạng chuẩn, vì ở mỗi tầng ta luôn đặt nửa nhỏ hơn lên trước. Ngược lại hai xâu cùng dạng chuẩn thì biến được về nhau. Mỗi tầng tốn O(L) để so sánh và đổi chỗ, có log₂L tầng: O(L log L) mỗi xâu."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N·L ≤ 4·10⁵ (N có thể tới 10⁵ khi L nhỏ).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Chuẩn hóa tại chỗ: chuan(s, l, len) gọi cho hai nửa, rồi nếu nửa sau < nửa đầu (s.compare) thì đổi chỗ hai nửa bằng swap_ranges."
+      - "So sánh CẢ nửa, không chỉ chữ đầu: hai nửa có thể bắt đầu bằng cùng một chữ."
+      - "Sắp xếp các dạng chuẩn rồi đếm bằng unique (hoặc đưa vào set)."
+    solution:
+      file: full.cpp
+      text: |
+        Dạng chuẩn + sắp xếp: O(N·L·log L + N·L·log N). Ý tưởng "đưa mọi đối tượng về một đại diện duy nhất" biến bài đếm nhóm thành bài đếm số phần tử khác nhau.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn đã gặp ý tưởng "dạng chuẩn" ở đâu khác chưa (ví dụ đếm đảo chữ bằng cách sắp xếp chữ cái)? Điều kiện nào để một cách chuẩn hóa là đúng?

@@ -1,0 +1,93 @@
+id: vuottroi
+title: Học sinh vượt trội
+summary: "Sắp theo điểm vòng 1 tăng dần, bằng nhau thì vòng 2 GIẢM dần; khi đó số cặp vượt trội = số cặp p < q có y[p] < y[q] ngặt, đếm bằng merge sort (bằng nhau thì lấy bên phải trước)."
+topics: [chia-de-tri, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: VUOTTROI.INP, output: VUOTTROI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      3 3
+      1 2
+      2 1
+      0 0
+    out: |
+      5
+    note: "Bạn 1 vượt trội ba bạn còn lại; bạn 2 và bạn 3 vượt trội bạn 4."
+  - in: |
+      4
+      5 5
+      5 3
+      4 4
+      4 6
+    out: |
+      1
+    note: "Chỉ có bạn (5, 5) vượt trội bạn (4, 4). Hai bạn cùng 5 điểm vòng 1 không vượt trội nhau."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-hoa.cpp: { fail: [sub1, sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba bạn: (2, 2), (2, 1), (1, 1). Có bao nhiêu cặp vượt trội?
+    answer: "1"
+    verify: { input: "3\n2 2\n2 1\n1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp i, j (mọi cặp có thứ tự), đếm khi x[i] > x[j] và y[i] > y[j]. Số cặp tới N²/2: long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²).
+
+  - id: sap-xep
+    type: choice
+    title: Sắp xếp thế nào?
+    prompt: |
+      Sắp các bạn theo x tăng dần rồi đếm các cặp vị trí p < q có y[p] < y[q]. Các bạn **bằng x** nên được xếp theo y thế nào?
+    choices: ["y giảm dần", "y tăng dần", "Thứ tự nào cũng được", "Giữ nguyên thứ tự trong file"]
+    answer: 0
+    explain: "Hai bạn bằng x không vượt trội nhau. Nếu xếp y giảm dần thì trong nhóm bằng x luôn có y[p] ≥ y[q] với p < q, nên không cặp nào trong nhóm bị đếm. Xếp tăng dần (như sort mặc định của pair) sẽ đếm nhầm các cặp đó."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp bằng hàm so sánh: x khác nhau thì x nhỏ trước; x bằng nhau thì y lớn trước. Lấy riêng dãy y."
+      - "Đếm cặp p < q có y[p] < y[q] bằng merge sort: khi lấy phải[j] ra, cộng số phần tử trái đã lấy (i − l)."
+      - "Lấy trái chỉ khi trái[i] < phải[j]; bằng nhau thì lấy phải trước, để cặp có y bằng nhau không bị đếm."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp theo một chiều để "x lớn hơn" thành "đứng sau", rồi chiều còn lại thành bài đếm cặp bằng merge sort: O(N log N). Cẩn thận dấu bằng ở cả hai chiều.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này có hai chỗ phải xử lý "bằng nhau": khi sắp theo x và khi trộn theo y. Nếu đề đổi thành "cao hơn hoặc bằng ở cả hai vòng, và khác nhau ít nhất một vòng", bạn sẽ sửa hai chỗ đó ra sao?

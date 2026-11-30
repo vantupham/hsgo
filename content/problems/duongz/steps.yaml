@@ -1,0 +1,97 @@
+id: duongz
+title: Bản đồ chữ Z
+summary: "Chia bảng 2ᴷ × 2ᴷ thành bốn góc theo thứ tự chữ Z: ở mỗi cấp xác định góc q (0..3) chứa ô và cộng q·4^(cấp − 1); chiều ngược lại chia cho 4^(cấp − 1). O(K) mỗi câu hỏi, số tới 4³⁰ cần long long."
+topics: [chia-de-tri]
+level: Nền tảng
+files: { input: DUONGZ.INP, output: DUONGZ.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 4
+      1 3 2
+      1 2 3
+      2 13
+      2 8
+    out: |
+      10
+      7
+      3 3
+      2 4
+    note: "Xem bảng K = 2 trong đề."
+  - in: |
+      3 3
+      1 8 8
+      2 30
+      1 5 4
+    out: |
+      64
+      3 8
+      38
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thutu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 2. Ô ở hàng 4, cột 1 mang số mấy?
+    answer: "11"
+    verify: { input: "2 1\n1 4 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** K ≤ 10 (bảng tới 1024 × 1024). Có thể điền cả bảng.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxK", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm dien(r, c, canh): nếu canh = 1 thì gán số tiếp theo cho ô (r, c); ngược lại gọi cho bốn góc cạnh canh/2 theo đúng thứ tự trên-trái, trên-phải, dưới-trái, dưới-phải."
+      - "Lưu thêm hang[s], cot[s] khi gán số s để trả lời câu hỏi loại 2."
+    solution:
+      file: sub1.cpp
+      text: |
+        Điền cả bảng bằng đệ quy chia bốn: O(4ᴷ) một lần, mỗi câu hỏi O(1).
+
+  - id: goc
+    type: choice
+    title: Góc nào?
+    prompt: |
+      K = 3 (bảng 8 × 8). Ô ở hàng 6, cột 3 nằm trong góc nào ở cấp ngoài cùng, và các số của góc đó bắt đầu từ đâu?
+    choices: ["Góc dưới-trái; các số từ 2·16 + 1 = 33 đến 48", "Góc dưới-phải; từ 49", "Góc trên-phải; từ 17", "Góc dưới-trái; từ 17"]
+    answer: 0
+    explain: "Hàng 6 > 4 nên ở nửa dưới, cột 3 ≤ 4 nên ở nửa trái: góc thứ q = 2 (đếm từ 0). Hai góc đầu đã dùng 2 · 4² = 32 số. Trong góc đó ô ở hàng 2, cột 3 của một bảng 4 × 4 — làm tiếp y hệt."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** K ≤ 30. Bảng có 4³⁰ ≈ 1,15·10¹⁸ ô — không thể điền.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đánh số hàng, cột, số thứ tự từ 0 cho gọn (trừ 1 khi đọc, cộng 1 khi in)."
+      - "Ở cấp có cạnh góc là 2ᵏ: góc q = 2·(hàng ở nửa dưới?) + (cột ở nửa phải?). Cộng q · 4ᵏ vào kết quả, rồi bỏ phần 2ᵏ khỏi hàng/cột."
+      - "Chiều ngược: q = s / 4ᵏ, s = s mod 4ᵏ, hàng += (q / 2)·2ᵏ, cột += (q % 2)·2ᵏ. Dùng long long cho mọi đại lượng."
+    solution:
+      file: full.cpp
+      text: |
+        Chia để trị không cần dựng bảng: mỗi câu hỏi đi K cấp. Để ý: q ở từng cấp chính là cặp bit (bit hàng, bit cột) — số thứ tự là các bit của hàng và cột xen kẽ nhau.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này và bài Thảm Sierpinski cùng đi từ bảng lớn xuống góc chứa ô. Điều gì cho phép ta bỏ qua ba góc còn lại mà không cần xét đến chúng?

@@ -1,0 +1,91 @@
+id: tongmin
+title: Độ cao thấp nhất
+summary: "Tổng min mọi đoạn con bằng chia để trị: đoạn vắt qua [i, j] có min = min(L[i], R[j]) với min hậu tố trái, min tiền tố phải đều đơn điệu; hai con trỏ + tổng hậu tố cho phần vắt qua trong O(độ dài). O(N log N), tổng tới 2·10¹⁸."
+topics: [chia-de-tri]
+level: Chuẩn HSG
+files: { input: TONGMIN.INP, output: TONGMIN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      3 1 2 4
+    out: |
+      17
+    note: "Đoạn một cột: 3 + 1 + 2 + 4 = 10; hai cột: 1 + 1 + 2 = 4; ba cột: 1 + 1 = 2; bốn cột: 1. Tổng 17."
+  - in: |
+      3
+      5 5 5
+    out: |
+      30
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-int.cpp: { fail: [sub2] }
+  loi-don.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, độ cao `2 1 3`. Tổng cần tìm là bao nhiêu?
+    answer: "9"
+    verify: { input: "3\n2 1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định đầu trái i. Khi kéo đầu phải j từ i sang phải, min của đoạn [i, j] = min(min của [i, j − 1], a[j]) — không cần tính lại từ đầu."
+      - "Tổng tới 1,25·10⁷ đoạn × 10⁸: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Min chạy theo đầu phải: O(N²).
+
+  - id: vat-qua
+    type: choice
+    title: Đoạn vắt qua
+    prompt: |
+      Chia dãy tại mid. Đặt L[i] = min a[i..mid−1] (i < mid) và R[j] = min a[mid..j] (j ≥ mid). Đoạn [i, j] vắt qua mid có min bằng gì, và L, R thay đổi ra sao?
+    choices:
+      - "min(L[i], R[j]); L không tăng khi i lùi sang trái, R không tăng khi j tiến sang phải"
+      - "L[i] + R[j]; cả hai đều tăng"
+      - "max(L[i], R[j]); L tăng, R giảm"
+      - "R[j] − L[i]; không có tính chất gì"
+    answer: 0
+    explain: "Đoạn [i, j] = [i, mid − 1] ghép [mid, j]. Với L[i] cố định, các j có R[j] ≥ L[i] là một đoạn đầu (R không tăng): ở đó min = L[i]; phần còn lại min = R[j]. Khi i lùi, L[i] giảm nên đoạn đầu đó chỉ dài thêm — một con trỏ p chỉ tiến. Đóng góp của i = L[i]·p + tổng các R[j] từ vị trí p trở đi (mảng cộng dồn hậu tố)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "tinh(l, r) = tinh(l, mid) + tinh(mid, r) + tổng min các đoạn vắt qua. Trường hợp một phần tử: trả về chính nó (đoạn một cột)."
+      - "Tính R[0..m−1] và hau[k] = R[k] + … + R[m−1] (hau[m] = 0). Đi i từ mid − 1 về l, giữ L = min chạy và con trỏ p: trong khi p < m và R[p] ≥ L thì p++."
+      - "Cộng L·p + hau[p]. Đệ quy chỉ sâu log₂N tầng."
+    solution:
+      file: full.cpp
+      text: |
+        Chia để trị với phần vắt qua tính bằng hai con trỏ: T(N) = 2T(N/2) + O(N) = O(N log N). (Cũng có lời giải O(N) bằng ngăn xếp đơn điệu: đếm số đoạn nhận a[i] làm min — xem chủ đề Ngăn xếp.)
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề hỏi tổng MAX của mọi đoạn thay vì tổng min, bạn cần sửa những dòng nào trong lời giải chia để trị?
