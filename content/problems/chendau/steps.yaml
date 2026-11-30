@@ -1,0 +1,85 @@
+id: chendau
+title: Chèn dấu vào dãy chữ số
+summary: "Quay lui 3 lựa chọn ở mỗi chỗ trống (để nguyên, '+', '−'); giữ tổng đã chốt và số đang viết CÓ DẤU — khi nối chữ số vào số âm phải trừ, không cộng."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: CHENDAU.INP, output: CHENDAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      12345
+      24
+    out: |
+      1
+      12+3+4+5
+  - in: |
+      1234
+      -22
+    out: |
+      1
+      12-34
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-noi.cpp: { fail: [sub1, sub2] }
+  loi-dau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy `1023`, T = −22. Có bao nhiêu cách chèn? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "2"
+    verify: { input: "1023\n-22\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 6.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "6"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(i, tong, soDang): đang xét chỗ trống trước chữ số thứ i. tong là tổng các số đã xong, soDang là số đang viết (có dấu)."
+      - "Ba nhánh: để nguyên (soDang dài thêm chữ số d), '+' (tong += soDang, soDang = d), '−' (tong += soDang, soDang = −d)."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui 3^(N − 1) cách.
+
+  - id: noi-am
+    type: choice
+    title: Nối chữ số vào số âm
+    prompt: |
+      Số đang viết là −2 (vừa gặp "−2"), chữ số tiếp theo là 3 và chọn "để nguyên". Số đang viết trở thành bao nhiêu, và viết thế nào?
+    choices: ["−23 = soDang · 10 − 3", "−17 = soDang · 10 + 3", "−5 = soDang − 3", "23"]
+    answer: 0
+    explain: "Ghép chữ số làm giá trị tuyệt đối thành 2 · 10 + 3 = 23, dấu giữ nguyên. Với số âm, soDang · 10 + d lại làm giá trị tuyệt đối NHỎ đi: −2 · 10 + 3 = −17. Viết đúng: soDang ≥ 0 ? soDang · 10 + d : soDang · 10 − d."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 13 — số có thể dài 13 chữ số.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mọi giá trị dùng long long. 3¹² ≈ 5.3·10⁵ cách — quay lui chạy rất nhanh."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui 3^(N − 1) cách.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu cho thêm dấu nhân `*`, việc tính giá trị khó hơn vì nhân làm trước cộng trừ. Bạn sẽ phải nhớ thêm đại lượng gì trong hàm quay lui?

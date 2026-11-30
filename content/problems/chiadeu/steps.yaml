@@ -1,0 +1,87 @@
+id: chiadeu
+title: Chia đều lên các xe
+summary: "Quay lui đặt từng gói vào một xe chưa vượt T = S/K; sắp xếp gói giảm dần và bỏ qua các xe đang chở cùng khối lượng (đối xứng) để cắt nhánh. Tham lam \"bỏ vào xe nhẹ nhất\" sai."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: CHIADEU.INP, output: CHIADEU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      4 2
+      1 5 11 5
+      4 3
+      3 3 3 4
+      5 2
+      3 3 2 2 2
+    out: |
+      CO
+      KHONG
+      CO
+    note: "Bộ 1: 11 và 1 + 5 + 5. Bộ 2: tổng 13 không chia hết cho 3. Bộ 3: 3 + 3 và 2 + 2 + 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tham-lam.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một bộ dữ liệu: N = 4, K = 2, các gói 1 2 3 4. Có chia được không? Ghi `CO` hoặc `KHONG`.
+    answer: "CO"
+    verify: { input: "1\n4 2\n1 2 3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10, K ≤ 4. Thử mọi cách gán gói cho xe.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "10", "--maxK", "4"]
+    time_limit_ms: 1000
+    hints:
+      - "K^N ≤ 4¹⁰ ≈ 10⁶ cách gán; duyệt như đếm trong hệ cơ số K và kiểm tra K tổng bằng nhau."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cách gán: O(K^N · N) mỗi bộ.
+
+  - id: tham-lam
+    type: choice
+    title: Tham lam có đủ không
+    prompt: |
+      Bộ 3 của ví dụ: gói 3 3 2 2 2, K = 2. Cách "xếp gói lớn trước, mỗi gói vào xe đang nhẹ nhất" cho kết quả gì?
+    choices: ["Hai xe 7 và 5 — tưởng KHONG, nhưng thật ra chia được (3 + 3 và 2 + 2 + 2)", "Hai xe 6 và 6 — đúng", "Không chạy được", "Hai xe 8 và 4"]
+    answer: 0
+    explain: "3 → xe A, 3 → xe B, 2 → A, 2 → B, 2 → A: được 7 và 5. Tham lam không quay lại sửa quyết định \"tách hai gói 3\". Quay lui thử cả cách đặt hai gói 3 cùng một xe nên tìm ra cách chia."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 16, K ≤ 6. 6¹⁶ cách gán là quá nhiều; quay lui có cắt nhánh.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Nếu S không chia hết cho K, hoặc có gói nặng hơn T = S/K, trả lời KHONG ngay."
+      - "Sắp xếp gói giảm dần. thu(i): thử đặt gói i vào xe j nếu xe[j] + a[i] ≤ T."
+      - "Đối xứng: nếu xe j đang chở bằng một xe t < j nào đó (kể cả cùng bằng 0) thì bỏ qua xe j — thử xe t là đủ."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui có sắp xếp và cắt đối xứng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trong ba cách cắt nhánh (sắp xếp giảm dần, đối xứng, gói quá nặng), bạn đoán cách nào giúp nhiều nhất khi câu trả lời là KHONG? Thử tắt từng cách và đo thời gian.

@@ -1,0 +1,87 @@
+id: latgach
+title: Lát gạch domino
+summary: "Luôn xét ô trống đầu tiên (theo hàng): nó chỉ có thể được phủ bằng gạch nằm ngang sang phải hoặc nằm dọc xuống dưới — mỗi cách lát được đếm đúng một lần. Kiểm tra biên khi đặt gạch ngang."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: LATGACH.INP, output: LATGACH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 3
+      ...
+      ...
+    out: |
+      3
+  - in: |
+      3 4
+      #...
+      ....
+      ...#
+    out: |
+      5
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-trung.cpp: { fail: [sub1, sub2] }
+  loi-bien.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Phòng 4 × 4 không có cột nhà. Có bao nhiêu cách lát?
+    answer: "36"
+    verify: { input: "4 4\n....\n....\n....\n....\n" }
+
+  - id: o-dau-tien
+    type: choice
+    title: Chọn ô để đặt gạch
+    prompt: |
+      Vì sao ở mỗi bước chỉ nên đặt gạch phủ ô trống ĐẦU TIÊN (theo hàng rồi cột), thay vì thử mọi ô trống?
+    choices: ["Vì ô đó chắc chắn phải được phủ và chỉ có hai cách phủ; thử mọi ô sẽ sinh cùng một cách lát theo nhiều thứ tự đặt gạch, đếm trùng", "Vì ô đầu tiên dễ tìm hơn", "Vì gạch phải đặt từ trên xuống", "Không quan trọng, kết quả như nhau"]
+    answer: 0
+    explain: "Một cách lát gồm k viên gạch có thể được đặt theo k! thứ tự. Cố định \"luôn phủ ô trống đầu tiên\" biến mỗi cách lát thành đúng một dãy lựa chọn. Các ô phía trước đã kín, nên viên gạch phủ ô đầu tiên chỉ có thể nằm ngang sang phải hoặc dọc xuống dưới."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** M · N ≤ 16.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxArea", "16"]
+    time_limit_ms: 1000
+    hints:
+      - "thu(p): tìm ô trống đầu tiên từ vị trí p. Không còn ô trống thì đếm một cách lát."
+      - "Thử gạch ngang (cần cột j + 1 < N và ô bên phải trống) và gạch dọc (cần hàng i + 1 < M và ô bên dưới trống). Đánh dấu, đi tiếp, xóa dấu."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui theo ô trống đầu tiên.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** M ≤ 7, N ≤ 8 (phòng 7 × 8 trống có khoảng 1.3·10⁶ cách lát).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Cùng chương trình; số lá đúng bằng số cách lát."
+      - "Nếu số ô cần lát lẻ thì đáp án là 0 — quay lui cũng tự ra 0, nhưng kiểm tra trước thì nhanh hơn."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui theo ô trống đầu tiên.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ý tưởng "luôn xử lý phần tử đầu tiên chưa được phủ" còn giúp tránh đếm trùng ở bài nào khác bạn đã làm? (Gợi ý: so với Chia nhóm học tập và Phân tích thành tổng.)

@@ -1,0 +1,82 @@
+id: matma
+title: Mật mã két sắt
+summary: "Quay lui điền chữ số chưa dùng, chữ số đầu khác 0: chỉ ~3.3·10⁶ số có các chữ số khác nhau thay vì 9·10⁹ số 10 chữ số. Thử chữ số tăng dần nên số đầu tiên/cuối cùng hợp lệ là nhỏ nhất/lớn nhất."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: MATMA.INP, output: MATMA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 7
+    out: |
+      93 105 987
+  - in: |
+      3 125
+    out: |
+      6 125 875
+    note: "125, 250, 375, 625, 750, 875 (500 bị loại vì hai chữ số 0)."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-so0.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 2, K = 5. Ghi dòng kết quả (ba số cách nhau một dấu cách).
+    answer: "17 10 95"
+    verify: { input: "2 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 6. Có thể duyệt mọi số có N chữ số.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "6"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt x từ 10^(N − 1) đến 10^N − 1; bỏ x không chia hết cho K; tách chữ số và đánh dấu bằng mặt nạ bit để kiểm tra trùng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi số: O(9·10^(N − 1) · N).
+
+  - id: sinh-so
+    type: choice
+    title: Sinh thay vì duyệt
+    prompt: |
+      Với N = 10, có bao nhiêu số 10 chữ số mà các chữ số đôi một khác nhau, chữ số đầu khác 0?
+    choices: ["9 · 9! = 3 265 920", "10! = 3 628 800", "9·10⁹", "10¹⁰"]
+    answer: 0
+    explain: "Chữ số đầu có 9 cách (1..9), các vị trí sau lần lượt có 9, 8, …, 1 cách. Quay lui chỉ sinh đúng những số này (thay vì kiểm tra 9·10⁹ số), mỗi số kiểm tra chia hết một lần. 10! tính cả các số bắt đầu bằng 0."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10. Quay lui sinh các số có chữ số khác nhau.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(i, so): thử chữ số d chưa dùng (d ≥ 1 nếu i = 0), đánh dấu, gọi thu(i + 1, so · 10 + d), bỏ đánh dấu."
+      - "Thử d tăng dần: số hợp lệ đầu tiên gặp là nhỏ nhất, số hợp lệ cuối cùng là lớn nhất. Số tới 10¹⁰: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui: 9 · 9! lá.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu chỉ cần ĐẾM (không cần số nhỏ nhất/lớn nhất) với K ≤ 1000, có thể gom các nhánh có cùng "tập chữ số đã dùng" và "số dư khi chia cho K" không? Đó là ý tưởng của quy hoạch động trên tập — bạn sẽ gặp ở chủ đề 13.

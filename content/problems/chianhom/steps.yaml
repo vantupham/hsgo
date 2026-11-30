@@ -1,0 +1,85 @@
+id: chianhom
+title: Chia nhóm học tập
+summary: "Sinh phân hoạch tập ở dạng chuẩn: học sinh i vào nhóm đã mở hoặc mở đúng nhóm mới tiếp theo — mỗi cách chia sinh đúng một lần; cắt nhánh khi không còn đủ học sinh để mở đủ K nhóm."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: CHIANHOM.INP, output: CHIANHOM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 2
+    out: |
+      7
+      1 1 1 2
+      1 1 2 1
+      1 1 2 2
+      1 2 1 1
+      1 2 1 2
+      1 2 2 1
+      1 2 2 2
+    note: "Ví dụ 1 2 1 2 là cách chia {1, 3}, {2, 4}."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-nhan.cpp: { fail: [sub1, sub2] }
+  loi-rong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Có bao nhiêu cách chia 5 học sinh thành đúng 3 nhóm? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "25"
+    verify: { input: "5 3\n", line: 1 }
+
+  - id: dang-chuan
+    type: choice
+    title: Dạng chuẩn
+    prompt: |
+      Đã gán nhóm cho học sinh 1..i − 1, trong đó đang có `moi` nhóm được mở. Học sinh i được nhận những số hiệu nhóm nào?
+    choices: ["1, 2, …, moi (vào nhóm đã có) hoặc moi + 1 (mở nhóm mới), và không quá K", "Bất kỳ số nào từ 1 đến K", "Chỉ moi + 1", "Chỉ các nhóm 1..moi"]
+    answer: 0
+    explain: "Nhóm mới luôn nhận số hiệu tiếp theo, nên số hiệu các nhóm là thứ tự xuất hiện của chúng — mỗi cách chia chỉ có một dãy g. Cho phép số bất kỳ thì {1, 3}, {2, 4} được ghi cả 1 2 1 2 lẫn 2 1 2 1: đếm trùng K! lần."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(i, moi): thử c từ 1 đến min(K, moi + 1), gán g[i] = c, gọi thu(i + 1, max(moi, c))."
+      - "Khi i = N, chỉ nhận cách chia nếu moi = K."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui sinh dãy dạng chuẩn.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10 (có tới 42 525 cách chia).
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Cắt nhánh: nếu số học sinh còn lại (N − i) nhỏ hơn số nhóm còn phải mở (K − moi) thì quay về ngay."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui dạng chuẩn có cắt nhánh.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Phân tích thành tổng chia các viên kẹo GIỐNG NHAU; bài này chia các học sinh KHÁC NHAU. Ở mỗi bài, quy ước nào giúp mỗi cách chia chỉ được sinh một lần?

@@ -1,0 +1,93 @@
+id: xauabc
+title: Xâu ABC
+summary: "Quay lui điền A, B, C, chỉ kiểm tra các cặp đoạn liền nhau kết thúc tại ký tự vừa thêm. Nhánh cận: mỗi 4 ký tự liên tiếp có ít nhất một C, nên phần còn lại cần ≥ (N − i)/4 chữ C. Cận không được vượt giá trị thật."
+topics: [de-quy-quay-lui]
+level: Nâng cao
+files: { input: XAUABC.INP, output: XAUABC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+    out: |
+      1
+      ABACABA
+  - in: |
+      11
+    out: |
+      2
+      ABACBABCABA
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-can.cpp: { fail: [sub1, sub2] }
+  loi-ke.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 5, xâu đẹp ít chữ C nhất có mấy chữ C? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "1"
+    verify: { input: "5\n", line: 1 }
+
+  - id: kiem-tra
+    type: choice
+    title: Kiểm tra khi thêm một ký tự
+    prompt: |
+      s[0..i − 1] đã là xâu đẹp. Thêm ký tự s[i], cần kiểm tra những cặp đoạn nào?
+    choices: ["Chỉ các cặp đoạn liền nhau có đoạn sau kết thúc tại i: s[i − 2L + 1..i − L] và s[i − L + 1..i], với mọi L ≤ (i + 1)/2", "Mọi cặp đoạn liền nhau trong cả xâu", "Chỉ s[i − 1] và s[i]", "Chỉ các đoạn độ dài 2"]
+    answer: 0
+    explain: "Các cặp không chứa s[i] đã được kiểm tra ở những bước trước. Chỉ kiểm tra s[i − 1] ≠ s[i] là thiếu: \"ABAB\" có hai ký tự liền nhau luôn khác nhau nhưng vẫn không đẹp."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 15. Quay lui sinh mọi xâu đẹp.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử A, B, C ở mỗi vị trí; chỉ đi tiếp nếu xâu vẫn đẹp. Ở cuối, giữ xâu có số C nhỏ hơn HẲN kỷ lục (thứ tự thử A < B < C cho xâu nhỏ nhất theo từ điển)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quay lui sinh mọi xâu đẹp — số xâu tăng theo hàm mũ.
+
+  - id: can-duoi
+    type: choice
+    title: Cận dưới cho số chữ C
+    prompt: |
+      Chỉ dùng A và B, xâu đẹp dài nhất là ABA (hoặc BAB). Suy ra cận dưới nào cho số chữ C cần thêm khi còn r vị trí chưa điền?
+    choices: ["⌊r / 4⌋ — mỗi 4 ký tự liên tiếp có ít nhất một C", "⌊r / 3⌋", "⌊r / 2⌋", "0 — không có cận"]
+    answer: 0
+    explain: "4 ký tự liên tiếp không có C sẽ là một xâu đẹp chỉ gồm A, B dài 4 — không tồn tại. Chia r vị trí thành ⌊r/4⌋ khối 4 rời nhau, mỗi khối cần một C. ⌊r/3⌋ là SAI (ABA có 3 ký tự, không có C): cận vượt giá trị thật sẽ cắt mất đáp án, như N = 11 cho 3 thay vì 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 100. Dùng nhánh cận.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ở đầu hàm thu(i, soC): nếu soC + (N − i) / 4 ≥ best thì quay về."
+      - "Chỉ cập nhật kỷ lục khi soC < best; ghi lại xâu lúc đó."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui với cận ⌊(N − i)/4⌋.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Một cận dưới "đúng" phải không bao giờ vượt chi phí thật. Cận càng sát thì cắt càng nhiều. Trong các bài nhánh cận bạn đã làm (Hành trình giao hàng, Xâu ABC), cận được xây dựng từ nhận xét gì?
