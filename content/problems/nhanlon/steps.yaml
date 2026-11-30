@@ -1,0 +1,109 @@
+id: nhanlon
+title: Nhân số lớn
+summary: Nhân theo cột trên mảng chữ số đảo ngược — cộng dồn a[i] · b[j] vào hàng i + j rồi xử lý nhớ một lượt; tích bằng 0 vẫn phải in "0".
+topics: [xau]
+level: Chuẩn HSG
+files: { input: NHANLON.INP, output: NHANLON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      12
+      34
+    out: |
+      408
+  - in: |
+      123456789123456789
+      987654321
+    out: |
+      121932631234567900112635269
+  - in: |
+      999999999
+      0
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-so-0.cpp: { fail: [sub3] }
+  loi-nho.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = 99, B = 99. Viết kết quả.
+    answer: "9801"
+    verify: { input: "99\n99\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** A, B < 10⁹.
+    samples: [1, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Tích nhỏ hơn 10¹⁸: long long là đủ."
+    solution:
+      file: sub1.cpp
+      text: |
+        long long.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** A tới 5000 chữ số, B < 10⁹. Nhân xâu số với một số nhỏ.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--sub2"]
+    time_limit_ms: 1000
+    hints:
+      - "Giống cộng số lớn: đi từ hàng đơn vị, t = chữ số · B + nhớ; ghi t % 10, nhớ t / 10. t < 10¹⁰ nên dùng long long."
+      - "Hết các chữ số của A mà vẫn còn nhớ thì ghi tiếp các chữ số của nhớ."
+    solution:
+      file: sub2.cpp
+      text: |
+        Xâu × số nhỏ: O(độ dài A).
+
+  - id: bao-nhieu-chu-so
+    type: choice
+    title: Tích dài bao nhiêu?
+    prompt: |
+      A có n chữ số, B có m chữ số (cả hai khác 0). Tích A · B có bao nhiêu chữ số?
+    choices: ["n + m − 1 hoặc n + m", "Đúng n + m", "max(n, m) + 1", "n · m"]
+    answer: 0
+    explain: "10ⁿ⁻¹ ≤ A < 10ⁿ và 10ᵐ⁻¹ ≤ B < 10ᵐ nên 10ⁿ⁺ᵐ⁻² ≤ A · B < 10ⁿ⁺ᵐ. Mảng kết quả cần n + m ô; sau đó bỏ số 0 thừa ở đầu nhưng giữ ít nhất một chữ số."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** A, B tới 5000 chữ số. Viết hàm `string nhan(A, B)`.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đảo ngược để chỉ số 0 là hàng đơn vị. Chữ số i của A nhân chữ số j của B rơi vào hàng i + j: kq[i + j] += a[i] · b[j]."
+      - "Cộng dồn hết rồi mới xử lý nhớ một lượt từ hàng thấp lên: kq[k + 1] += kq[k] / 10, kq[k] %= 10. Mỗi ô tối đa 5000 · 81, vừa int."
+      - "Bỏ số 0 ở đầu chừng nào còn hơn một chữ số, để tích bằng 0 vẫn in \"0\"."
+    solution:
+      file: full.cpp
+      text: |
+        Nhân theo cột: O(n · m) = 2.5 · 10⁷ phép nhân.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải subtask 2 (xâu × số nhỏ) có thể dùng để nhân hai số lớn không, nếu ta tách B thành từng chữ số rồi cộng các kết quả đã dịch hàng? Cách đó và cách cộng dồn theo cột khác nhau ở đâu về tốc độ?

@@ -1,0 +1,109 @@
+id: bienso
+title: Biển số xe
+summary: Kiểm tra định dạng bằng một chỉ số chạy qua từng phần của xâu; luôn kiểm tra còn ký tự trước khi đọc, và phải dùng hết xâu.
+topics: [xau]
+level: Nền tảng
+files: { input: BIENSO.INP, output: BIENSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      51F-123.45
+      11B-000.01
+      51O-123.45
+      51F-000.00
+    out: |
+      CO
+      CO
+      KHONG
+      KHONG
+  - in: |
+      9
+      51F-123.45
+      29A1-0815
+      11B-000.01
+      10A-1234
+      51O-1234
+      51f-1234
+      51F-0000
+      51F12-1234
+      99Z-00.10
+    out: |
+      CO
+      CO
+      CO
+      KHONG
+      KHONG
+      KHONG
+      KHONG
+      KHONG
+      KHONG
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chu-cam.cpp: { fail: [sub1] }
+  loi-toan-0.cpp: { fail: [sub1] }
+  loi-seri-0.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Biển `30K9-999.99` có hợp lệ không? (trả lời `CO` hoặc `KHONG`)
+    answer: "CO"
+    verify: { input: "1\n30K9-999.99\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** mọi xâu dài đúng 10 ký tự, nên dạng hợp lệ duy nhất là `AAB-CCC.CC`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--len10"]
+    time_limit_ms: 1000
+    hints:
+      - "Kiểm tra từng vị trí cố định: s[0], s[1] là chữ số và tạo số ≥ 11; s[2] là chữ in hoa không thuộc \"IOQW\"; s[3] = '-'; s[7] = '.'; còn lại là chữ số."
+      - "Đừng quên: phần số không được toàn chữ số 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        Kiểm tra theo vị trí cố định.
+
+  - id: thu-tu
+    type: choice
+    title: Đọc ký tự an toàn
+    prompt: |
+      Xâu `51F` (chỉ 3 ký tự). Lời giải kiểm tra `s[3] == '-'` trước khi kiểm tra độ dài. Chuyện gì xảy ra?
+    choices: ["Đọc ra ngoài xâu: kết quả không xác định, có thể sai hoặc dừng chương trình", "Luôn trả lời KHONG", "Lỗi biên dịch", "s[3] luôn bằng ký tự kết thúc nên an toàn"]
+    answer: 0
+    explain: "s[i] với i ≥ s.size() không được C++ kiểm tra (với std::string, s[s.size()] là '\\0' nhưng vượt xa hơn là không xác định). Luôn kiểm tra i < s.size() trước, ví dụ bằng hàm nhỏ chuSo(s, i)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** xâu dài 1..20, có seri phụ và phần số 4 chữ số. Dùng một chỉ số i đi qua từng phần.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "i bắt đầu từ 0. Mỗi phần: kiểm tra (có còn ký tự không, có đúng loại không), rồi tăng i. Sai ở đâu trả về false ngay."
+      - "Seri phụ là tùy chọn: nếu s[i] là chữ số thì nó phải khác '0', và tăng i thêm 1."
+      - "Phần còn lại sau dấu gạch phải dài đúng 4, hoặc đúng 6 với dấu chấm ở vị trí thứ 4 của phần đó."
+    solution:
+      file: full.cpp
+      text: |
+        Duyệt từng phần với một chỉ số: O(độ dài) mỗi xâu.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bộ test của bài làm hỏng đúng một chỗ trong mỗi biển số. Với mỗi quy tắc trong đề, bạn có tự nghĩ ra một biển số chỉ sai đúng quy tắc đó để thử chương trình của mình không?

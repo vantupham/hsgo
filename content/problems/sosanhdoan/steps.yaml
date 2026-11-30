@@ -1,0 +1,88 @@
+id: sosanhdoan
+title: So sánh hai đoạn xâu
+summary: Băm đa thức với mảng tiền tố — mỗi đoạn có một mã tính trong O(1); dùng modulo nguyên tố, không dùng tràn 64 bit (xâu Thue–Morse làm mọi cơ số trùng mã).
+topics: [xau]
+level: Chuẩn HSG
+files: { input: SOSANHDOAN.INP, output: SOSANHDOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8 4
+      abcabcab
+      1 3 4 6
+      1 2 7 8
+      2 4 5 7
+      1 8 1 7
+    out: |
+      CO
+      CO
+      CO
+      KHONG
+    note: "S[1..3] = S[4..6] = abc; S[1..2] = S[7..8] = ab; hai đoạn cuối khác độ dài."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tran-64.cpp: { fail: [sub2] }
+  loi-chi-so.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `abcabcab`, câu hỏi 2 4 5 7. Kết quả là gì?
+    answer: "CO"
+    verify: { input: "8 1\nabcabcab\n2 4 5 7\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 1000. So sánh từng ký tự.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Khác độ dài thì chắc chắn khác. Cùng độ dài thì so S[l₁ + i] với S[l₂ + i] với mọi i."
+    solution:
+      file: sub1.cpp
+      text: |
+        So sánh trực tiếp: O(Q · N). Dùng làm lời giải trâu để đối chiếu.
+
+  - id: bam
+    type: choice
+    title: Mã của một đoạn
+    prompt: |
+      h[i] là mã của S[1..i] với h[i] = h[i − 1] · B + S[i] (mod M). Mã của đoạn S[l..r] là:
+    choices: ["h[r] − h[l − 1] · B^(r − l + 1) (mod M)", "h[r] − h[l − 1] (mod M)", "h[r] − h[l] · B^(r − l) (mod M)", "(h[r] − h[l − 1]) / B^(l − 1)"]
+    answer: 0
+    explain: "h[r] = h[l − 1] · B^(r − l + 1) + (mã của S[l..r]): phần đầu bị 'đẩy lên' r − l + 1 hàng. Trừ đi là còn đúng mã của đoạn, không phụ thuộc vị trí đoạn trong xâu, nên hai đoạn bằng nhau có cùng mã. Nhớ đưa kết quả về [0, M) vì phép trừ có thể âm."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶, Q ≤ 10⁵. Tính sẵn h[] và lũy thừa B^k.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính sẵn h[i] và p[i] = B^i mod M với i = 0..N. Mỗi câu hỏi so hai mã: O(1)."
+      - "Hai mã bằng nhau mà xâu khác nhau (trùng mã) có xác suất khoảng 1/M. Dùng hai cặp (B, M) khác nhau, ví dụ M = 10⁹ + 7 và 998244353, để gần như không thể trùng."
+      - "Đừng để unsigned long long tự tràn thay cho modulo: có xâu đặc biệt (Thue–Morse) làm mọi cơ số B đều trùng mã."
+    solution:
+      file: full.cpp
+      text: |
+        Băm hai modulo: O(N + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Băm cho câu trả lời "gần như chắc chắn đúng". Trong bài thi, bạn sẽ làm gì để vừa nhanh vừa yên tâm (gợi ý: lời giải trâu ở subtask 1, hai modulo)?

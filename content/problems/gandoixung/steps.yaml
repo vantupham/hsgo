@@ -1,0 +1,91 @@
+id: gandoixung
+title: Gần đối xứng
+summary: Hai con trỏ tiến vào trong tới chỗ lệch đầu tiên; ký tự cần xóa phải là một trong hai ký tự ở đó — thử cả hai phía.
+topics: [xau]
+level: Nền tảng
+files: { input: GANDOIXUNG.INP, output: GANDOIXUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      abca
+      abc
+      a
+      racecar
+      aab
+      abbab
+    out: |
+      CO
+      KHONG
+      CO
+      CO
+      CO
+      CO
+    note: "aab: xóa b được aa. abbab: xóa a cuối được abba."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chi-trai.cpp: { fail: [sub1] }
+  loi-bo-qua.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Xâu `abcba` có gần đối xứng không? (trả lời `CO` hoặc `KHONG`)
+    answer: "CO"
+    verify: { input: "1\nabcba\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 100, mỗi xâu dài không quá 500. Thử xóa từng ký tự.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Xâu đã đối xứng thì trả lời CO luôn (theo đề, xâu đối xứng cũng là gần đối xứng)."
+      - "Với mỗi k, tạo xâu bỏ ký tự k: `s.substr(0, k) + s.substr(k + 1)`, rồi kiểm tra đối xứng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi vị trí xóa: O(n²) mỗi xâu. Dùng làm lời giải trâu để đối chiếu.
+
+  - id: cho-lech
+    type: choice
+    title: Chỗ lệch đầu tiên
+    prompt: |
+      Hai con trỏ i, j đi từ hai đầu vào, dừng ở chỗ đầu tiên s[i] ≠ s[j]. Nếu xâu gần đối xứng thì ký tự cần xóa là:
+    choices: ["s[i] hoặc s[j] — phải thử cả hai", "Luôn là s[i]", "Luôn là s[j]", "Ký tự ở giữa xâu"]
+    answer: 0
+    explain: "Các cặp bên ngoài (trước i, sau j) đã khớp, còn cặp (i, j) thì không: một trong hai phải bị xóa. Không đoán trước được là bên nào: aab cần xóa bên phải. Kể cả khi nhìn bước tiếp theo thấy một bên khớp, bên đó vẫn có thể sai (abbab)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** tổng độ dài 10⁶. Hai con trỏ.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm doiXung(s, i, j) kiểm tra đoạn s[i..j]."
+      - "Tới chỗ lệch: trả lời CO nếu doiXung(s, i + 1, j) hoặc doiXung(s, i, j − 1)."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ + thử hai nhánh: O(n) mỗi xâu.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hai ví dụ phản chứng aab và abbab được tìm bằng cách cho máy thử mọi xâu ngắn và so lời giải nhanh với lời giải trâu. Bạn có thể dùng cách này cho bài nào khác?
