@@ -1,0 +1,80 @@
+id: giaotap
+title: Giao hai tập
+summary: Sắp xếp và bỏ trùng cả hai dãy, rồi đi song song bằng hai chỉ số như khi trộn hai dãy đã sắp xếp.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: GIAOTAP.INP, output: GIAOTAP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4
+      7 3 7 10 1
+      10 7 7 2
+    out: |
+      2
+      7 10
+    note: "Mã 7 được cả hai lớp mượn hai lần nhưng chỉ in một lần."
+  - in: |
+      2 2
+      1 2
+      3 4
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-trung.cpp: { fail: [sub1] }
+  loi-chua-sap.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lớp 1 mượn 5 5 6, lớp 2 mượn 6 5 9. Có bao nhiêu mã chung (dòng đầu tiên)?
+    answer: "2"
+    verify: { input: "3 3\n5 5 6\n6 5 9\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000. Kiểm tra từng mã.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNM", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi mã của lớp 1, duyệt lớp 2 xem có không. Gom các mã chung, sắp xếp, bỏ trùng."
+      - "K = 0 thì chỉ in một dòng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Kiểm tra từng mã: O(N · M).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, M ≤ 2·10⁵. Sắp xếp, bỏ trùng, đi song song.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm lamGon(v): sort rồi v.erase(unique(…), v.end())."
+      - "Hai chỉ số i, j: a[i] == b[j] thì lấy và tiến cả hai; a[i] < b[j] thì tiến i; ngược lại tiến j."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + đi song song: O(N log N + M log M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thư viện C++ có sẵn set_intersection làm đúng việc "đi song song" trên hai dãy đã sắp xếp. Bạn thích tự viết hay dùng hàm có sẵn trong phòng thi, và vì sao?

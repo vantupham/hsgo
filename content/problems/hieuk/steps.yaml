@@ -1,0 +1,85 @@
+id: hieuk
+title: Hiệu nhỏ thứ k
+summary: Tìm kiếm nhị phân trên hiệu D, đếm số cặp có hiệu ≤ D bằng hai con trỏ trên dãy đã sắp xếp — khuôn "phần tử thứ k" quen thuộc.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: HIEUK.INP, output: HIEUK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 3
+      1 6 3 10
+    out: |
+      4
+    note: "Sáu hiệu: 2, 3, 4, 5, 7, 9; hiệu thứ 3 là 4."
+  - in: |
+      3 1
+      5 5 9
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-nho-hon.cpp: { fail: [sub1] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 1 6 3 10, k = 6. Kết quả là bao nhiêu?
+    answer: "9"
+    verify: { input: "4 6\n1 6 3 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000. Liệt kê mọi hiệu.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Khoảng 5·10⁵ hiệu: đưa vào vector rồi nth_element."
+    solution:
+      file: sub1.cpp
+      text: |
+        Liệt kê: O(N²).
+
+  - id: hai-con-tro
+    type: choice
+    title: Đếm cặp có hiệu ≤ D
+    prompt: |
+      Dãy đã sắp xếp. Với mỗi j, gọi i(j) là chỉ số nhỏ nhất có a[j] − a[i] ≤ D. Khi j tăng, i(j) thay đổi thế nào?
+    choices: ["Không giảm (chỉ tiến lên)", "Không tăng", "Có thể tiến hoặc lùi", "Luôn bằng 0"]
+    answer: 0
+    explain: "a[j] tăng nên ngưỡng a[j] − D tăng, i(j) chỉ tiến. Số cặp kết thúc ở j là j − i(j); cả lần đếm O(N). Đáp án là D nhỏ nhất có tổng số cặp ≥ k (giống các bài Số thứ k trong bảng nhân, Tổng nhỏ thứ k)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵ (tới khoảng 5·10⁹ hiệu).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "lo = 0, hi = max − min; tìm D nhỏ nhất có dem(D) ≥ k."
+      - "dem(D): i = 0; với j = 0..N−1, tăng i chừng nào a[j] − a[i] > D, cộng j − i. Biến đếm long long."
+    solution:
+      file: full.cpp
+      text: |
+        Nhị phân trên đáp án + hai con trỏ: O(N log(max − min)).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Đây là bài "phần tử thứ k" thứ ba của chủ đề. Hãy viết lại khuôn chung bằng lời của bạn: hàm đếm cần tính chất gì, cận lo và hi chọn thế nào, vì sao kết quả chắc chắn là một giá trị có thật?

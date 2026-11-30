@@ -1,0 +1,85 @@
+id: batong
+title: Ba số tổng bằng 0
+summary: Sắp xếp, rồi với mỗi cặp (i < j) đếm các k > j có a[k] = −(a[i] + a[j]) bằng equal_range; chỉ tìm bên phải để không dùng lại cùng một phần tử.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: BATONG.INP, output: BATONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      -1 0 1 2 -1 -4
+    out: |
+      3
+    note: "Hai bộ (−1, 0, 1) (vì có hai số −1) và một bộ (−1, −1, 2)."
+  - in: |
+      4
+      0 0 0 0
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-ca-mang.cpp: { fail: [sub1] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 1 −1 0 0. Có bao nhiêu bộ ba?
+    answer: "2"
+    verify: { input: "4\n1 -1 0 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 200. Ba vòng lặp.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "200"]
+    time_limit_ms: 1000
+    hints:
+      - "i < j < k, đếm khi tổng bằng 0. Dùng long long cho tổng (tới 3·10⁹)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Ba vòng lặp: O(N³). Lời giải trâu để đối chiếu.
+
+  - id: phan-phai
+    type: choice
+    title: Chỉ tìm bên phải
+    prompt: |
+      Dãy đã sắp xếp. Với cặp (i, j), i < j, vì sao chỉ tìm k trong phần sau j?
+    choices: ["Để mỗi bộ ba được đếm đúng một lần (theo thứ tự i < j < k) và không dùng lại chính a[i], a[j]", "Vì phần trước j không thể có giá trị cần tìm", "Để chạy nhanh hơn, kết quả như nhau", "Không cần, tìm cả mảng rồi chia 3 là được"]
+    answer: 0
+    explain: "Tìm cả mảng thì k có thể trùng i hoặc j (dãy 0 0 0 sẽ dùng lại cùng một số 0), và chia 3 không sửa được lỗi đó. Chỉ tìm trong a[j+1..] là đếm mỗi bộ chỉ số i < j < k đúng một lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 8000. Mỗi cặp một lần equal_range.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Sắp xếp; với mỗi i < j cộng độ dài equal_range(a + j + 1, a + N, −(a[i] + a[j]))."
+      - "Số bộ ba tới C(8000, 3) ≈ 8.5·10¹⁰: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + equal_range cho mỗi cặp: O(N² log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi j tăng (cố định i), giá trị cần tìm −(a[i] + a[j]) giảm dần. Bạn có thể thay equal_range bằng một con trỏ đi lùi để được O(N²) không? Cần cẩn thận gì với các giá trị trùng?

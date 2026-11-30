@@ -1,0 +1,84 @@
+id: demvitri
+title: Đếm lần xuất hiện trong đoạn
+summary: Sắp xếp các cặp (giá trị, vị trí); số lần x xuất hiện trong [l, r] là lower_bound((x, r + 1)) − lower_bound((x, l)).
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DEMVITRI.INP, output: DEMVITRI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      4 7 4 4 9 7
+      1 6 4
+      2 4 4
+      3 5 7
+    out: |
+      3
+      2
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bien.cpp: { fail: [sub1] }
+  loi-ca-day.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 4 7 4 4 9 7, câu hỏi l = 2, r = 6, x = 7. Kết quả là bao nhiêu?
+    answer: "2"
+    verify: { input: "6 1\n4 7 4 4 9 7\n2 6 7\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000. Duyệt đoạn.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxNQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm các i từ l tới r có a[i] = x."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt: O(N · Q). Lời giải trâu để đối chiếu.
+
+  - id: cap
+    type: choice
+    title: Sắp xếp cặp
+    prompt: |
+      Sắp xếp các cặp (giá trị, vị trí) theo thứ tự mặc định của pair. Các cặp có giá trị x được xếp thế nào?
+    choices: ["Đứng liền nhau, theo vị trí tăng dần", "Rải rác trong dãy", "Đứng liền nhau, theo vị trí giảm dần", "Theo thứ tự xuất hiện trong input, không theo vị trí"]
+    answer: 0
+    explain: "pair so khóa thứ nhất trước, bằng nhau mới so khóa thứ hai. Nên trong khối các cặp giá trị x, vị trí tăng dần — có thể tìm kiếm nhị phân theo vị trí. (x, l) là cặp nhỏ nhất còn trong đoạn, (x, r + 1) là cặp nhỏ nhất đã ra khỏi đoạn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3·10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "vector<pair<int, int>> v với v[i] = (a[i], i); sort(v)."
+      - "Trả lời: lower_bound(v, make_pair(x, r + 1)) − lower_bound(v, make_pair(x, l))."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp cặp + hai lần tìm kiếm nhị phân: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Một cách khác: với mỗi giá trị lưu riêng danh sách vị trí (map<int, vector<int>>). Hai cách này giống nhau ở điểm nào? Cách nào tốn ít bộ nhớ hơn?

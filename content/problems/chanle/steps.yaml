@@ -1,0 +1,83 @@
+id: chanle
+title: Chẵn trước, lẻ sau
+summary: Một hàm so sánh với hai nhóm, mỗi nhóm sắp một chiều; kiểm tra số lẻ bằng x % 2 != 0 vì trong C++ −3 % 2 = −1.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: CHANLE.INP, output: CHANLE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      7 3 4 0 9
+    out: |
+      0 4 9 7 3
+  - in: |
+      6
+      5 2 -3 8 1 -4
+    out: |
+      -4 2 8 5 1 -3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-am.cpp: { pass: [sub1], fail: [sub2] }
+  loi-le-tang.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 1 2 3 4. Viết dòng kết quả.
+    answer: "2 4 3 1"
+    verify: { input: "4\n1 2 3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** mọi số không âm. Viết hàm so sánh `truoc(x, y)`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--nonneg"]
+    time_limit_ms: 1000
+    hints:
+      - "Khác loại (một chẵn, một lẻ): số chẵn đứng trước."
+      - "Cùng chẵn: x < y; cùng lẻ: x > y."
+    solution:
+      file: full.cpp
+      text: |
+        Một hàm so sánh ba trường hợp.
+
+  - id: so-am
+    type: choice
+    title: Số lẻ âm
+    prompt: |
+      Trong C++, −3 % 2 bằng bao nhiêu?
+    choices: ["−1", "1", "0", "Lỗi biên dịch"]
+    answer: 0
+    explain: "Phép % của C++ mang dấu của số bị chia. Vì vậy điều kiện x % 2 == 1 bỏ sót mọi số lẻ âm. Dùng x % 2 != 0 (hoặc x & 1) để kiểm tra lẻ cho cả số âm."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** có số âm.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm le(x) trả về x % 2 != 0 và dùng nó ở mọi chỗ."
+    solution:
+      file: full.cpp
+      text: |
+        Hàm so sánh + kiểm tra lẻ đúng: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lỗi "x % 2 == 1" chỉ lộ ra khi có số âm lẻ. Bạn còn nhớ bài nào trước đây cũng có bẫy "phép % với số âm"?

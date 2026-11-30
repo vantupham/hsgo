@@ -1,0 +1,90 @@
+id: tudien
+title: Từ điển rút gọn
+summary: Hàm so sánh hai khóa (độ dài, rồi thứ tự từ điển), sắp xếp xong thì các từ giống nhau đứng liền nhau để unique bỏ trùng.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: TUDIEN.INP, output: TUDIEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      meo
+      cho
+      meo
+      ban
+    out: |
+      ban
+      cho
+      meo
+  - in: |
+      7
+      meo
+      an
+      cho
+      meo
+      ca
+      b
+      an
+    out: |
+      b
+      an
+      ca
+      cho
+      meo
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-xau.cpp: { pass: [sub1], fail: [sub2] }
+  loi-trung.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các từ ab, c, ab, ba. Từ nào đứng đầu sổ từ vựng?
+    answer: "c"
+    verify: { input: "4\nab\nc\nab\nba\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mọi từ cùng độ dài. sort + unique.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--same"]
+    time_limit_ms: 1000
+    hints:
+      - "Cùng độ dài thì so sánh xâu mặc định đã đúng thứ tự từ điển."
+      - "unique chỉ bỏ các phần tử giống nhau ĐỨNG LIỀN NHAU, nên phải sort trước."
+    solution:
+      file: full.cpp
+      text: |
+        sort + unique.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** độ dài 1..20. Viết hàm so sánh hai khóa.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "truoc(a, b): nếu a.size() != b.size() thì so độ dài; ngược lại a < b."
+      - "Sau khi sort với hàm này, các từ giống nhau vẫn đứng liền nhau, nên unique vẫn dùng được."
+    solution:
+      file: full.cpp
+      text: |
+        Hàm so sánh hai khóa + unique: O(N log N · 20).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này và bài Sắp xếp số lớn dùng cùng một hàm so sánh "độ dài trước, rồi từ điển". Vì sao với số lớn đó là thứ tự số học, còn với từ thì chỉ là một quy ước?
