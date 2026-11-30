@@ -1,0 +1,96 @@
+id: xeplich
+title: Xếp lịch thi
+summary: "Tô màu đồ thị: thử K = 1, 2, … và quay lui tô từng môn bằng màu chưa bị môn kề dùng; môn i chỉ thử màu ≤ số màu đã dùng + 1 (đối xứng). Tham lam theo thứ tự không cho số ca ít nhất."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: XEPLICH.INP, output: XEPLICH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      1 2
+      2 3
+      3 4
+      4 5
+      5 1
+      1 3
+    out: |
+      3
+  - in: |
+      6 6
+      1 4
+      1 6
+      3 2
+      3 6
+      5 2
+      5 4
+    out: |
+      2
+    note: "Ca 1: môn 1, 3, 5; ca 2: môn 2, 4, 6. Xếp lần lượt môn 1, 2, 3, … vào ca nhỏ nhất có thể sẽ phải dùng 3 ca."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tham-lam.cpp: { fail: [sub1, sub2] }
+  loi-mot-chieu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn môn, các cặp xung đột (1, 2), (2, 3), (3, 4). Cần ít nhất bao nhiêu ca thi?
+    answer: "2"
+    verify: { input: "4 3\n1 2\n2 3\n3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 8. Thử mọi cách gán ca.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Với K = 1, 2, …: duyệt K^N cách gán như đếm trong hệ cơ số K; cách nào không có cạnh hai đầu cùng ca thì K là đáp án."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cách gán: O(K^N · M).
+
+  - id: tham-lam
+    type: choice
+    title: Tham lam có đủ không
+    prompt: |
+      Cách "xếp lần lượt môn 1, 2, …, N, mỗi môn vào ca có số nhỏ nhất không xung đột" có luôn cho số ca ít nhất không?
+    choices: ["Không — ví dụ 2 cần 2 ca nhưng cách này dùng 3; phải tìm kiếm có quay lui", "Có, luôn ít nhất", "Có, nếu sắp xếp môn theo số thứ tự", "Chỉ sai khi M = 0"]
+    answer: 0
+    explain: "Ở ví dụ 2, môn 1 và 2 không xung đột nên cùng vào ca 1; từ đó môn 3, 4 bị đẩy sang ca 2 và môn 5 (kề cả 2 lẫn 4) phải sang ca 3. Quyết định sớm không thể sửa lại — quay lui thì có thể thử lại môn 2 ở ca 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 18. K^N quá lớn. Quay lui có cắt nhánh.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm tim(i, daDung): tô môn i bằng màu c chưa bị môn kề nào (đã tô) dùng; trả về true ngay khi tô xong cả N môn."
+      - "Đối xứng: các màu chưa dùng là như nhau, nên chỉ thử c từ 1 đến min(K, daDung + 1)."
+      - "Danh sách kề phải lưu cả hai chiều (u → v và v → u)."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui tô màu với cắt nhánh đối xứng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu tô các môn theo thứ tự "nhiều xung đột trước", cây tìm kiếm thường nhỏ hơn. Vì sao thứ tự xét biến lại ảnh hưởng mạnh tới tốc độ quay lui?

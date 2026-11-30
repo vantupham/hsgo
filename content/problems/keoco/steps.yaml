@@ -1,0 +1,86 @@
+id: keoco
+title: Chia đội kéo co
+summary: "Sinh tổ hợp chập N/2 cho đội A, cố định bạn 1 ở đội A (đối xứng) — C(N − 1, N/2 − 1) cách thay vì 2^N; cắt nhánh khi không còn đủ bạn."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: KEOCO.INP, output: KEOCO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      40 55 48 62 37 50
+    out: |
+      2
+    note: "Đội 62 + 37 + 48 = 147 và đội 40 + 55 + 50 = 145."
+  - in: |
+      4
+      100 1 2 3
+    out: |
+      96
+    note: "Mỗi đội đúng 2 bạn; bạn nặng 100 kg kéo theo một bạn bất kỳ."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-deu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn bạn nặng 5 8 6 9. Chênh lệch nhỏ nhất là bao nhiêu?
+    answer: "0"
+    verify: { input: "4\n5 8 6 9\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 16. Duyệt mọi cách chọn.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "16"]
+    time_limit_ms: 1000
+    hints:
+      - "Mặt nạ m: bit i bằng 1 nghĩa là bạn i ở đội A. Chỉ xét m có đúng N/2 bit 1."
+      - "Chênh lệch = |tổng − 2 · tổngA|."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mặt nạ: O(2^N · N).
+
+  - id: doi-xung
+    type: choice
+    title: Tận dụng đối xứng
+    prompt: |
+      Vì sao có thể luôn xếp bạn 1 vào đội A mà không mất đáp án?
+    choices: ["Vì đổi tên hai đội cho cùng chênh lệch — mỗi cách chia đều có một bản \"đổi tên\" mà bạn 1 ở đội A", "Vì bạn 1 nặng nhất", "Vì đội A luôn nặng hơn", "Không được, sẽ mất đáp án"]
+    answer: 0
+    explain: "Cách chia (A, B) và (B, A) có cùng chênh lệch; một trong hai có bạn 1 ở đội A. Cố định bạn 1 giảm một nửa số cách phải xét — một kiểu cắt nhánh nhờ đối xứng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 30. 2³⁰ ≈ 10⁹ mặt nạ — quá chậm. Quay lui chọn đúng N/2 bạn.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "thu(i, daChon, tongA): bạn i vào đội A (nếu daChon < N/2) hoặc vào đội B. Mang theo tổng để không phải cộng lại."
+      - "Cắt khi số bạn còn lại không đủ để chọn đủ N/2. Bắt đầu thu(1, 1, a[0]) — bạn 1 cố định ở đội A."
+    solution:
+      file: full.cpp
+      text: |
+        Tổ hợp chập N/2 có đối xứng: C(29, 14) ≈ 7.8·10⁷ lá.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu không bắt buộc hai đội bằng số người, bài này thành "chia tập thành hai phần tổng gần nhau". Với aᵢ nhỏ (≤ 100) và N lớn (≤ 1000), bạn nghĩ đến kỹ thuật nào thay cho quay lui?

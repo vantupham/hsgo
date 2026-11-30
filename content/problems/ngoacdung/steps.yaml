@@ -1,0 +1,81 @@
+id: ngoacdung
+title: Dãy ngoặc đúng
+summary: "Quay lui điền từng ngoặc: '(' khi số mở < N, ')' khi số đóng < số mở. Mọi tiền tố sinh ra đều hợp lệ, thử '(' trước để có thứ tự từ điển."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: NGOACDUNG.INP, output: NGOACDUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+    out: |
+      5
+      ((()))
+      (()())
+      (())()
+      ()(())
+      ()()()
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-am.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Có bao nhiêu dãy ngoặc đúng gồm 4 cặp ngoặc? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "14"
+    verify: { input: "4\n", line: 1 }
+
+  - id: dieu-kien
+    type: choice
+    title: Khi nào được đặt ngoặc đóng
+    prompt: |
+      Đã điền mo ngoặc mở và dong ngoặc đóng. Điều kiện để vị trí tiếp theo được đặt ')' là gì?
+    choices: ["dong < mo", "dong < N", "mo = N", "dong ≤ mo"]
+    answer: 0
+    explain: "Đặt ')' thì số đóng tăng 1; tiền tố vẫn hợp lệ khi số đóng không vượt số mở, tức dong + 1 ≤ mo. Chỉ cần dong < N thì sinh được cả \")(\" — tiền tố \")\" đã sai."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 4.
+    samples: [1]
+    tests: { group: 1, count: 4 }
+    validator_args: ["--maxN", "4"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(mo, dong) với vị trí hiện tại là mo + dong. Hai nhánh: '(' nếu mo < N, ')' nếu dong < mo."
+      - "Xong khi mo = dong = N."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui với điều kiện tiền tố.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 9 (4862 dãy).
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Cùng chương trình. Nếu sinh hết 2^(2N) xâu rồi lọc, với N = 9 là 2¹⁸ ≈ 2.6·10⁵ xâu — vẫn chạy được, nhưng quay lui chỉ đi qua các tiền tố hợp lệ."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui: số lá đúng bằng số dãy ngoặc đúng.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Số dãy với N = 1, 2, 3, 4 là 1, 2, 5, 14 (số Catalan). Mỗi dãy ngoặc đúng có dạng "(A)B" với A, B cũng là dãy ngoặc đúng. Bạn có thể dùng nhận xét này để viết công thức đếm không?

@@ -1,0 +1,110 @@
+id: dulich
+title: Hành trình giao hàng
+summary: "Người du lịch bằng quay lui với nhánh cận: chi phí đã đi + tổng chặng đi ra rẻ nhất của các điểm còn lại ≥ kỷ lục thì cắt. Cận càng sát, cắt càng nhiều — quan trọng khi các chi phí gần bằng nhau."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: DULICH.INP, output: DULICH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      0 10 15 20
+      10 0 35 25
+      15 35 0 30
+      20 25 30 0
+    out: |
+      80
+    note: "Hành trình 1 → 2 → 4 → 3 → 1: 10 + 25 + 30 + 15 = 80."
+  - in: |
+      3
+      0 1 10
+      10 0 1
+      1 10 0
+    out: |
+      3
+    note: "Chi phí hai chiều khác nhau: 1 → 2 → 3 → 1 tốn 3, chiều ngược lại tốn 30."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khong-ve.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba điểm, chi phí đối xứng: c₁₂ = 5, c₁₃ = 9, c₂₃ = 4. Chi phí nhỏ nhất của hành trình là bao nhiêu?
+    answer: "18"
+    verify: { input: "3\n0 5 9\n5 0 4\n9 4 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 8. Thử mọi thứ tự ghé.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng p = 2, 3, …, N; next_permutation duyệt (N − 1)! thứ tự. Đừng quên chặng cuối từ điểm cuối về kho."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi hoán vị: O((N − 1)! · N).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 13, chi phí khá khác nhau. 12! ≈ 4.8·10⁸ thứ tự — cần cắt nhánh.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Quay lui ghé từng điểm, mang theo chi phí đã đi."
+      - "Nếu chi phí đã đi ≥ kỷ lục hiện tại thì nhánh này không thể tốt hơn: quay về ngay."
+    solution:
+      file: sub2.cpp
+      text: |
+        Quay lui với cận \"chi phí đã đi ≥ kỷ lục\".
+
+  - id: can-duoi
+    type: choice
+    title: Cận dưới tốt hơn
+    prompt: |
+      Khi mọi chi phí gần bằng nhau (1000..1010), cận "chi phí đã đi ≥ kỷ lục" hầu như chỉ cắt ở gần lá. Cận nào cắt sớm hơn mà vẫn đúng?
+    choices: ["Chi phí đã đi + tổng (chặng đi ra rẻ nhất) của điểm đang đứng và mọi điểm chưa ghé ≥ kỷ lục", "Chi phí đã đi + chặng rẻ nhất toàn bảng ≥ kỷ lục", "Chi phí đã đi · 2 ≥ kỷ lục", "Cắt khi đã ghé quá nửa số điểm"]
+    answer: 0
+    explain: "Mỗi điểm còn phải rời đi đúng một lần (điểm đang đứng và mọi điểm chưa ghé, kể cả chặng về kho), nên phần còn lại tốn ít nhất tổng các chặng đi ra rẻ nhất của chúng. Đây là cận dưới đúng và sát hơn nhiều: với chi phí ≈ 1000, mỗi điểm còn lại góp ≈ 1000 ngay từ đầu. Cận phải không bao giờ vượt chi phí thật, nếu không sẽ cắt mất đáp án."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 13, mọi chi phí trong [1000, 1010]. Dùng cận dưới theo chặng đi ra rẻ nhất.
+    samples: []
+    tests: { group: 3, count: 6 }
+    validator_args: ["--minC", "1000", "--maxC", "1010"]
+    time_limit_ms: 1000
+    hints:
+      - "minRa[i] = min cᵢⱼ (j ≠ i). Ban đầu conMin = tổng mọi minRa."
+      - "Khi đi từ u sang v, u không còn phải đi ra nữa: truyền conMin − minRa[u] xuống nhánh con."
+      - "Cắt khi chiPhi + conMin ≥ best."
+    solution:
+      file: full.cpp
+      text: |
+        Nhánh cận với cận dưới theo chặng đi ra rẻ nhất.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thứ tự thử các điểm cũng ảnh hưởng: nếu thử điểm gần trước, kỷ lục tốt xuất hiện sớm hơn. Vì sao một kỷ lục tốt sớm lại giúp cắt nhiều nhánh hơn?

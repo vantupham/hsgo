@@ -1,0 +1,88 @@
+id: mecung
+title: Đường đi trong mê cung
+summary: "DFS đếm đường đi đơn: đánh dấu ô khi bước vào, bỏ đánh dấu khi quay ra để ô còn dùng được cho đường khác; ô xuất phát phải được đánh dấu từ đầu."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: MECUNG.INP, output: MECUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 3
+      ...
+      .#.
+      ...
+    out: |
+      2
+    note: "Chỉ có thể vòng theo mép trên–phải hoặc mép trái–dưới."
+  - in: |
+      2 3
+      ...
+      ...
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-quen-bo.cpp: { fail: [sub1, sub2] }
+  loi-goc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mê cung 3 × 3 không có tường. Có bao nhiêu đường đi đơn từ góc trên trái đến góc dưới phải?
+    answer: "12"
+    verify: { input: "3 3\n...\n...\n...\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** M · N ≤ 16.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxArea", "16"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm di(x, y): nếu (x, y) là đích thì đếm và quay về. Ngược lại thử 4 hướng, bỏ ô ngoài lưới, ô tường, ô đã đi qua."
+      - "Đánh dấu ô (1, 1) trước khi gọi di(0, 0)."
+    solution:
+      file: full.cpp
+      text: |
+        DFS quay lui đếm đường đi đơn.
+
+  - id: bo-danh-dau
+    type: choice
+    title: Bỏ đánh dấu khi quay ra
+    prompt: |
+      Sau khi gọi di(u, v) xong, vì sao phải gán lại qua[u][v] = false?
+    choices: ["Vì ô (u, v) chỉ bị chiếm trên đường đang xét; các đường khác (đi theo nhánh khác) vẫn được đi qua nó", "Để tránh đi vòng tròn", "Để chương trình kết thúc", "Không cần, kết quả như nhau"]
+    answer: 0
+    explain: "Mảng qua mô tả đường đi HIỆN TẠI. Khi quay lui khỏi (u, v), ô đó không còn trên đường nữa. Quên bỏ dấu thì mỗi ô chỉ được dùng một lần trong cả quá trình tìm kiếm — chỉ đếm được tối đa một đường như ví dụ 2 (ra 1 thay vì 4)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** M, N ≤ 6. Lưới 6 × 6 trống có hơn một triệu đường đi đơn.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Cùng chương trình; dùng long long cho biến đếm cho chắc."
+      - "Kiểm tra đích ngay đầu hàm và quay về: đường đi đã tới đích thì không đi tiếp."
+    solution:
+      file: full.cpp
+      text: |
+        DFS quay lui; số nút tỉ lệ với số đường đi bộ phận.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lưới 6 × 7 trống đã có hơn 2·10⁷ đường đi, 7 × 7 có khoảng 5.7·10⁸. Vì sao đếm đường đi đơn khó hơn nhiều so với đếm đường đi ngắn nhất (bài sẽ gặp ở chủ đề BFS)?
