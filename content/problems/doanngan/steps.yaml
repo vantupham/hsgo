@@ -1,0 +1,93 @@
+id: doanngan
+title: Đạt doanh số nhanh nhất
+summary: "Đoạn ngắn nhất có tổng ≥ K khi có số âm: deque các chỉ số tiền tố với p tăng dần. Ở đầu: p[r] − p[đầu] ≥ K thì ghi nhận và bỏ đầu (r sau chỉ dài hơn); ở đuôi: bỏ l có p[l] ≥ p[r] (r gần hơn và tốt hơn). O(N)."
+topics: [ngan-xep-hang-doi, tien-to]
+level: Nâng cao
+files: { input: DOANNGAN.INP, output: DOANNGAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 7
+      5 -10 3 4
+    out: |
+      2
+    note: "Hai ngày cuối có tổng 7. Cách hai con trỏ của bài toán số dương sẽ không tìm thấy."
+  - in: |
+      6 6
+      4 -3 5 -1 2 3
+    out: |
+      3
+  - in: |
+      3 5
+      2 -1 3
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-haicontro.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, K = 6, lãi `2 -5 6 -1 3`. In ra gì?
+    answer: "1"
+    verify: { input: "5 6\n2 -5 6 -1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi đầu trái l, cộng dần sang phải tới khi tổng ≥ K. Có số âm nên không thể dừng sớm khi tổng giảm."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đầu trái: O(N²).
+
+  - id: deque
+    type: choice
+    title: Bỏ ứng viên ở hai đầu
+    prompt: |
+      Duyệt r tăng dần, giữ các đầu trái ứng viên l (đoạn (l, r]) trong một deque. Câu nào đúng?
+    choices:
+      - "Nếu p[r] − p[l] ≥ K thì ghi nhận r − l và bỏ l (các r sau chỉ cho đoạn dài hơn); nếu p[l] ≥ p[r] với l < r thì bỏ l (r vừa gần hơn vừa cho tổng lớn hơn)"
+      - "Chỉ cần giữ l có p[l] nhỏ nhất"
+      - "Bỏ l khi p[l] < p[r]"
+      - "Không bao giờ bỏ l, chỉ thêm"
+    answer: 0
+    explain: "Sau hai quy tắc bỏ, deque có p tăng dần nên quy tắc thứ nhất chỉ cần xét ở ĐẦU, quy tắc thứ hai chỉ cần xét ở ĐUÔI. Mỗi chỉ số vào và ra deque một lần: O(N). Với số dương, p tăng sẵn nên deque thoái hóa thành hai con trỏ — đó là bài Đoạn ngắn nhất đủ tổng ở chủ đề Tổng tiền tố."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng p[0..N]. Với r = 0..N: trong khi deque khác rỗng và p[r] − p[đầu] ≥ K: cập nhật r − đầu, bỏ đầu."
+      - "Trong khi deque khác rỗng và p[đuôi] ≥ p[r]: bỏ đuôi. Đẩy r. Không có đoạn nào thì in −1."
+    solution:
+      file: full.cpp
+      text: |
+        Deque đơn điệu trên tiền tố: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ví dụ 1 cho thấy hai con trỏ thất bại khi có số âm. Hãy chỉ ra bước nào trong cách hai con trỏ dựa vào giả thiết "mọi số dương".

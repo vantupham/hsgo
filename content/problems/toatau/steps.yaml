@@ -1,0 +1,89 @@
+id: toatau
+title: Đổi thứ tự toa tàu
+summary: "Đường tránh cụt là một ngăn xếp. Với toa cần ra tiếp theo: đưa các toa ở đường vào vào đường tránh cho tới khi gặp nó; lúc đó nó phải ở đỉnh, nếu không thì không làm được. Dãy thao tác là duy nhất, O(N)."
+topics: [ngan-xep-hang-doi, mo-phong]
+level: Nền tảng
+files: { input: TOATAU.INP, output: TOATAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 2 4 1 5
+    out: |
+      VVVRRVRRVR
+    note: "Đưa 1, 2, 3 vào; 3 ra, 2 ra; đưa 4 vào, 4 ra; 1 ra; đưa 5 vào, 5 ra."
+  - in: |
+      3
+      3 1 2
+    out: |
+      KHONG
+    note: "Muốn 3 ra trước, 1 và 2 phải vào đường tránh trước nó, 2 nằm trên 1 — không thể cho 1 ra trước 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khongkiemtra.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, thứ tự ra `2 3 1`. In ra gì?
+    answer: "VVRVRR"
+    verify: { input: "3\n2 3 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 8. Có thể thử mọi dãy thao tác.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Quay lui: ở mỗi bước, nếu toa ở đỉnh đường tránh đúng là toa cần ra thì thử R; nếu đường vào còn toa thì thử V."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quay lui trên dãy thao tác.
+
+  - id: dinh
+    type: choice
+    title: Toa cần ra ở đâu?
+    prompt: |
+      Đã đưa vào đường tránh mọi toa có số ≤ b[i] (toa cần ra tiếp theo). Khi nào làm tiếp được?
+    choices:
+      - "Khi toa b[i] nằm ngay ở ngoài cùng (đỉnh) của đường tránh"
+      - "Khi toa b[i] có trong đường tránh, ở vị trí nào cũng được"
+      - "Khi b[i] lớn hơn b[i − 1]"
+      - "Luôn làm được"
+    answer: 0
+    explain: "Toa b[i] đã vào đường tránh (vì mọi toa ≤ b[i] đã vào). Nếu có toa khác nằm ngoài nó, toa đó phải ra trước b[i] — sai thứ tự. Đưa thêm toa vào chỉ làm b[i] bị chặn sâu hơn. Nên mỗi bước chỉ có một lựa chọn: dãy thao tác là duy nhất."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ ke = toa kế tiếp trên đường vào. Với mỗi b[i]: trong khi ke ≤ b[i] thì đẩy ke vào ngăn xếp, ghi 'V', ke++."
+      - "Rồi nếu ngăn xếp rỗng hoặc đỉnh ≠ b[i] thì in KHONG; ngược lại bật đỉnh, ghi 'R'. Ghi vào một xâu, in một lần ở cuối."
+    solution:
+      file: full.cpp
+      text: |
+        Mô phỏng đường tránh bằng ngăn xếp: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thứ tự ra nào KHÔNG làm được? Hãy thử tìm một quy luật (gợi ý: ba toa có số a < b < c ra theo thứ tự c, a, b).

@@ -1,0 +1,92 @@
+id: xoaso
+title: Xoá K chữ số
+summary: "Tham lam bằng ngăn xếp đơn điệu: gặp chữ số nhỏ hơn đỉnh mà còn quyền xoá thì xoá đỉnh (chữ số lớn ở vị trí cao). Hết xâu mà còn K thì xoá ở cuối; bỏ số 0 ở đầu, rỗng thì in 0. O(độ dài)."
+topics: [ngan-xep-hang-doi, tham-lam]
+level: Chuẩn HSG
+files: { input: XOASO.INP, output: XOASO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1432219 3
+    out: |
+      1219
+  - in: |
+      10200 1
+    out: |
+      200
+    note: "Xoá chữ số 1 được 0200, viết lại là 200."
+  - in: |
+      112 1
+    out: |
+      11
+    note: "Các chữ số không giảm: xoá chữ số cuối."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-so0.cpp: { fail: [sub1, sub2] }
+  loi-conK.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 52431, K = 2. Số nhỏ nhất còn lại là bao nhiêu?
+    answer: "231"
+    verify: { input: "52431 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N có tối đa 5000 chữ số.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Xoá một chữ số: chọn chữ số ĐẦU TIÊN lớn hơn chữ số ngay sau nó; nếu không có thì xoá chữ số cuối. Lặp K lần."
+    solution:
+      file: sub1.cpp
+      text: |
+        Xoá từng chữ số một: O(N·K).
+
+  - id: tham-lam
+    type: choice
+    title: Xoá chữ số nào?
+    prompt: |
+      Vì sao xoá chữ số đầu tiên lớn hơn chữ số ngay sau nó lại tốt nhất (khi chỉ được xoá một chữ số)?
+    choices:
+      - "Chữ số ở vị trí cao quyết định trước; xoá ở đó làm chữ số nhỏ hơn phía sau dịch lên vị trí cao, các vị trí cao hơn giữ nguyên"
+      - "Vì đó là chữ số lớn nhất"
+      - "Vì xoá chữ số đầu tiên luôn tốt nhất"
+      - "Không có lý do, chỉ là quy ước"
+    answer: 0
+    explain: "Trước vị trí i các chữ số không giảm, xoá bất kỳ chữ số nào trong đó đều không làm số nhỏ đi bằng xoá ở i. Lặp K lần tương đương với một ngăn xếp: gặp chữ số nhỏ hơn đỉnh thì bật đỉnh (nếu còn quyền xoá). Mỗi chữ số vào/ra một lần: O(N)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N có tới 10⁶ chữ số.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Dùng std::string làm ngăn xếp. Với mỗi chữ số d: trong khi K > 0 và đỉnh > d thì bật, K−−. Rồi đẩy d."
+      - "Hết xâu mà K > 0: bật thêm K chữ số ở cuối. Bỏ các số 0 ở đầu (giữ lại ít nhất một chữ số)."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp đơn điệu không giảm: O(độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề yêu cầu số LỚN nhất sau khi xoá K chữ số, bạn sửa đúng một ký tự nào trong lời giải?

@@ -1,0 +1,89 @@
+id: nhinthay
+title: Nhìn thấy nhau
+summary: "Ngăn xếp không tăng gồm các nhóm (chiều cao, số người): người mới bật mọi nhóm thấp hơn (họ thấy người mới rồi bị che), gộp nhóm cao bằng (thấy nhưng không bị che), và thêm 1 cho người cao hơn gần nhất. O(N), đáp án long long."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: NHINTHAY.INP, output: NHINTHAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      2 4 1 2 2 5 1
+    out: |
+      10
+  - in: |
+      3
+      2 2 2
+    out: |
+      3
+    note: "Người 1 và người 3 nhìn thấy nhau vì người 2 không cao hơn hẳn họ."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khonggop.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Chiều cao `3 1 2`. Có bao nhiêu cặp nhìn thấy nhau?
+    answer: "3"
+    verify: { input: "3\n3 1 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi i, đi j sang phải, giữ chiều cao lớn nhất của những người đứng giữa i và j; đếm khi nó ≤ min(h[i], h[j])."
+      - "Khi người đứng giữa đã cao hơn hẳn h[i], i không còn thấy ai phía sau — dừng. Nhưng nếu hàng không tăng thì vẫn phải đi hết."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng cặp có dừng sớm: O(N²) trong trường hợp xấu.
+
+  - id: nhom
+    type: choice
+    title: Người cao bằng nhau
+    prompt: |
+      Ngăn xếp giữ những người còn có thể thấy người đến sau (chiều cao không tăng từ đáy lên). Người mới đến có chiều cao h bằng đúng người ở đỉnh. Xử lý thế nào?
+    choices:
+      - "Đỉnh thấy người mới nhưng KHÔNG bị che (cao bằng): vẫn phải giữ lại — gộp thành nhóm (h, số người) để không phải duyệt lại từng người"
+      - "Bật đỉnh ra như người thấp hơn"
+      - "Bỏ qua người mới"
+      - "Không cộng gì"
+    answer: 0
+    explain: "Với 2 2 2: người 1 thấy người 3. Nếu bật người cao bằng như người thấp hơn thì mất cặp đó. Nếu giữ từng người riêng thì dãy toàn bằng nhau khiến mỗi người mới phải đếm lại cả ngăn xếp — O(N²). Gộp nhóm: cộng số người của nhóm một lần, rồi đẩy lại nhóm với số người tăng 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ngăn xếp pair (chiều cao, số người). Người mới h: bật mọi nhóm có chiều cao < h, cộng số người của mỗi nhóm."
+      - "Nếu đỉnh có chiều cao = h: cộng số người c của nhóm, bật, người mới thuộc nhóm (h, c + 1). Nếu ngăn xếp còn phần tử (cao hơn h): cộng 1. Đẩy nhóm của người mới."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp đơn điệu với nhóm bằng nhau: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao người mới chỉ được cộng 1 cho nhóm cao hơn nằm dưới, chứ không phải cho cả nhóm đó?

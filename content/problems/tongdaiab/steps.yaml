@@ -1,0 +1,91 @@
+id: tongdaiab
+title: Chiến dịch lãi nhất
+summary: "Max p[r] − p[l] với A ≤ r − l ≤ B: cố định r, cần min p[l] trên cửa sổ trượt [r − B, r − A] — deque giữ các l có p tăng dần, thêm l = r − A ở đuôi, bỏ l < r − B ở đầu. O(N); đáp án có thể âm."
+topics: [ngan-xep-hang-doi, tien-to]
+level: Chuẩn HSG
+files: { input: TONGDAIAB.INP, output: TONGDAIAB.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 2 4
+      -1 5 -2 -3
+    out: |
+      4
+    note: "Chỉ một ngày 5 là lãi nhất nhưng chiến dịch phải dài ít nhất 2 ngày: chọn −1, 5."
+  - in: |
+      4 1 2
+      -5 -1 -3 -2
+    out: |
+      -1
+    note: "Ngày nào cũng lỗ: chiến dịch tốt nhất là một ngày lỗ ít nhất."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-quenA.cpp: { fail: [sub1, sub2] }
+  loi-khoitao0.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, A = 2, B = 2, lãi `3 -1 4 -5 9`. In ra gì?
+    answer: "4"
+    verify: { input: "5 2 2\n3 -1 4 -5 9\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng cộng dồn p. Với mỗi r và mỗi độ dài len từ A đến B: tổng = p[r] − p[r − len]."
+      - "Khởi tạo kết quả bằng âm vô cùng (LLONG_MIN), không phải 0: có thể mọi chiến dịch đều lỗ."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đầu phải và độ dài: O(N·(B − A + 1)).
+
+  - id: cua-so
+    type: choice
+    title: Cửa sổ của đầu trái
+    prompt: |
+      Cố định ngày cuối r. Chiến dịch (l, r] có độ dài r − l. Các l được phép nằm trong đoạn nào, và cần gì của chúng?
+    choices:
+      - "l ∈ [r − B, r − A]; cần p[l] nhỏ nhất — cửa sổ này trượt sang phải khi r tăng, dùng deque giữ min"
+      - "l ∈ [0, r − 1]; cần p[l] nhỏ nhất"
+      - "l ∈ [r − A, r − B]; cần p[l] lớn nhất"
+      - "l = r − B; không cần chọn"
+    answer: 0
+    explain: "A ≤ r − l ≤ B ⇔ r − B ≤ l ≤ r − A. Khi r tăng 1, cửa sổ thêm l = r − A ở bên phải và bỏ l = r − B − 1 ở bên trái: đúng là cửa sổ trượt, min của nó lấy bằng deque đơn điệu như bài Biên độ nhiệt theo khung. Quên cận A thì sẽ nhận cả các chiến dịch quá ngắn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với r từ A đến N: l = r − A; bỏ đuôi deque khi p[đuôi] ≥ p[l]; đẩy l."
+      - "Bỏ đầu deque khi đầu < r − B. Cập nhật kết quả bằng p[r] − p[đầu]."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố + deque min trên cửa sổ trượt: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Chuỗi ngày lãi nhất (chủ đề Tổng tiền tố) không giới hạn độ dài và chỉ cần giữ min tiền tố. Vì sao thêm giới hạn B lại cần deque?
