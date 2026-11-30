@@ -1,0 +1,112 @@
+id: chiahetk
+title: Đoạn chia hết cho K
+summary: "Tổng đoạn chia hết cho K khi hai tiền tố p[r], p[l − 1] cùng số dư; đếm số dư bằng mảng. Chuẩn hóa số dư âm bằng ((p % K) + K) % K, biến đếm long long."
+topics: [tien-to, so-hoc]
+level: Chuẩn HSG
+files: { input: CHIAHETK.INP, output: CHIAHETK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3
+      1 2 3 4 5
+    out: |
+      7
+  - in: |
+      4 3
+      -1 3 2 -5
+    out: |
+      3
+    note: "Các đoạn: [3], [−1, 3, 2, −5] và [3, 2, −5]. Tiền tố −1 và 2 có cùng số dư 2 khi chia cho 3."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  loi-am.cpp: { pass: [sub2], fail: [sub1, sub3] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 2, dãy 1 1 1 1. Có bao nhiêu đoạn có tổng chẵn?
+    answer: "4"
+    verify: { input: "4 2\n1 1 1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi đoạn.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định l, kéo dài r và cộng dồn tổng s; đếm khi s % K == 0 (điều kiện này đúng cả khi s âm)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn: O(N²). Lời giải trâu để đối chiếu.
+
+  - id: cung-du
+    type: choice
+    title: Cùng số dư
+    prompt: |
+      Gọi p[i] là tổng tiền tố, p[0] = 0. Tổng đoạn [l, r] chia hết cho K khi nào?
+    choices: ["Khi p[r] và p[l − 1] có cùng số dư khi chia cho K", "Khi p[r] chia hết cho K", "Khi p[r] và p[l] có cùng số dư khi chia cho K", "Khi p[r] + p[l − 1] chia hết cho K"]
+    answer: 0
+    explain: "Tổng đoạn là p[r] − p[l − 1]; hiệu hai số chia hết cho K đúng khi hai số cùng số dư. Vậy với mỗi r, số đoạn kết thúc tại r bằng số chỉ số j < r có p[j] cùng số dư với p[r] — đếm bằng một mảng cnt theo số dư."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, mọi aᵢ ≥ 0. Đếm theo số dư của tiền tố.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--nonneg"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng cnt[0..K − 1], ban đầu cnt[0] = 1 (ứng với p[0] = 0)."
+      - "Mỗi bước: p = (p + a[i]) % K; cộng cnt[p] vào đáp án rồi tăng cnt[p]."
+      - "Nếu K = 1 thì mọi đoạn đều thỏa: tới 2·10¹⁰ đoạn. Đáp án phải là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Đếm số dư tiền tố: O(N + K).
+
+  - id: du-am
+    type: choice
+    title: Số dư âm
+    prompt: |
+      Trong C++, `-7 % 3` cho kết quả bao nhiêu, và nên viết gì để luôn được số dư trong [0, K)?
+    choices: ["−1; viết ((p % K) + K) % K", "2; không cần sửa gì", "1; viết abs(p) % K", "−1; viết abs(p % K)"]
+    answer: 0
+    explain: "Phép % của C++ giữ dấu của số bị chia: −7 % 3 = −1. Số dư đúng là 2 = −1 + 3. abs(p) % K hay abs(p % K) đều sai: abs(−7) % 3 = 1, trong khi −7 và 2 phải có cùng số dư."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, aᵢ có thể âm.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tiền tố có thể âm: chuẩn hóa p = ((p + a[i]) % K + K) % K trước khi dùng làm chỉ số mảng."
+    solution:
+      file: full.cpp
+      text: |
+        Như subtask 2, thêm bước chuẩn hóa số dư âm.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu K tới 10¹⁸ thì không thể lập mảng cnt[0..K − 1]. Bạn sẽ đếm các số dư bằng cách nào khác?

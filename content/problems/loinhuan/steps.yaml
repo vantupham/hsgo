@@ -1,0 +1,88 @@
+id: loinhuan
+title: Chuỗi ngày lãi nhất
+summary: "Tổng đoạn (l, r] = p[r] − p[l]; cố định r, chọn p[l] nhỏ nhất trong p[0..r − 1]. Cập nhật min sau khi tính để đoạn không rỗng. O(N)."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: LOINHUAN.INP, output: LOINHUAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      -2 3 -1 4 -6 2
+    out: |
+      6
+    note: "Chuỗi ngày 2–4: 3 − 1 + 4 = 6."
+  - in: |
+      3
+      -5 -2 -7
+    out: |
+      -2
+    note: "Ngày nào cũng lỗ: phải chọn ít nhất một ngày, chọn ngày lỗ ít nhất."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-rong.cpp: { fail: [sub1, sub2] }
+  loi-tu-dau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lãi 5 ngày: 4 −9 3 5 −1. Tổng lãi lớn nhất của một chuỗi ngày liên tiếp là bao nhiêu?
+    answer: "8"
+    verify: { input: "5\n4 -9 3 5 -1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử mọi chuỗi ngày.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định ngày đầu l, kéo dài r và cộng dồn — không cần vòng lặp thứ ba."
+      - "Khởi tạo đáp án bằng LLONG_MIN, không phải 0: đáp án có thể âm."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đoạn với tổng cộng dồn: O(N²).
+
+  - id: min-tien-to
+    type: choice
+    title: Thứ tự cập nhật
+    prompt: |
+      Đi r từ 1 đến N, giữ mn = giá trị nhỏ nhất của các p[l] đã gặp (ban đầu mn = p[0] = 0). Trong mỗi bước nên làm gì trước?
+    choices: ["Tính best = max(best, p[r] − mn) trước, rồi mới mn = min(mn, p[r])", "Cập nhật mn = min(mn, p[r]) trước, rồi tính best", "Thứ tự nào cũng được", "Không cần mn, chỉ cần best = max(best, p[r])"]
+    answer: 0
+    explain: "Đoạn (l, r] cần l < r. Nếu đưa p[r] vào mn trước, mn có thể chính là p[r] và p[r] − mn = 0 — đoạn rỗng. Khi mọi ngày đều lỗ, đáp án sẽ thành 0 thay vì số âm. Chỉ lấy max p[r] là bỏ qua mọi đoạn không bắt đầu từ ngày 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. O(N²) tới 2·10¹⁰ phép tính — quá chậm.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tổng a[l + 1..r] = p[r] − p[l]. Cố định r: p[l] càng nhỏ càng tốt."
+      - "Giữ mn = min(p[0], …, p[r − 1]) khi đi r tăng dần — không cần lưu cả mảng p."
+      - "Tính đáp án với mn trước, rồi mới đưa p[r] vào mn."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố + min tiền tố: O(N). (Cũng chính là thuật toán Kadane viết theo cách khác.)
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề yêu cầu chuỗi phải dài **ít nhất K ngày**, bạn sửa cách giữ mn thế nào? (Gợi ý: p[l] nào được phép dùng khi đang ở r?)

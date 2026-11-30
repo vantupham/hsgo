@@ -1,0 +1,86 @@
+id: ngannhat
+title: Đoạn ngắn nhất đủ tổng
+summary: "Hai con trỏ trên dãy số dương: thêm a[r], rồi while tổng ≥ S thì ghi nhận độ dài và bỏ a[l]. Mỗi phần tử vào/ra một lần, O(N); nhớ in −1 khi không có đoạn."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: NGANNHAT.INP, output: NGANNHAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 7
+      2 3 1 2 4 3
+    out: |
+      2
+    note: "Đoạn 4 3 có tổng 7."
+  - in: |
+      3 100
+      1 2 3
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-if.cpp: { fail: [sub1, sub2] }
+  loi-khong-co.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = 11, khối lượng các kiện: 1 2 3 4 5. Đoạn ngắn nhất có tổng ≥ 11 dài bao nhiêu?
+    answer: "3"
+    verify: { input: "5 11\n1 2 3 4 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000. Thử từng đầu trái.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi l, cộng dồn sang phải; vừa đạt tổng ≥ S thì đó là đoạn ngắn nhất bắt đầu ở l — dừng lại (break)."
+      - "Không tìm được đoạn nào thì in −1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đầu trái: O(N²) trong trường hợp xấu nhất.
+
+  - id: khong-lui
+    type: choice
+    title: Vì sao con trỏ trái không lùi
+    prompt: |
+      Gọi L(r) là đầu trái lớn nhất sao cho tổng a[L(r)..r] ≥ S. Vì sao L(r + 1) ≥ L(r)?
+    choices: ["Vì mọi aᵢ dương: thêm a[r + 1] chỉ làm tổng tăng, nên đầu trái cũ vẫn còn đủ tổng", "Vì dãy đã được sắp xếp", "Vì S không đổi", "Không đúng, đôi khi phải lùi con trỏ trái"]
+    answer: 0
+    explain: "Đoạn [L(r), r + 1] có tổng lớn hơn [L(r), r] ≥ S, nên L(r + 1) không nhỏ hơn L(r). Con trỏ trái chỉ tiến, tổng cộng N bước — đó là lý do hai con trỏ chạy O(N). Nếu có số âm, tính chất này mất."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Khi đáp án dài (hoặc không có), cách thử từng đầu trái tốn tới 2·10¹⁰ phép cộng.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ cửa sổ [l, r] và tổng sum của nó. Đi r từ trái sang phải, thêm a[r] vào sum."
+      - "Sau khi thêm, CÒN sum ≥ S thì ghi nhận r − l + 1 rồi bỏ a[l], l++. Dùng while: một kiện rất nặng có thể cho phép bỏ nhiều kiện bên trái."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Một cách khác: mảng tiền tố tăng dần (vì aᵢ > 0), nên với mỗi r có thể tìm kiếm nhị phân đầu trái. Độ phức tạp là bao nhiêu? Vì sao hai con trỏ lại không cần tìm kiếm nhị phân?

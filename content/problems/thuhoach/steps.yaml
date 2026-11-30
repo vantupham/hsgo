@@ -1,0 +1,96 @@
+id: thuhoach
+title: Thu hoạch ruộng
+summary: "Tiền tố 2D: P[i][j] = a[i][j] + P[i−1][j] + P[i][j−1] − P[i−1][j−1]; tổng vùng là P[x2][y2] − P[x1−1][y2] − P[x2][y1−1] + P[x1−1][y1−1] (bao hàm – loại trừ)."
+topics: [tien-to]
+level: Chuẩn HSG
+files: { input: THUHOACH.INP, output: THUHOACH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 3
+      1 2 3 4
+      5 6 7 8
+      9 10 11 12
+      1 1 3 4
+      2 2 3 3
+      1 4 2 4
+    out: |
+      78
+      34
+      12
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-hoi.cpp: { fail: [sub1, sub2] }
+  loi-dung.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 3 × 3 gồm các số 1 2 3 / 4 5 6 / 7 8 9 (theo từng hàng). Tổng vùng từ (2, 2) đến (3, 3) là bao nhiêu?
+    answer: "28"
+    verify: { input: "3 3 1\n1 2 3\n4 5 6\n7 8 9\n2 2 3 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** M, N ≤ 100, Q ≤ 1000. Cộng mọi ô trong vùng.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxMN", "100", "--maxQ", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai vòng lặp i từ x₁ đến x₂, j từ y₁ đến y₂. Tổng có thể tới 10¹⁰: long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng trực tiếp: O(Q · M · N). Lời giải trâu để đối chiếu.
+
+  - id: dung-P
+    type: choice
+    title: Dựng tiền tố 2D
+    prompt: |
+      P[i][j] là tổng hình chữ nhật từ (1, 1) đến (i, j). Công thức nào đúng?
+    choices: ["P[i][j] = a[i][j] + P[i−1][j] + P[i][j−1] − P[i−1][j−1]", "P[i][j] = a[i][j] + P[i−1][j] + P[i][j−1]", "P[i][j] = a[i][j] + P[i−1][j−1]", "P[i][j] = P[i−1][j] + P[i][j−1] − a[i][j]"]
+    answer: 0
+    explain: "P[i−1][j] (phần phía trên) và P[i][j−1] (phần bên trái) cùng chứa hình chữ nhật (1, 1)–(i−1, j−1), nên phần đó bị cộng hai lần — trừ đi một lần."
+
+  - id: hoi-vung
+    type: choice
+    title: Tổng một vùng
+    prompt: |
+      Tổng vùng (x₁, y₁)–(x₂, y₂) bằng P[x₂][y₂] − P[x₁−1][y₂] − P[x₂][y₁−1] + … ?
+    choices: ["+ P[x₁−1][y₁−1]", "− P[x₁−1][y₁−1]", "+ P[x₁][y₁]", "Không cần thêm gì"]
+    answer: 0
+    explain: "Hai phép trừ (phần phía trên vùng và phần bên trái vùng) cùng trừ hình chữ nhật góc (1, 1)–(x₁−1, y₁−1), tức trừ hai lần — phải cộng lại một lần. Đây là nguyên lý bao hàm – loại trừ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** M, N ≤ 500, Q ≤ 2·10⁵. Cộng trực tiếp tới 5·10¹⁰ phép tính. Dựng tiền tố 2D.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng P kích thước (M + 1) × (N + 1), hàng 0 và cột 0 bằng 0 để không phải xét riêng biên."
+      - "Dựng P ngay khi đọc a[i][j], theo thứ tự hàng rồi cột (P[i−1][·] và P[i][j−1] đã có sẵn)."
+      - "Mỗi câu hỏi: bốn ô của P, hai dấu trừ và một dấu cộng."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố 2D: O(M · N) dựng, O(1) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Một cách khác là chỉ làm tiền tố theo từng hàng, mỗi câu hỏi cộng (x₂ − x₁ + 1) hàng. Cách đó tốn bao nhiêu phép tính với giới hạn subtask 2? Khi nào nó đủ nhanh, khi nào không?
