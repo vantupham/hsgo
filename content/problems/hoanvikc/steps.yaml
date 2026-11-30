@@ -1,0 +1,83 @@
+id: hoanvikc
+title: Xếp hàng không liền số
+summary: "Sinh hoán vị bằng quay lui, thử số nhỏ trước để có thứ tự từ điển; bỏ số đã dùng hoặc chênh 1 với số trước. Đánh dấu khi đi xuống, trả lại khi quay về."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: HOANVIKC.INP, output: HOANVIKC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+    out: |
+      2
+      2 4 1 3
+      3 1 4 2
+  - in: |
+      3
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-quen-tra.cpp: { fail: [sub1, sub2] }
+  loi-mot-chieu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Với N = 5 có bao nhiêu cách xếp hợp lệ? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "14"
+    verify: { input: "5\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(i) chọn số cho vị trí i: thử v = 1..N, bỏ v đã dùng hoặc |v − p[i − 1]| = 1."
+      - "Lưu các cách vào vector<string> để in số lượng ở dòng đầu trước."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui sinh hoán vị có ràng buộc.
+
+  - id: tra-lai
+    type: choice
+    title: Trả lại trạng thái
+    prompt: |
+      Trong hàm thu(i), sau khi đặt p[i] = v, đánh dấu dung[v] = true và gọi thu(i + 1), vì sao phải gán lại dung[v] = false?
+    choices: ["Để v được dùng lại ở các nhánh khác (các cách xếp có v ở vị trí sau)", "Để tiết kiệm bộ nhớ", "Để chương trình dừng", "Không cần, dung[v] tự trở lại false"]
+    answer: 0
+    explain: "Mảng dung là trạng thái dùng chung cho mọi nhánh. Khi quay về từ nhánh \"p[i] = v\", ta sắp thử p[i] = v + 1, … — lúc đó v chưa được dùng, phải mở khóa lại. Quên bước này, các số bị khóa dần và nhiều cách xếp bị bỏ sót (với N = 4 sẽ không ra cách nào thay vì 2)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 9 (có tới vài chục nghìn cách xếp).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Cùng chương trình như subtask 1. Ghi ra bằng puts/printf, tránh cout chậm khi in nhiều dòng."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui: tối đa 9! = 362 880 lá, ít hơn nhiều nhờ cắt nhánh.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn cũng có thể dùng next_permutation sinh mọi hoán vị rồi lọc. So sánh hai cách: cách nào thăm ít hoán vị hơn? Khi nào sự khác biệt trở nên lớn?

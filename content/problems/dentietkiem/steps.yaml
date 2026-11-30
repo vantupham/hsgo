@@ -1,0 +1,86 @@
+id: dentietkiem
+title: Dãy đèn tiết kiệm
+summary: "Quay lui điền từng bóng, thử 0 rồi 1, chỉ đặt 1 khi bóng trước là 0 — cắt ngay nhánh có \"11\", chỉ đi qua ~Fibonacci(N) xâu thay vì 2^N. Đếm tới K để lấy xâu thứ K."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: DENTIETKIEM.INP, output: DENTIETKIEM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+    out: |
+      8
+      0101
+    note: "Theo thứ tự từ điển: 0000, 0001, 0010, 0100, 0101, 1000, 1001, 1010."
+  - in: |
+      3 6
+    out: |
+      5
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thu-tu.cpp: { fail: [sub1, sub2] }
+  loi-dau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, K = 7. Xâu hợp lệ thứ 7 theo thứ tự từ điển là xâu nào? (Chỉ ghi xâu, tức dòng thứ hai của file kết quả.)
+    answer: "01001"
+    verify: { input: "5 7\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 15. Có thể duyệt cả 2^N xâu.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Số m từ 0 đến 2^N − 1, bit thứ (N − 1 − i) là ký tự thứ i: thứ tự tăng của m chính là thứ tự từ điển của xâu."
+      - "Bỏ xâu có hai ký tự 1 liền nhau; đếm, và ghi lại xâu khi đếm tới K."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi xâu: O(2^N · N).
+
+  - id: cat-nhanh
+    type: choice
+    title: Cắt nhánh sớm
+    prompt: |
+      Quay lui điền từ trái sang phải. Vì sao kiểm tra "không có 11" ngay khi điền mỗi ký tự lại nhanh hơn nhiều so với điền xong rồi mới kiểm tra?
+    choices: ["Vì mọi xâu kéo dài từ một tiền tố đã có \"11\" đều không hợp lệ — cắt ngay thì không phải đi vào cả nhánh đó", "Vì kiểm tra một ký tự nhanh hơn kiểm tra cả xâu", "Vì đệ quy nhanh hơn vòng lặp", "Không nhanh hơn, chỉ gọn hơn"]
+    answer: 0
+    explain: "Một tiền tố sai kéo theo cả một cây con các xâu sai. Cắt ngay, số nút được thăm chỉ còn bằng số tiền tố hợp lệ — khoảng Fibonacci(N + 2), với N = 32 là ~5.7·10⁶ thay vì 2³² ≈ 4.3·10⁹. Đây là ý tưởng cơ bản của nhánh cận."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 32. Quay lui có cắt nhánh.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(i): nếu i = N thì đếm; ngược lại đặt s[i] = '0' rồi gọi thu(i + 1); sau đó, nếu i = 0 hoặc s[i − 1] = '0', đặt s[i] = '1' rồi gọi thu(i + 1)."
+      - "Thử 0 trước 1 để các xâu được sinh theo thứ tự từ điển; khi biến đếm bằng K thì chép xâu hiện tại lại."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui có cắt nhánh: số nút ≈ số xâu hợp lệ.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Số cách với N = 1, 2, 3, 4, 5 là 2, 3, 5, 8, 13. Bạn nhận ra dãy gì? Có thể tìm xâu thứ K mà không cần sinh K − 1 xâu đứng trước không?

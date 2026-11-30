@@ -1,0 +1,93 @@
+id: hauocam
+title: Xếp hậu trên bàn có ô cấm
+summary: "Quay lui theo hàng; ba mảng đánh dấu cột, đường chéo i + j và đường chéo i − j cho phép kiểm tra O(1); bỏ ô '#'. Cắt nhánh sớm nên N = 13 chỉ vài triệu nút thay vì 13! hoán vị."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: HAUOCAM.INP, output: HAUOCAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      ....
+      ....
+      ....
+      ....
+    out: |
+      2
+  - in: |
+      5
+      .#...
+      .....
+      ..#..
+      .....
+      ...#.
+    out: |
+      6
+    note: "Bàn 5 × 5 trống có 10 cách; ba ô hỏng loại đi 4 cách."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cheo.cpp: { fail: [sub1, sub2] }
+  loi-cam.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bàn 6 × 6 không có ô hỏng. Có bao nhiêu cách đặt 6 quân hậu?
+    answer: "4"
+    verify: { input: "6\n......\n......\n......\n......\n......\n......\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 8. Có thể thử mọi hoán vị.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi hàng đúng một quân, mỗi cột đúng một quân: cột của hàng i là p[i], với p là một hoán vị của 0..N − 1."
+      - "Duyệt hoán vị bằng next_permutation; hai quân ở hàng i, k ăn chéo nhau khi |p[i] − p[k]| = |i − k|."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi hoán vị: O(N! · N²).
+
+  - id: duong-cheo
+    type: choice
+    title: Đánh dấu đường chéo
+    prompt: |
+      Các ô (i, j) trên cùng một đường chéo có đại lượng nào không đổi?
+    choices: ["i + j không đổi trên đường chéo \"/\", i − j không đổi trên đường chéo \"\\\" — cần hai mảng đánh dấu", "Chỉ i + j, một mảng là đủ", "i · j", "max(i, j)"]
+    answer: 0
+    explain: "Đi xuống một hàng và sang trái một cột thì i + j giữ nguyên; đi xuống một hàng và sang phải một cột thì i − j giữ nguyên. Hai hướng chéo khác nhau nên cần hai mảng, mỗi mảng 2N − 1 ô (i − j cộng thêm N − 1 để không âm)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 13. 13! ≈ 6.2·10⁹ hoán vị — quá nhiều. Quay lui theo hàng, cắt nhánh ngay khi bị ăn.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "thu(i): đã đặt xong hàng 0..i − 1. Thử cột j ở hàng i nếu ô không hỏng và cot[j], cheo1[i + j], cheo2[i − j + N − 1] đều chưa bị chiếm."
+      - "Đánh dấu ba mảng, gọi thu(i + 1), rồi xóa dấu."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui theo hàng với ba mảng đánh dấu.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So với thử mọi hoán vị, quay lui theo hàng loại bỏ một cách đặt sai từ khi nào? Hãy ước lượng: ở hàng thứ hai, trung bình bao nhiêu cột còn thử được?

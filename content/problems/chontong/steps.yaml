@@ -1,0 +1,91 @@
+id: chontong
+title: Chọn K món đúng tổng
+summary: "Sinh tổ hợp chập K (chỉ số tăng dần, cắt nhánh khi không còn đủ món) thay vì duyệt 2^N tập con: C(40, 6) ≈ 3.8·10⁶ lá. Thứ tự sinh chính là thứ tự từ điển."
+topics: [de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: CHONTONG.INP, output: CHONTONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3 10
+      2 5 3 4 1 6
+    out: |
+      3
+      1 2 3
+      2 4 5
+      3 5 6
+  - in: |
+      4 2 4
+      2 2 2 2
+    out: |
+      6
+      1 2
+      1 3
+      1 4
+    note: "Có 6 cách chọn 2 trong 4 món giá 2; chỉ in 3 cách đầu."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lap.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, K = 2, S = 4, giá 1 2 3. Có bao nhiêu cách chọn? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "1"
+    verify: { input: "3 2 4\n1 2 3\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 20. Có thể duyệt mọi tập con.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Mặt nạ m từ 0 đến 2^N − 1; bỏ qua m có số bit 1 khác K (__builtin_popcountll)."
+      - "Lưu các tập thỏa mãn dưới dạng vector chỉ số, sắp xếp, in số lượng và 3 tập đầu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con: O(2^N · N).
+
+  - id: to-hop
+    type: choice
+    title: Sinh tổ hợp
+    prompt: |
+      Hàm thu(batDau, daChon, tong) chọn món tiếp theo j. j nên chạy trong khoảng nào?
+    choices: ["Từ batDau đến N − (K − daChon) + 1, rồi gọi thu(j + 1, daChon + 1, tong + a[j])", "Từ 1 đến N, rồi gọi thu(1, daChon + 1, …)", "Từ batDau đến N, rồi gọi thu(j, daChon + 1, …)", "Từ batDau đến N, không cần điều kiện gì"]
+    answer: 0
+    explain: "Chỉ số tăng ngặt (j + 1) để mỗi tập chỉ sinh một lần và không lặp món. Cận trên N − (K − daChon) + 1 bảo đảm còn đủ món cho các vị trí sau — nhánh không thể đủ K món bị cắt ngay. Gọi lại với j (không + 1) sẽ cho phép chọn một món nhiều lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 40, K ≤ 6. 2⁴⁰ ≈ 10¹² tập con là quá nhiều; chỉ C(40, 6) ≈ 3.8·10⁶ tập có đúng K phần tử.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxK", "6"]
+    time_limit_ms: 1000
+    hints:
+      - "Sinh tổ hợp: chọn chỉ số tăng dần, mang theo tổng hiện tại."
+      - "Khi daChon = K: nếu tong = S thì đếm, và lưu lại nếu là một trong 3 cách đầu."
+    solution:
+      file: full.cpp
+      text: |
+        Sinh tổ hợp chập K: C(N, K) lá.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mọi giá đều dương, khi tong đã vượt S thì có cần đi tiếp nhánh đó không? Nếu sắp xếp giá tăng dần trước, bạn còn cắt được thêm nhánh nào? (Nhớ rằng đề yêu cầu in theo chỉ số gốc.)

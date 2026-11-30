@@ -1,0 +1,86 @@
+id: dieudau
+title: Điền dấu cộng trừ
+summary: "Quay lui qua N − 1 chỗ trống, mỗi chỗ thử '+' rồi '−', mang theo giá trị hiện tại; a₁ luôn mang dấu cộng. 2^(N − 1) lá, thứ tự thử cho cách đầu tiên theo từ điển."
+topics: [de-quy-quay-lui]
+level: Nền tảng
+files: { input: DIEUDAU.INP, output: DIEUDAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3
+      1 2 3 4 5
+    out: |
+      1
+      1-2+3-4+5
+  - in: |
+      3 10
+      1 2 3
+    out: |
+      0
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  loi-dau-am.cpp: { fail: [sub1, sub2] }
+  loi-thu-tu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn số 1 1 1 1, S = 0. Có bao nhiêu cách điền dấu? (Chỉ ghi dòng đầu của file kết quả.)
+    answer: "3"
+    verify: { input: "4 0\n1 1 1 1\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm thu(i, giaTri): đã điền dấu trước các số a[2..i]; thử dau[i] = '+' rồi '−', gọi thu(i + 1, giaTri ± a[i])."
+      - "Gọi lần đầu thu(2, a[1]) — trước a₁ không có dấu."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui 2^(N − 1) cách điền.
+
+  - id: thu-tu
+    type: choice
+    title: Cách đầu tiên theo từ điển
+    prompt: |
+      Cần in cách điền đầu tiên theo thứ tự từ điển của dãy dấu, với '+' đứng trước '−'. Quay lui nên làm gì?
+    choices: ["Ở mỗi chỗ trống thử '+' trước '−'; cách khớp đầu tiên gặp được chính là cách cần in", "Thử '−' trước '+'", "Sinh hết rồi sắp xếp các biểu thức theo chuỗi", "Thứ tự nào cũng được"]
+    answer: 0
+    explain: "Quay lui đi theo chiều sâu và thử lựa chọn nhỏ hơn trước ở mỗi vị trí, nên các cấu hình được sinh ra đúng theo thứ tự từ điển. Sắp xếp biểu thức như chuỗi thì sai: '1+12' và '1+2' so ký tự số, không so dãy dấu."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 22, số tới 10⁸.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giá trị biểu thức tới 22·10⁸: long long."
+      - "Chỉ dựng chuỗi biểu thức một lần, khi gặp cách khớp đầu tiên — không dựng ở mọi lá."
+    solution:
+      file: full.cpp
+      text: |
+        Quay lui: 2²¹ ≈ 2·10⁶ lá.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu N tới 40, 2³⁹ cách là quá nhiều. Bài Gặp nhau ở giữa (chủ đề 6) chia dãy làm hai nửa. Hãy phác thảo cách đếm số cách điền dấu bằng ý tưởng đó.
