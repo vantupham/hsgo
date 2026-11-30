@@ -1,0 +1,96 @@
+id: tuyenbay
+title: Tuyến bay nối chuyến
+summary: "Số hành trình đúng t chuyến là ô của A^t; cần ô [1][N] của A + A² + … + A^K. Chia đôi như tổng cấp số nhân: S(2h) = S(h) + A^h·S(h), tính kèm A^k — O(N³ log K), không cần nghịch đảo ma trận."
+topics: [chia-de-tri, so-hoc]
+level: Nâng cao
+files: { input: TUYENBAY.INP, output: TUYENBAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4 2
+      1 2
+      2 3
+      1 3
+      3 3
+    out: |
+      3
+    note: "1 → 3;  1 → 2 → 3;  1 → 3 → 3 (chuyến ngắm cảnh ở thành phố 3)."
+  - in: |
+      3 3 1000000000000000000
+      1 2
+      2 1
+      2 3
+    out: |
+      500000028
+    note: "Hành trình dùng 2, 4, 6, … chuyến: có 5·10¹⁷ hành trình."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dungk.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ví dụ 1 nhưng K = 3. Có bao nhiêu hành trình?
+    answer: "5"
+    verify: { input: "3 4 3\n1 2\n2 3\n1 3\n3 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** K ≤ 1000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "f[v] = số hành trình từ 1 tới v dùng đúng t chuyến. Từ t sang t + 1: với mỗi chuyến bay u → v, g[v] += f[u]."
+      - "Cộng f[N] sau mỗi bước t = 1..K vào kết quả. Lấy modulo sau mỗi phép cộng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quy hoạch động theo số chuyến: O(K · M).
+
+  - id: ma-tran
+    type: choice
+    title: Ma trận và tổng
+    prompt: |
+      A[u][v] = số chuyến bay u → v. Số hành trình từ 1 tới N dùng **đúng** t chuyến bằng ô [1][N] của ma trận nào, và đáp án là gì?
+    choices:
+      - "Của A^t; đáp án là ô [1][N] của A + A² + … + A^K"
+      - "Của t · A; đáp án là ô [1][N] của K · A"
+      - "Của A^t; đáp án là ô [1][N] của A^K"
+      - "Của A + t; đáp án là tổng các ô của A"
+    answer: 0
+    explain: "(A²)[u][v] = Σ A[u][w]·A[w][v] đếm các hành trình u → w → v, tương tự cho A^t. Đáp án cần MỌI độ dài từ 1 tới K nên là tổng. Như bài Đàn vi khuẩn: S(2h) = S(h) + A^h · S(h), S(2h + 1) = S(2h) + A^(2h+1) — không cần phép chia (ma trận A − I có thể không khả nghịch)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** K ≤ 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm nhân hai ma trận N × N theo modulo và hàm cộng hai ma trận."
+      - "tinh(k) trả về (S(k), A^k); tinh(0) = (ma trận 0, ma trận đơn vị). Từ (S, P) = tinh(k / 2): S2 = S + P·S, P2 = P·P; nếu k lẻ: P2 = P2·A, S2 = S2 + P2."
+      - "Mỗi phần tử < 10⁹ + 7 nên tích hai phần tử < 1,1·10¹⁸ vừa long long; lấy modulo sau mỗi phép nhân-cộng."
+    solution:
+      file: full.cpp
+      text: |
+        Chia để trị trên số mũ với ma trận: khoảng 4 phép nhân ma trận mỗi tầng, 60 tầng: O(N³ log K).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này với bài Đàn vi khuẩn: phần nào giữ nguyên, phần nào thay "số" bằng "ma trận"? Phép nhân ma trận có giao hoán không, và điều đó có ảnh hưởng gì đến công thức S(2h)?

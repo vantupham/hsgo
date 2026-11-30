@@ -1,0 +1,91 @@
+id: lienlaccot
+title: Liên lạc giữa các cột
+summary: "a[i] + a[j] ≥ K(j − i) ⇔ u[i] + v[j] ≥ 0 với u = a + K·i, v = a − K·j: hai khóa khác nhau cho cột trước và cột sau. Merge sort giữ cả U và V đã sắp; đếm cặp vắt qua bằng một con trỏ trên U khi v tăng. O(N log N)."
+topics: [chia-de-tri]
+level: Chuẩn HSG
+files: { input: LIENLACCOT.INP, output: LIENLACCOT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3
+      4 1 5 2 6
+    out: |
+      6
+    note: "Các cặp: (1, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 5). Cặp (1, 4): 4 + 2 = 6 < 3 · 3 = 9."
+  - in: |
+      4 2
+      1 1 3 0
+    out: |
+      4
+    note: "Cặp (1, 2): 1 + 1 = 2 = 2 · 1 và cặp (1, 3): 1 + 3 = 4 = 2 · 2 — vừa đủ vẫn liên lạc được."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chat.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, K = 4, công suất `3 0 5`. Có bao nhiêu cặp cột liên lạc được?
+    answer: "2"
+    verify: { input: "3 4\n3 0 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi cặp i < j. K·(j − i) tới 5·10¹² — dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N²).
+
+  - id: tach-khoa
+    type: choice
+    title: Tách theo vai
+    prompt: |
+      Điều kiện a[i] + a[j] ≥ K·(j − i) với i < j tương đương với điều kiện nào?
+    choices:
+      - "(a[i] + K·i) + (a[j] − K·j) ≥ 0"
+      - "(a[i] − K·i) + (a[j] − K·j) ≥ 0"
+      - "a[i] − K·i ≥ a[j] − K·j"
+      - "(a[i] + a[j]) / (j − i) ≥ K, nên chỉ cần sắp theo a"
+    answer: 0
+    explain: "Chuyển vế: a[i] + a[j] − K·j + K·i ≥ 0. Cột trước dùng khóa u = a + K·i, cột sau dùng khóa v = a − K·j. Với hai nửa của merge sort, cột trước luôn ở nửa trái, cột sau ở nửa phải: sắp riêng U của nửa trái và V của nửa phải rồi đếm cặp u + v ≥ 0 bằng hai con trỏ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tạo hai mảng U[i] = a[i] + K·i và V[i] = a[i] − K·i. dem(l, r) sắp CẢ HAI mảng trên đoạn [l, r) (trộn riêng từng mảng)."
+      - "Cặp vắt qua: duyệt j ở nửa phải theo V tăng dần; giữ con trỏ p trên U của nửa trái (đã sắp), lùi p khi U[p − 1] + V[j] ≥ 0; cộng (mid − p)."
+      - "Dấu ≥ (vừa đủ vẫn được). U, V tới 5·10¹⁴: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Merge sort với hai khóa: O(N log N). Kỹ thuật này dùng cho mọi điều kiện dạng f(i) + g(j) ≥ 0 với i < j.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao không thể chỉ sắp một mảng duy nhất như ở bài Hàng lộn xộn? Điều gì trong bài này khiến hai vai i và j khác nhau?

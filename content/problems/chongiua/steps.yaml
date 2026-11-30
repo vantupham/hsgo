@@ -1,0 +1,104 @@
+id: chongiua
+title: Chọn người đứng giữa
+summary: "Quá trình gọi người giữa tạo thành một cây chia đôi; muốn biết lượt của x chỉ cần đi từ gốc xuống: so x với m = ⌊(l + r)/2⌋ rồi vào nửa chứa x. O(log N) mỗi câu hỏi, không cần mô phỏng cả N người."
+topics: [chia-de-tri]
+level: Nền tảng
+files: { input: CHONGIUA.INP, output: CHONGIUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7 4
+      4
+      2
+      7
+      5
+    out: |
+      1
+      2
+      3
+      3
+    note: "Lượt 1 gọi 4; lượt 2 gọi 2 (nhóm [1, 3]) và 6 (nhóm [5, 7]); lượt 3 gọi 1, 3, 5, 7."
+  - in: |
+      10 5
+      5
+      8
+      1
+      10
+      4
+    out: |
+      1
+      2
+      3
+      4
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lamtron.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6. Học sinh số 6 được gọi ở lượt thứ mấy?
+    answer: "3"
+    verify: { input: "6 1\n6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶. Mô phỏng toàn bộ.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng ngăn xếp (hoặc hàng đợi) chứa các bộ (l, r, lượt). Lấy một bộ ra: nếu l ≤ r thì ghi luot[m] rồi đẩy hai nhóm con."
+      - "Dùng ngăn xếp tự quản lý thay cho đệ quy cũng được, đệ quy ở đây chỉ sâu khoảng 20 tầng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng mọi nhóm: O(N), rồi trả lời mỗi câu hỏi O(1).
+
+  - id: duong-di
+    type: choice
+    title: Không cần mô phỏng
+    prompt: |
+      Muốn biết lượt của **một** học sinh x, ta có cần xử lý mọi nhóm không?
+    choices:
+      - "Không: chỉ cần đi theo các nhóm chứa x — so x với người giữa m, rồi vào nửa trái hoặc nửa phải; mỗi bước nhóm nhỏ đi một nửa"
+      - "Có, vì lượt phụ thuộc vào mọi nhóm khác"
+      - "Không: lượt luôn bằng log₂(x) + 1"
+      - "Không: lượt luôn bằng log₂(N) + 1"
+    answer: 0
+    explain: "Nhóm chứa x ở lượt sau chỉ phụ thuộc vào nhóm chứa x ở lượt trước. Đây giống hệt tìm kiếm nhị phân: số bước ≤ log₂N + 1 ≈ 60 với N = 10¹⁸. Lượt KHÔNG chỉ phụ thuộc x: thử N = 7 với x = 4 (lượt 1) và x = 5 (lượt 3)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "l = 1, r = N, d = 1. Lặp: m = (l + r) / 2; nếu x = m thì dừng; x < m thì r = m − 1, ngược lại l = m + 1; d tăng 1."
+      - "Dùng long long cho l, r, m, x: l + r tới 2·10¹⁸ vẫn vừa (giới hạn khoảng 9,2·10¹⁸)."
+    solution:
+      file: full.cpp
+      text: |
+        Đi theo đường từ gốc tới x trên cây chia đôi: O(log N) mỗi câu hỏi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thầy muốn biết lượt cuối cùng (lượt lớn nhất) là lượt mấy. Bạn sẽ tính thế nào khi N = 10¹⁸?

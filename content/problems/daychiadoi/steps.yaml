@@ -1,0 +1,96 @@
+id: daychiadoi
+title: Dãy chia đôi
+summary: "f(2n) = f(n), f(2n + 1) = f(n) + f(n + 1): gọi thẳng thì số lời gọi cỡ N, nhưng mỗi tầng chỉ cần cặp (f(k), f(k + 1)) — đi các bit của N từ cao xuống, O(log N) mỗi câu hỏi (hoặc đệ quy có nhớ)."
+topics: [chia-de-tri, de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: DAYCHIADOI.INP, output: DAYCHIADOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      0
+      1
+      5
+      6
+      13
+      100
+    out: |
+      0
+      1
+      3
+      2
+      5
+      7
+    note: "f(13) = f(6) + f(7) = f(3) + (f(3) + f(4)) = 2 + 2 + 1 = 5;  f(100) = f(25) = f(12) + f(13) = 2 + 5 = 7."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  nho.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khongnho.cpp: { fail: [sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính f(11).
+    answer: "5"
+    verify: { input: "1\n11\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tính sẵn mảng f[0..10⁶] theo định nghĩa: f[i] chỉ dùng f[i/2] và f[i/2 + 1], đều đã có khi i ≥ 2."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tính sẵn cả mảng: O(10⁶), mỗi câu hỏi O(1).
+
+  - id: dem-goi
+    type: choice
+    title: Bao nhiêu lời gọi?
+    prompt: |
+      Gọi đệ quy thẳng theo định nghĩa: f(2n + 1) gọi f(n) và f(n + 1). Với N = 2⁶⁰ − 1, ở tầng thứ t (sau t lần chia đôi) có bao nhiêu giá trị **khác nhau** cần tính?
+    choices:
+      - "Tối đa 2: luôn là k và k + 1 với k = ⌊N / 2ᵗ⌋ — nhưng không nhớ thì chúng bị tính lại rất nhiều lần"
+      - "Đúng 2ᵗ giá trị khác nhau"
+      - "Chỉ 1 giá trị"
+      - "Khoảng N / 2ᵗ giá trị"
+    answer: 0
+    explain: "Các số ở tầng t đều là ⌊N/2ᵗ⌋ hoặc ⌊N/2ᵗ⌋ + 1 (chia đôi một số và số kề nó cho ra hai số kề nhau). Đệ quy không nhớ gọi lại chúng tới hàng tỷ lần. Giữ cặp (f(k), f(k + 1)) khi đi qua các bit của N, hoặc đệ quy có nhớ, chỉ tốn khoảng 60 bước."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸, Q ≤ 10⁵.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ (a, b) = (f(k), f(k + 1)), bắt đầu k = 0: (0, 1). Đọc các bit của N từ bit cao nhất."
+      - "Bit 0 (k → 2k): (f(2k), f(2k + 1)) = (a, a + b). Bit 1 (k → 2k + 1): (f(2k + 1), f(2k + 2)) = (a + b, b)."
+      - "f(N) tới khoảng 2,5·10¹² — dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Đi bit từ cao xuống, giữ cặp hai giá trị kề nhau: O(log N) mỗi câu hỏi. Đệ quy có nhớ bằng map (xóa sau mỗi câu hỏi) cũng đạt.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ý tưởng "mỗi tầng chỉ có vài trạng thái khác nhau" giúp đệ quy có nhớ chạy nhanh. Bạn đã gặp nó ở bài nào khác (gợi ý: lũy thừa nhanh, Fibonacci)?

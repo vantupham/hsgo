@@ -1,0 +1,90 @@
+id: nhohonphai
+title: Bạn thấp hơn phía sau
+summary: "Đếm cho TỪNG phần tử số phần tử phía sau nhỏ hơn hẳn: merge sort trên cặp (giá trị, chỉ số gốc); khi lấy trái[i] ra, số phần tử phải đã lấy ra trước nó chính là số bạn thấp hơn ở nửa sau — cộng vào đúng chỉ số gốc."
+topics: [chia-de-tri]
+level: Chuẩn HSG
+files: { input: NHOHONPHAI.INP, output: NHOHONPHAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      165 170 158 170 160 158
+    out: |
+      3 3 0 2 1 0
+    note: "Bạn thứ hai (170) có ba bạn phía sau thấp hơn: 158, 160, 158 — bạn cao 170 phía sau không tính."
+  - in: |
+      4
+      150 150 150 150
+    out: |
+      0 0 0 0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+  loi-chiso.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hàng cao `4 2 3 1`. Ghi đáp án của cả hàng (các số cách nhau một dấu cách).
+    answer: "3 1 1 0"
+    verify: { input: "4\n4 2 3 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi i, đếm các j > i có a[j] < a[i]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm trực tiếp: O(N²).
+
+  - id: chi-so
+    type: choice
+    title: Cộng vào đâu?
+    prompt: |
+      Merge sort làm các phần tử đổi chỗ. Khi trộn và lấy phần tử trái x ra, ta biết số phần tử của nửa phải nhỏ hơn hẳn x. Con số đó phải cộng vào đâu?
+    choices:
+      - "Vào kết quả của x theo vị trí GỐC của x trong hàng — nên mỗi phần tử phải mang theo chỉ số gốc khi được sắp"
+      - "Vào kết quả tại vị trí hiện tại của x trong mảng đang sắp"
+      - "Vào một biến tổng chung"
+      - "Không cần cộng, chỉ cần đếm ở tầng ngoài cùng"
+    answer: 0
+    explain: "Mọi phần tử nửa phải đều đứng sau x trong hàng gốc, nên những phần tử nhỏ hơn hẳn x ở nửa phải đóng góp vào đáp án của x. Ở các tầng khác nhau, x gặp các nửa phải khác nhau; cộng dồn qua mọi tầng cho đủ mọi bạn phía sau. Sắp xếp cặp (chiều cao, chỉ số gốc) để luôn biết x là ai."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp vector<pair<chiều cao, chỉ số gốc>> bằng merge sort tự viết."
+      - "Khi trộn: nếu trái[i].cao <= phải[j].cao thì lấy trái và cộng (j − mid) vào kq[trái[i].chỉ số]; ngược lại lấy phải."
+      - "Dùng <= để bạn phía sau cao bằng không bị đếm. In kết quả một lần bằng một xâu lớn cho nhanh."
+    solution:
+      file: full.cpp
+      text: |
+        Merge sort mang theo chỉ số gốc, cộng số đếm ngay lúc lấy phần tử trái ra: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cộng tất cả các số in ra, bạn được con số nào đã gặp ở bài Hàng lộn xộn? Vì sao?

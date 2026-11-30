@@ -1,0 +1,103 @@
+id: daokhoi
+title: Đảo khối sách
+summary: "Số nghịch thế = tổng theo tầng của cây merge sort số cặp vắt qua hai nửa. Đảo mọi khối 2^q chỉ đổi, ở mỗi tầng k ≤ q, số cặp \"trái > phải\" thành số cặp \"trái < phải\". Tính trước hai số đó cho mỗi tầng, mỗi thao tác O(n)."
+topics: [chia-de-tri]
+level: Nâng cao
+files: { input: DAOKHOI.INP, output: DAOKHOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 4
+      2 4 1 3
+      1
+      2
+      0
+      2
+    out: |
+      5
+      1
+      1
+      5
+    note: "Sau q = 1: 4 2 3 1 (5 nghịch thế). Sau q = 2: 1 3 2 4. q = 0 không đổi gì. Sau q = 2: 4 2 3 1."
+  - in: |
+      3 3
+      5 5 1 2 5 1 3 3
+      3
+      1
+      2
+    out: |
+      9
+      9
+      13
+    note: "Có nhiều sách cùng mã: cặp bằng nhau không phải nghịch thế, kể cả sau khi đảo."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tang-q.cpp: { fail: [sub1, sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      n = 2, hàng sách `1 2 3 4`, một thao tác q = 1. Số nghịch thế sau thao tác là bao nhiêu?
+    answer: "2"
+    verify: { input: "2 1\n1 2 3 4\n1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** n ≤ 6 (tối đa 64 cuốn), m ≤ 1000. Làm đúng như mô tả.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "6", "--maxM", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi thao tác: với s = 0, 2^q, 2·2^q, … gọi reverse(a + s, a + s + 2^q). Rồi đếm nghịch thế bằng hai vòng lặp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng: O(m · 4ⁿ).
+
+  - id: tang
+    type: choice
+    title: Phép đảo tác động tầng nào?
+    prompt: |
+      Xem dãy như cây merge sort: tầng k gồm các khối 2^k cuốn, mỗi khối có nửa trái và nửa phải (mỗi nửa 2^(k−1) cuốn). Số nghịch thế = tổng, theo mọi tầng, số cặp (x ở nửa trái, y ở nửa phải cùng khối) với x > y. Đảo mọi khối 2^q làm thay đổi đóng góp của những tầng nào?
+    choices:
+      - "Các tầng k ≤ q: hai nửa của mỗi khối đổi chỗ, cặp \"trái > phải\" thành \"trái < phải\"; các tầng k > q giữ nguyên"
+      - "Chỉ tầng k = q"
+      - "Mọi tầng"
+      - "Chỉ các tầng k > q"
+    answer: 0
+    explain: "Một khối 2^q bị đảo thì mọi khối con của nó (tầng k ≤ q) cũng bị đảo: nửa trái và nửa phải đổi chỗ cho nhau. Ở tầng k > q, mỗi nửa vẫn chứa đúng những cuốn cũ (chỉ xáo thứ tự bên trong), nên số cặp vắt qua không đổi. Vì vậy chỉ cần biết, cho mỗi tầng, số cặp trái > phải và số cặp trái < phải (cặp bằng nhau không thuộc loại nào)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** n ≤ 18 (262 144 cuốn), m ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Merge sort một lần trên dãy ban đầu. Ở đoạn [l, r) tầng k, sau khi hai nửa đã sắp: đếm nho[k][0] = số cặp trái > phải và nho[k][1] = số cặp trái < phải, mỗi loại bằng một lượt hai con trỏ."
+      - "Đừng tính nho[k][1] bằng (tổng số cặp) − nho[k][0]: các cặp bằng nhau sẽ bị đếm nhầm."
+      - "Giữ lat[k] ∈ {0, 1}. Thao tác q: lật lat[1..q]. Đáp án = Σ nho[k][lat[k]], k = 1..n."
+    solution:
+      file: full.cpp
+      text: |
+        Tách số nghịch thế theo tầng của merge sort: tính trước O(n·2ⁿ), mỗi thao tác O(n).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao số nghịch thế bằng đúng tổng các cặp vắt qua ở mọi tầng? Mỗi cặp (i, j) được đếm ở tầng nào?
