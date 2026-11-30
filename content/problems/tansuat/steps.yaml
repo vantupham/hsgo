@@ -1,0 +1,91 @@
+id: tansuat
+title: Sắp xếp theo tần suất
+summary: Đếm bằng cách sắp xếp rồi gom nhóm, sau đó sắp xếp các cặp (giá trị, số lần) bằng hàm so sánh hai khóa.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: TANSUAT.INP, output: TANSUAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      5 3 5 0 3 7 5 7
+    out: |
+      5 3
+      3 2
+      7 2
+      0 1
+    note: "3 và 7 cùng xuất hiện 2 lần nên 3 (nhỏ hơn) đứng trước."
+  - in: |
+      6
+      -1000000000 8 -1000000000 1000000000 8 1000000000
+    out: |
+      -1000000000 2
+      8 2
+      1000000000 2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cung-tan-suat.cpp: { fail: [sub1] }
+  loi-thu-tu-gap.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy 4 2 4 2 9. Dòng đầu tiên của kết quả là gì?
+    answer: "2 2"
+    verify: { input: "5\n4 2 4 2 9\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** 0 ≤ aᵢ ≤ 1000. Đếm bằng mảng theo giá trị.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "dem[x]++ cho mỗi phần tử. Sau đó lập danh sách các cặp có dem[x] > 0."
+      - "Mẹo: sắp xếp cặp (−dem[x], x) tăng dần là đúng thứ tự cần in: tần suất giảm dần, cùng tần suất thì x tăng dần."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mảng đếm + sắp xếp cặp.
+
+  - id: so-sanh
+    type: choice
+    title: Hàm so sánh hai khóa
+    prompt: |
+      Hàm so sánh cmp(x, y) trả về true khi x phải đứng TRƯỚC y. Viết thế nào cho "tần suất giảm dần, cùng tần suất thì giá trị tăng dần"?
+    choices: ["if (x.c != y.c) return x.c > y.c; return x.v < y.v;", "return x.c > y.c && x.v < y.v;", "return x.c > y.c || x.v < y.v;", "return x.c >= y.c;"]
+    answer: 0
+    explain: "So khóa thứ nhất trước; chỉ khi bằng nhau mới so khóa thứ hai. Dùng && hoặc || làm hàm so sánh mâu thuẫn (cmp(x, y) và cmp(y, x) có thể cùng đúng), sort có thể chạy sai hoặc dừng bất thường. >= cũng sai vì cmp(x, x) phải là false."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |aᵢ| ≤ 10⁹ (có số âm, không dùng mảng đếm theo chỉ số được).
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp dãy: các giá trị bằng nhau đứng liền nhau. Duyệt từng nhóm để có (giá trị, số lần)."
+      - "Sắp xếp danh sách các cặp bằng hàm so sánh hai khóa."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp để đếm, rồi sắp xếp theo hai khóa: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở subtask 1, mẹo đổi dấu (−tần suất, giá trị) giúp dùng sort mặc định của pair. Khi nào mẹo này không dùng được, và bạn sẽ viết hàm so sánh như thế nào?

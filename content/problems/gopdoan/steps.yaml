@@ -1,0 +1,93 @@
+id: gopdoan
+title: Gộp đoạn
+summary: Sắp xếp theo đầu mút trái rồi quét, giữ đoạn đang gộp; gộp cả khi chỉ chạm nhau, và đầu mút phải lấy max vì có đoạn lồng bên trong.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: GOPDOAN.INP, output: GOPDOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1 3
+      3 5
+      7 7
+      0 10
+      12 15
+    out: |
+      2 13
+    note: "[0, 10] chứa cả [1, 3], [3, 5], [7, 7]; còn lại [12, 15]. Tổng độ dài 10 + 3."
+  - in: |
+      4
+      6 8
+      1 3
+      3 4
+      5 6
+    out: |
+      2 6
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cham.cpp: { fail: [sub1] }
+  loi-khong-max.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các đoạn [2, 4], [5, 9], [4, 5]. Viết dòng kết quả (hai số cách nhau một dấu cách).
+    answer: "1 7"
+    verify: { input: "3\n2 4\n5 9\n4 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 500. Gộp từng cặp cho tới khi không gộp được nữa.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "500"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai đoạn [a, b] và [c, d] có điểm chung khi max(a, c) ≤ min(b, d)."
+      - "Gộp thành [min(a, c), max(b, d)], xóa một đoạn, rồi lặp lại từ đầu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Gộp lặp lại: chậm nhưng dễ đúng — lời giải trâu để đối chiếu.
+    
+  - id: quet
+    type: choice
+    title: Quét sau khi sắp xếp
+    prompt: |
+      Các đoạn đã sắp xếp theo đầu mút trái; đoạn đang gộp là [L, R]. Đoạn tiếp theo là [l, r]. Khi l > R, có thể chắc chắn điều gì?
+    choices: ["Không đoạn nào phía sau còn chạm [L, R], nên [L, R] đã hoàn tất", "Đoạn [l, r] nằm trong [L, R]", "Phải xét lại mọi đoạn trước đó", "R phải được cập nhật thành r"]
+    answer: 0
+    explain: "Mọi đoạn phía sau bắt đầu từ ≥ l > R nên không chạm [L, R]. Ngược lại, khi l ≤ R thì gộp với R = max(R, r): lấy max vì [l, r] có thể nằm lọt trong [L, R] (ví dụ [0, 10] rồi [1, 3])."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵. Sắp xếp rồi quét một lượt.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp vector<pair<l, r>>. Bắt đầu [L, R] = đoạn đầu tiên."
+      - "l ≤ R (kể cả bằng: hai đoạn chạm nhau) thì R = max(R, r); ngược lại chốt [L, R] rồi bắt đầu đoạn mới. Đừng quên chốt đoạn cuối cùng."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + quét: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề đổi thành "các đoạn nửa mở [l, r)" (không chứa r), điều kiện gộp thay đổi thế nào? Bạn sẽ sửa đúng một ký tự nào trong chương trình?

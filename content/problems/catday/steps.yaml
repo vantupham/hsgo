@@ -1,0 +1,78 @@
+id: catday
+title: Cắt dây
+summary: Số đoạn Σ⌊aᵢ/L⌋ giảm khi L tăng, nên tìm kiếm nhị phân L lớn nhất còn đủ K đoạn; kiểm tra riêng trường hợp không cắt được.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: CATDAY.INP, output: CATDAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 11
+      802 743 457 539
+    out: |
+      200
+    note: "L = 200 cho 4 + 3 + 2 + 2 = 11 đoạn; L = 201 chỉ cho 10 đoạn."
+  - in: |
+      3 10
+      1 2 3
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khong-0.cpp: { fail: [sub1] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hai cuộn dài 5 và 9, cần 1 đoạn. L lớn nhất là bao nhiêu?
+    answer: "9"
+    verify: { input: "2 1\n5 9\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, aᵢ ≤ 1000. Thử L giảm dần.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Với L, cuộn aᵢ cho ⌊aᵢ / L⌋ đoạn. Thử L từ max aᵢ xuống 1; L đầu tiên đủ K đoạn là đáp án."
+      - "Không L nào đủ thì in 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi L: O(N · max a).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, aᵢ ≤ 10⁹, K ≤ 10¹⁵. Tìm kiếm nhị phân L.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "soDoan(L) không tăng khi L tăng: các L đi theo mẫu đủ, …, đủ, thiếu, …, thiếu. Tìm L đủ lớn nhất trong [1, max aᵢ]."
+      - "Trước khi tìm, kiểm tra soDoan(1) = Σaᵢ ≥ K; nếu không thì in 0."
+      - "soDoan có thể tới 2·10¹⁴: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Nhị phân trên đáp án: O(N log max a).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này giống bài Chia việc ở điểm nào, khác ở điểm nào (một bên tìm giá trị nhỏ nhất, một bên lớn nhất)? Viết mid làm tròn lên hay xuống trong từng trường hợp, và vì sao?

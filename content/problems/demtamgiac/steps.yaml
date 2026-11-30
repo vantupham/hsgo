@@ -1,0 +1,80 @@
+id: demtamgiac
+title: Đếm tam giác
+summary: Sau khi sắp xếp chỉ cần a[i] + a[j] > a[k]; với mỗi cặp (i, j), lower_bound đếm các k hợp lệ — dùng lower_bound để loại bộ ba suy biến.
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DEMTAMGIAC.INP, output: DEMTAMGIAC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1 2 3 4 5
+    out: |
+      3
+    note: "(2, 3, 4), (2, 4, 5), (3, 4, 5). Bộ (1, 2, 3) suy biến nên không tính."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-suy-bien.cpp: { fail: [sub1] }
+  loi-dem-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn que dài 2 2 3 4. Có bao nhiêu cách chọn ba que tạo thành tam giác?
+    answer: "3"
+    verify: { input: "4\n2 2 3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 200. Thử mọi bộ ba.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "200"]
+    time_limit_ms: 1000
+    hints:
+      - "Ba vòng lặp i < j < k, kiểm tra cả ba bất đẳng thức (dùng > chứ không phải ≥)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi bộ ba: O(N³). Lời giải trâu để đối chiếu.
+
+  - id: mot-dieu-kien
+    type: choice
+    title: Một điều kiện là đủ
+    prompt: |
+      Ba que đã sắp xếp x ≤ y ≤ z. Điều kiện nào là đủ để chúng tạo thành tam giác?
+    choices: ["x + y > z", "x + z > y", "y + z > x", "x + y ≥ z"]
+    answer: 0
+    explain: "Hai bất đẳng thức còn lại tự đúng vì z là lớn nhất (x + z ≥ y + 0 và z > 0). Nhờ vậy, với mỗi cặp (i, j) đã sắp xếp, các k > j hợp lệ là những vị trí có a[k] < a[i] + a[j]: đếm bằng lower_bound(a[i] + a[j]). Dùng ≥ là tính cả bộ suy biến như 1, 2, 3."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 5000. Sắp xếp, mỗi cặp (i, j) một lần tìm kiếm nhị phân.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1500
+    hints:
+      - "Với mỗi i < j: cộng lower_bound(a + j + 1, a + N, a[i] + a[j]) − (a + j + 1)."
+      - "Số tam giác tới C(5000, 3) ≈ 2 · 10¹⁰: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + tìm kiếm nhị phân cho mỗi cặp: O(N² log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi j tăng (cố định i), a[i] + a[j] tăng nên vị trí lower_bound chỉ tiến lên. Bạn có thể bỏ tìm kiếm nhị phân để được O(N²) bằng hai con trỏ không?

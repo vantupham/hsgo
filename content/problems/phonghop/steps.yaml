@@ -1,0 +1,84 @@
+id: phonghop
+title: Phòng họp
+summary: Mỗi cuộc họp thành hai sự kiện (+1 lúc bắt đầu, −1 lúc kết thúc); sắp xếp, cùng thời điểm thì kết thúc trước, rồi cộng dồn tìm lúc đông nhất.
+topics: [sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: PHONGHOP.INP, output: PHONGHOP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 5
+      5 8
+      2 6
+      3 4
+    out: |
+      3 3
+    note: "Lúc 3 có ba cuộc họp [1, 5), [2, 6), [3, 4). Cuộc họp [5, 8) dùng lại phòng của [1, 5)."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thu-tu.cpp: { fail: [sub1] }
+  loi-ke.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba cuộc họp [0, 10), [10, 20), [5, 15). Viết dòng kết quả (hai số cách nhau một dấu cách).
+    answer: "2 5"
+    verify: { input: "3\n0 10\n10 20\n5 15\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, thời gian ≤ 1000. Đếm tại từng thời điểm.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--sub1"]
+    time_limit_ms: 1000
+    hints:
+      - "Tại thời điểm t, cuộc họp i đang diễn ra khi sᵢ ≤ t < eᵢ (không tính t = eᵢ)."
+      - "Cập nhật kết quả chỉ khi số đếm LỚN HƠN kỷ lục, để giữ thời điểm sớm nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm từng thời điểm: O(T · N). Lời giải trâu để đối chiếu.
+
+  - id: cung-luc
+    type: choice
+    title: Cùng một thời điểm
+    prompt: |
+      Lúc t = 10 có một cuộc họp kết thúc và một cuộc họp bắt đầu. Khi quét các sự kiện đã sắp xếp, nên xử lý thế nào?
+    choices: ["Xử lý kết thúc (−1) trước bắt đầu (+1)", "Xử lý bắt đầu (+1) trước", "Thứ tự không quan trọng", "Bỏ qua cả hai"]
+    answer: 0
+    explain: "Phòng trống lúc 10 dùng được ngay cho cuộc họp bắt đầu lúc 10, nên hai cuộc họp này không 'chồng' nhau. Xử lý +1 trước sẽ đếm thừa một phòng. Mẹo: lưu cặp (t, −1) và (t, +1) rồi sort, vì −1 < +1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, thời gian ≤ 10⁹. Sắp xếp 2N sự kiện.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi cuộc họp tạo hai sự kiện (s, +1) và (e, −1). sort cả vector<pair<int, int>>."
+      - "Quét và cộng dồn; lần đầu tiên tổng vượt kỷ lục thì ghi lại thời điểm."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp sự kiện + quét: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải "chỉ so với cuộc họp ngay trước" sai vì quên những cuộc họp dài vẫn đang diễn ra. Kỹ thuật "biến đoạn thành hai sự kiện" còn dùng được cho bài nào khác bạn đã gặp (gợi ý: bài Gộp đoạn)?

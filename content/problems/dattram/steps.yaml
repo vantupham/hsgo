@@ -1,0 +1,86 @@
+id: dattram
+title: Đặt trạm
+summary: "Tìm kiếm nhị phân khoảng cách D, kiểm tra bằng tham lam trên dãy đã sắp xếp: đặt trạm ở vị trí sớm nhất cách trạm trước ít nhất D."
+topics: [sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DATTRAM.INP, output: DATTRAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3
+      1 2 8 4 9
+    out: |
+      3
+    note: "Đặt ở 1, 4, 8 (hoặc 1, 4, 9): khoảng cách nhỏ nhất là 3."
+  - in: |
+      4 3
+      5 5 5 6
+    out: |
+      0
+    note: "Ba trạm mà chỉ có hai tọa độ khác nhau: buộc có hai trạm cùng tọa độ."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chua-sap.cpp: { fail: [sub1] }
+  loi-can-duoi.cpp: { fail: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các vị trí 0, 1000000000, 7; cần đặt 2 trạm. Kết quả là bao nhiêu?
+    answer: "1000000000"
+    verify: { input: "3 2\n0 1000000000 7\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 16. Thử mọi cách chọn C vị trí.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "16"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi mask 0..2ᴺ − 1 có đúng C bit 1. Sắp xếp các vị trí trước, khi đó khoảng cách nhỏ nhất trong tập là hiệu nhỏ nhất của hai vị trí được chọn liên tiếp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi tập con: O(2ᴺ · N). Lời giải trâu để đối chiếu.
+
+  - id: tham-lam
+    type: choice
+    title: Kiểm tra với một D
+    prompt: |
+      Các vị trí đã sắp xếp. Để kiểm tra "có đặt được C trạm cách nhau ≥ D không", cách nào đúng?
+    choices: ["Đặt trạm đầu ở vị trí nhỏ nhất, mỗi trạm sau ở vị trí đầu tiên cách trạm trước ≥ D, đếm xem đủ C không", "Đặt các trạm cách đều nhau D", "Chọn C vị trí ngẫu nhiên", "Chọn C vị trí lớn nhất"]
+    answer: 0
+    explain: "Đặt trạm càng sớm càng chừa nhiều chỗ cho các trạm sau, nên nếu có cách nào đặt được C trạm thì cách tham lam cũng đặt được. 'Đặt được với D' kéo theo 'đặt được với mọi D nhỏ hơn': tìm kiếm nhị phân D lớn nhất, bắt đầu từ 0."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, xᵢ ≤ 10⁹. Sắp xếp, rồi tìm kiếm nhị phân D trên [0, max x − min x].
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm datDuoc(D) theo cách tham lam (trên dãy đã sắp xếp)."
+      - "lo = 0 (luôn đặt được — đáp án có thể là 0 khi nhiều vị trí trùng nhau), hi = max x − min x; tìm D lớn nhất datDuoc(D) đúng, mid làm tròn lên."
+    solution:
+      file: full.cpp
+      text: |
+        Nhị phân trên đáp án + tham lam: O(N log max x).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trong các bài nhị phân trên đáp án của chủ đề này, phần khó nhất thường là chứng minh hàm kiểm tra (tham lam) đúng. Bạn sẽ giải thích cho bạn cùng lớp vì sao "đặt sớm nhất có thể" không làm mất cách đặt tốt hơn như thế nào?
