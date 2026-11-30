@@ -1,0 +1,90 @@
+id: chiaca
+title: Chia ca làm việc
+summary: "QHĐ dp[j][i] = min dp[j−1][m] + (P[i] − P[m])² tốn O(K·N²). Điểm chia tốt nhất opt(i) không giảm theo i, nên tính i ở giữa đoạn rồi giới hạn khoảng thử m cho hai nửa — QHĐ tối ưu bằng chia để trị, O(K·N·log N)."
+topics: [chia-de-tri, quy-hoach-dong]
+level: Nâng cao
+files: { input: CHIACA.INP, output: CHIACA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 2
+      1 2 3 4 5
+    out: |
+      117
+    note: "Ca 1: 1 2 3 (6 phút), ca 2: 4 5 (9 phút): 36 + 81 = 117. Chia 1 2 3 4 | 5 tốn 100 + 25 = 125."
+  - in: |
+      6 3
+      9 0 1 1 0 9
+    out: |
+      166
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tham.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, K = 2, thời gian `1 1 1 3`. Tổng độ mệt mỏi nhỏ nhất là bao nhiêu?
+    answer: "18"
+    verify: { input: "4 2\n1 1 1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 500.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "500"]
+    time_limit_ms: 1000
+    hints:
+      - "dp[j][i] = độ mệt mỏi nhỏ nhất khi chia i việc đầu thành j ca. Ca cuối là việc m + 1..i."
+      - "dp[j][i] = min theo m < i của dp[j − 1][m] + (P[i] − P[m])², với P là mảng cộng dồn; dp[0][0] = 0, còn lại vô cùng."
+    solution:
+      file: sub1.cpp
+      text: |
+        QHĐ thẳng: O(K·N²) ≈ 1,25·10⁷ phép tính.
+
+  - id: don-dieu
+    type: choice
+    title: Điểm chia đơn điệu
+    prompt: |
+      Gọi opt(i) là điểm chia m tốt nhất khi tính dp[j][i] (lấy m nhỏ nhất nếu có nhiều). Với thời gian không âm và chi phí là bình phương tổng, opt(i) có tính chất gì, và ta dùng nó thế nào?
+    choices:
+      - "opt(i) không giảm theo i: tính opt(mid) cho i ở giữa, rồi nửa trái chỉ thử m ≤ opt(mid), nửa phải chỉ thử m ≥ opt(mid)"
+      - "opt(i) luôn bằng i − 1"
+      - "opt(i) không tăng theo i, nên duyệt i từ phải sang trái"
+      - "opt(i) ngẫu nhiên, phải thử mọi m"
+    answer: 0
+    explain: "Thêm việc vào cuối thì ca cuối nên bắt đầu muộn hơn (hoặc như cũ), không bao giờ sớm hơn — có thể chứng minh bằng bất đẳng thức tứ giác của hàm (tổng)². Chia để trị: tinh(l, r, optl, optr) tính i = mid bằng cách thử m trong [optl, min(mid − 1, optr)], rồi gọi hai nửa với khoảng thử bị chặn. Mỗi tầng đệ quy thử tổng cộng khoảng N + số đoạn giá trị m: O(N log N) cho mỗi j."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁴, K ≤ 50. K·N² = 2·10¹⁰ — quá chậm.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ hai mảng: truoc = dp[j − 1][·] và cur = dp[j][·]. Với mỗi j gọi tinh(1, N, 0, N − 1)."
+      - "Trong tinh: mid = (l + r)/2, thử m từ optl đến min(mid − 1, optr), bỏ qua m có truoc[m] = vô cùng. Ghi cur[mid] và best; gọi tinh(l, mid − 1, optl, best) và tinh(mid + 1, r, best, optr)."
+      - "Tổng thời gian tới 2·10⁷, bình phương tới 4·10¹⁴: long long."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ tối ưu bằng chia để trị: O(K·N·log N). Kỹ thuật dùng được khi điểm chia tối ưu đơn điệu.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cách "chia đều theo tổng thời gian" sai ở đâu? Hãy tìm một ví dụ nhỏ mà cách chia tham lam không tối ưu.

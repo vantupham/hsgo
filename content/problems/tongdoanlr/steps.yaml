@@ -1,0 +1,90 @@
+id: tongdoanlr
+title: Giai đoạn lãi vừa phải
+summary: "Có số âm nên hai con trỏ trên dãy gốc sai. Đếm cặp tiền tố l < r với p[r] − R ≤ p[l] ≤ p[r] − L bằng merge sort: hai nửa đã sắp, mỗi p[r] bên phải ứng với một khoảng bên trái mà hai đầu chỉ tiến. O(N log N)."
+topics: [chia-de-tri, tien-to]
+level: Chuẩn HSG
+files: { input: TONGDOANLR.INP, output: TONGDOANLR.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 -1 2
+      3 -2 1 -4 2
+    out: |
+      7
+    note: "Ví dụ [3 −2] có tổng 1, [1 −4 2] có tổng −1: đều vừa phải; [3] có tổng 3 > 2 thì không."
+  - in: |
+      4 0 0
+      1 -1 1 -1
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-haicontro.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, L = 0, R = 0, lãi `2 -2 2`. Có bao nhiêu giai đoạn vừa phải?
+    answer: "2"
+    verify: { input: "3 0 0\n2 -2 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng cộng dồn p (long long), thử mọi cặp l < r và kiểm tra L ≤ p[r] − p[l] ≤ R."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi cặp: O(N²).
+
+  - id: am
+    type: choice
+    title: Hai con trỏ còn dùng được không?
+    prompt: |
+      Ở chủ đề Tổng tiền tố, bài "Đoạn có tổng trong khoảng" (mọi số không âm) dùng hai con trỏ. Vì sao cách đó sai khi có số âm?
+    choices:
+      - "Kéo dài đoạn có thể làm tổng giảm, nên các đầu trái hợp lệ của một đầu phải không còn là một khoảng liên tiếp"
+      - "Vì tổng có thể âm nên phải dùng long long"
+      - "Vì L có thể âm"
+      - "Hai con trỏ vẫn đúng"
+    answer: 0
+    explain: "Với số không âm, tổng đoạn [l, r] giảm khi l tăng, nên tập l hợp lệ là một khoảng. Có số âm thì không. Nhưng cặp tiền tố thì vẫn đếm được: sắp các tiền tố (merge sort), khi đó với p[r] tăng dần, khoảng [p[r] − R, p[r] − L] trượt sang phải và hai con trỏ trên nửa trái đã sắp lại dùng được."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Merge sort trên p[0..N] (N + 1 phần tử)."
+      - "Khi hai nửa đã sắp: duyệt x = p[j] ở nửa phải tăng dần; lo tiến khi p[lo] < x − R; hi tiến khi p[hi] ≤ x − L; cộng hi − lo."
+      - "|p| tới 5·10¹⁴ và x − R tới khoảng 10¹⁵: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Merge sort trên tiền tố với hai con trỏ cho hai cận: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Doanh thu trung bình, Giai đoạn lãi vừa phải và Hàng lộn xộn đều là "đếm cặp i < j thỏa một điều kiện so sánh". Hãy viết lại điều kiện của mỗi bài dưới dạng so sánh hai giá trị, một gắn với i, một gắn với j.

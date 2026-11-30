@@ -1,0 +1,92 @@
+id: tamgiacle
+title: Tam giác số lẻ
+summary: "Theo tính chẵn lẻ, tam giác 2^(k+1) hàng là ba bản sao tam giác 2^k hàng: f(2^k) = 3^k và f(2^k + r) = 3^k + 2·f(r). Đi qua các bit của N, O(log N) mỗi câu hỏi, lấy modulo ở từng bước."
+topics: [chia-de-tri, so-hoc]
+level: Chuẩn HSG
+files: { input: TAMGIACLE.INP, output: TAMGIACLE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      0
+      5
+      8
+      13
+    out: |
+      0
+      11
+      27
+      49
+    note: "Năm hàng đầu có 1 + 2 + 2 + 4 + 2 = 11 số lẻ. Tám hàng đầu: 3³ = 27."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-mot-ban.cpp: { fail: [sub1, sub2] }
+  loi-modcuoi.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Có bao nhiêu số lẻ trong 4 hàng đầu (hàng 0 đến hàng 3)?
+    answer: "9"
+    verify: { input: "1\n4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần tính chẵn lẻ: số mới = (trái + phải) mod 2, tức là phép XOR. Không cần số lớn."
+      - "Dựng 2000 hàng, lập mảng cộng dồn dem[n] = số lẻ trong n hàng đầu."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dựng tam giác theo modulo 2: O(N²).
+
+  - id: ba-ban-sao
+    type: choice
+    title: Hình tự đồng dạng
+    prompt: |
+      Tô các số lẻ trong 8 hàng đầu, bạn thấy hình gồm những phần nào?
+    choices:
+      - "Ba bản sao của hình 4 hàng đầu (một ở trên, hai ở dưới cạnh nhau), ở giữa là một tam giác ngược toàn số chẵn"
+      - "Hai bản sao của hình 4 hàng đầu"
+      - "Bốn bản sao của hình 4 hàng đầu"
+      - "Không có quy luật"
+    answer: 0
+    explain: "Hàng 4 theo modulo 2 là 1 0 0 0 1 — như hai đỉnh mới, mỗi đỉnh mọc ra một bản sao. Nên f(2^k) = 3^k, và với n = 2^k + r (r < 2^k), r hàng dưới gồm hai bản sao của r hàng đầu: f(n) = 3^k + 2·f(r). Ví dụ f(13) = 3³ + 2·f(5) = 27 + 22 = 49."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10¹⁸.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính sẵn 3^k mod (10⁹ + 7) cho k = 0..62."
+      - "Đi bit của N từ cao xuống. Giữ he = 2^(số bit 1 đã gặp). Gặp bit 1 ở vị trí k: kết quả += he · 3^k, rồi he = 2·he."
+      - "3⁵⁹ vượt xa long long: lấy modulo sau MỖI phép nhân, không đợi tới cuối."
+    solution:
+      file: full.cpp
+      text: |
+        Chia để trị trên hình tự đồng dạng: O(log N) mỗi câu hỏi. (Kết quả đẹp: hàng n có đúng 2^(số bit 1 của n) số lẻ.)
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này với Dãy đèn nhân đôi: cả hai đều "tách lũy thừa của 2 lớn nhất". Ở bài nào phần còn lại được dùng lại một lần, ở bài nào hai lần?

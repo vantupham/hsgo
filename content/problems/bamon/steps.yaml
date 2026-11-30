@@ -1,0 +1,98 @@
+id: bamon
+title: Ba môn thi
+summary: "Đếm điểm bị trội ngặt trong không gian ba chiều bằng chia để trị CDQ: sắp theo a, chia ở ranh giới hai giá trị a khác nhau, giải hai nửa (sắp theo b), rồi tính đóng góp trái → phải bằng hai con trỏ theo b và cây BIT theo c. O(N log² N)."
+topics: [chia-de-tri, ctdl-nang-cao]
+level: Nâng cao
+files: { input: BAMON.INP, output: BAMON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      8 7 9
+      5 5 5
+      9 9 9
+      5 6 4
+      3 4 2
+    out: |
+      3 1 3 1 0
+    note: "Bạn 3 (9, 9, 9) không hơn hẳn bạn 1 ở môn Lý (9 = 9), nên chỉ có 3 bạn kém hẳn bạn 3."
+  - in: |
+      4
+      5 5 5
+      5 6 6
+      6 5 6
+      6 6 6
+    out: |
+      0 0 0 1
+    note: "Bằng điểm ở bất kỳ môn nào thì không tính là kém hẳn."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chia-giua.cpp: { fail: [sub1, sub2] }
+  loi-bang-b.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ba bạn: (1, 2, 3), (2, 3, 4), (3, 1, 5). Ghi đáp án của cả ba bạn (cách nhau một dấu cách).
+    answer: "0 1 0"
+    verify: { input: "3\n1 2 3\n2 3 4\n3 1 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi bạn i, duyệt mọi bạn j và đếm khi cả ba điểm của j đều nhỏ hơn hẳn."
+    solution:
+      file: sub1.cpp
+      text: |
+        So từng cặp: O(N²).
+
+  - id: cdq
+    type: choice
+    title: Ba chiều, ba công cụ
+    prompt: |
+      Sắp các bạn theo a rồi chia đôi. Muốn tính đóng góp "bạn ở nửa trái kém hẳn bạn ở nửa phải", mỗi chiều được xử lý bằng gì?
+    choices:
+      - "a: nhờ cách chia (mọi bạn trái có a nhỏ hơn hẳn mọi bạn phải); b: hai nửa sắp theo b và hai con trỏ; c: cây BIT đếm số c nhỏ hơn"
+      - "Cả ba chiều đều nhờ sắp xếp"
+      - "a và b bằng BIT, c bằng sắp xếp"
+      - "Không cần chia, chỉ cần BIT hai chiều"
+    answer: 0
+    explain: "Đây là kỹ thuật chia để trị CDQ: chiều thứ nhất được \"tiêu\" bởi phép chia (phải chia ở ranh giới giữa hai giá trị a khác nhau để bạn trái có a nhỏ hơn HẲN), chiều thứ hai bởi thứ tự trộn như merge sort, chiều thứ ba bởi một cấu trúc dữ liệu đếm (BIT trên c đã nén). Sau khi xử lý xong phải xóa các điểm đã thêm vào BIT."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Nén c về 1..M. Sắp theo a. cdq(l, r): nếu cả đoạn cùng a thì chỉ sắp theo b rồi trả về. Ngược lại chọn mid gần giữa nhất mà a[mid − 1] < a[mid]."
+      - "Sau cdq(l, mid) và cdq(mid, r) (mỗi nửa đã sắp theo b): duyệt j ở nửa phải theo b tăng, thêm vào BIT các bạn trái có b < b[j] (ngặt), cộng vào kq[j] số phần tử BIT có c < c[j]."
+      - "Xóa các phần tử vừa thêm khỏi BIT, rồi trộn hai nửa theo b. Mang theo chỉ số gốc để ghi kết quả."
+    solution:
+      file: full.cpp
+      text: |
+        CDQ chia để trị + BIT: O(N log² N). Các dấu "nhỏ hơn hẳn" cần được giữ đúng ở cả ba chiều: chia ở ranh giới a, dấu < khi so b, và hỏi BIT tới c − 1.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề đổi thành "kém hơn hoặc bằng ở cả ba môn, và khác bạn i", những chỗ nào trong lời giải phải sửa? Trường hợp hai bạn giống hệt nhau xử lý thế nào?

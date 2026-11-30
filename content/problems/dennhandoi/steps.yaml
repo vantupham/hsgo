@@ -1,0 +1,85 @@
+id: dennhandoi
+title: Dãy đèn nhân đôi
+summary: "f(n) = số đèn sáng trong n đèn đầu: với P là lũy thừa của 2 lớn nhất nhỏ hơn n, f(n) = P/2 + (n − P) − f(n − P) vì phần sau là phần đầu bị đảo. ≤ 60 bước; đáp án f(R) − f(L − 1)."
+topics: [chia-de-tri]
+level: Nền tảng
+files: { input: DENNHANDOI.INP, output: DENNHANDOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      1 8
+      3 6
+      5 5
+    out: |
+      4
+      2
+      1
+    note: "Tám đèn đầu: 0 1 1 0 1 0 0 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Có bao nhiêu đèn sáng trong 16 đèn đầu tiên?
+    answer: "8"
+    verify: { input: "1\n1 16\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R ≤ 10⁶. Dựng thật dãy đèn.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxR", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Bắt đầu s = \"0\". Trong khi s chưa đủ 10⁶ ký tự: t = s đảo từng ký tự, s = s + t."
+      - "Mảng cộng dồn p[i] = số ký tự '1' trong i ký tự đầu. Đáp án p[R] − p[L − 1]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dựng dãy 2²⁰ đèn và mảng cộng dồn.
+
+  - id: tu-dong-dang
+    type: choice
+    title: Nửa sau là gì?
+    prompt: |
+      Gọi f(n) là số đèn sáng trong n đèn đầu tiên. Với P = 8 và n = 13: 8 đèn đầu có 4 đèn sáng, còn đèn 9..13 là 5 đèn đầu bị đảo. Vậy f(13) bằng gì?
+    choices: ["4 + (5 − f(5)) = 4 + 5 − 3 = 6", "4 + f(5) = 7", "f(8) + f(5) = 7", "13 / 2 = 6 (luôn đúng một nửa)"]
+    answer: 0
+    explain: "Đèn 8 + i ngược trạng thái đèn i, nên trong 5 đèn đó số đèn sáng = 5 − (số đèn sáng trong 5 đèn đầu) = 5 − f(5). Tổng quát: f(n) = P/2 + (n − P) − f(n − P), với P là lũy thừa của 2 lớn nhất nhỏ hơn n. Không phải lúc nào cũng đúng một nửa: f(3) = 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R ≤ 10¹⁸.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết f(n) theo công thức trên; f(0) = f(1) = 0. Mỗi lần gọi, n − P ≤ P nên lũy thừa giảm ít nhất một bậc: tối đa 60 lần."
+      - "Đáp án là f(R) − f(L − 1) (đừng quên đèn L). Dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Chia để trị trên cấu trúc tự đồng dạng: O(log² R) mỗi câu hỏi (hoặc O(log R) nếu tìm P bằng phép toán bit).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Đèn thứ i (đánh số từ 0) sáng khi và chỉ khi số bit 1 trong biểu diễn nhị phân của i là số lẻ. Vì sao? Liên hệ với cách nhân đôi.
