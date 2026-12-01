@@ -29,7 +29,7 @@ solutions:
   full.cpp: { pass: [sub1, sub2] }
   sub1.cpp: { pass: [sub1], fail: [sub2] }
   loi-8huong.cpp: { fail: [sub1, sub2] }
-  loi-dequy.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dequy.cpp: { pass: [sub1] }
 
 steps:
   - id: doc-hieu

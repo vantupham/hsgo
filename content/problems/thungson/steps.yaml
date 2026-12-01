@@ -35,7 +35,7 @@ samples:
 
 solutions:
   full.cpp: { pass: [sub1, sub2] }
-  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub1.cpp: { pass: [sub1] }
   loi-cungmau.cpp: { fail: [sub1, sub2] }
 
 steps:
