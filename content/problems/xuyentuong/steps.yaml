@@ -1,0 +1,97 @@
+id: xuyentuong
+title: Xuyên tường
+summary: "Trạng thái là (ô, số tường đã phá j ≤ K): vào ô trống giữ j, vào ô tường tăng j. Mọi bước tốn 1 nên BFS trên R·C·(K + 1) trạng thái. Đánh dấu đã thăm theo ô là sai: đường tới sớm nhờ phá tường có thể hết lượt phá cho đoạn sau."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: XUYENTUONG.INP, output: XUYENTUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5 1
+      .....
+      #.###
+      ..###
+      #..#.
+    out: |
+      7
+    note: "Đi xuống theo cột 2 tới hàng 4, sang phải, phá bức tường ở ô (4, 4) rồi tới đích: 7 bước. Nếu phá tường ngay ở hàng 2 thì không còn mìn cho đoạn sau."
+  - in: |
+      2 3 0
+      .#.
+      .#.
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motlan.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      K = 1. Cần ít nhất bao nhiêu bước?
+      ```
+      .#.
+      .#.
+      .#.
+      ```
+    answer: "4"
+    verify: { input: "3 3 1\n.#.\n.#.\n.#.\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** K = 0.
+    samples: [2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxK", "0"]
+    time_limit_ms: 1000
+    hints:
+      - "Không được phá tường: đây là BFS thường từ ô (1, 1) qua các ô trống."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS thường.
+
+  - id: trang-thai
+    type: choice
+    title: Thêm số mìn đã dùng vào trạng thái
+    prompt: |
+      Bạn Nam BFS và lưu kèm số mìn đã dùng, nhưng mỗi ô chỉ thăm một lần. Ví dụ 1 cho ra -1. Vì sao?
+    choices:
+      - "Ô (3, 2) có thể được tới lần đầu (bước 3) qua đường phá tường ở ô (2, 1) — đã hết mìn; đường (1, 1) → (1, 2) → (2, 2) → (3, 2) cũng 3 bước mà còn nguyên mìn nhưng bị chặn vì ô đã thăm. Trạng thái phải là (ô, số mìn đã dùng)"
+      - "Vì BFS phải bắt đầu từ ô (R, C)"
+      - "Vì phải ưu tiên ô tường trước ô trống"
+      - "Vì K = 1 thì không bao giờ tới được"
+    answer: 0
+    explain: "Cùng đứng ở một ô, còn 1 quả mìn hay hết mìn là hai tình huống khác nhau — giống bài Chìa khoá và cửa, ở đây 'tập chìa' thay bằng một con số 0..K. BFS trên (ô, j) vẫn đúng vì mọi bước đều tốn 1; đích đạt được ở bất kỳ j nào."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 500, K ≤ 10.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mã hoá trạng thái st = ô · (K + 1) + j; mảng d có R·C·(K + 1) phần tử (≤ 2,75·10⁶)."
+      - "Bước sang ô kề: nj = j + (ô đó là tường); nếu nj ≤ K và trạng thái mới chưa thăm thì gán khoảng cách và đẩy vào. Lấy ra trạng thái có ô = ô đích thì in."
+    solution:
+      file: full.cpp
+      text: |
+        BFS trên (ô, số mìn đã dùng): O(R·C·(K + 1)).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Phá tường ít nhất (chủ đề 10) hỏi số tường ít nhất, bài này hỏi số bước ít nhất với giới hạn số tường. Vì sao bài kia dùng BFS 0-1 còn bài này dùng BFS trên trạng thái?

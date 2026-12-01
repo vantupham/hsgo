@@ -1,0 +1,96 @@
+id: huyetmach
+title: Con đường huyết mạch
+summary: "Đếm cầu bằng DFS với tin/low: low[u] = tin nhỏ nhất tới được từ cây con của u qua một cạnh không thuộc cây; cạnh cây (p, u) là cầu ⇔ low[u] > tin[p]. Bỏ qua đúng cạnh vừa đi xuống (theo số hiệu) để xử lý đường song song; DFS không đệ quy. O(N + M)."
+topics: [do-thi]
+level: Nâng cao
+files: { input: HUYETMACH.INP, output: HUYETMACH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 7
+      1 2
+      2 3
+      3 1
+      3 4
+      4 5
+      4 5
+      5 6
+    out: |
+      2
+    note: "Hai huyết mạch: 3–4 và 5–6. Hai con đường 4–5 song song nên chặn một cái vẫn còn cái kia."
+  - in: |
+      3 1
+      1 2
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chadinh.cpp: { fail: [sub1, sub2] }
+  loi-dequy.cpp: { pass: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, các con đường: 1–2, 2–3, 3–4, 2–3. Có bao nhiêu con đường huyết mạch?
+    answer: "2"
+    verify: { input: "4 4\n1 2\n2 3\n3 4\n2 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Con đường (u, v) là huyết mạch ⇔ bỏ nó đi thì từ u không còn tới được v."
+      - "Thử bỏ từng con đường (nhận biết bằng số thứ tự, vì có thể có đường song song), BFS từ u xem có tới v không."
+    solution:
+      file: sub1.cpp
+      text: |
+        Bỏ từng con đường rồi BFS: O(M · (N + M)).
+
+  - id: low
+    type: choice
+    title: Giá trị low
+    prompt: |
+      DFS gán tin[u] (thời điểm thăm) và low[u] = tin nhỏ nhất mà cây con của u với tới được bằng một cạnh không thuộc cây. Cạnh cây cha p → con u là huyết mạch khi nào?
+    choices:
+      - "Khi low[u] > tin[p]: không đỉnh nào trong cây con của u có đường vòng về p hay tổ tiên của p"
+      - "Khi u là lá của cây DFS"
+      - "Khi low[u] < tin[p]"
+      - "Khi p có đúng hai con"
+    answer: 0
+    explain: "Nếu cây con của u có cạnh vươn về p hay cao hơn thì bỏ (p, u) vẫn còn đường vòng. Khi tính low[u], bỏ qua đúng CẠNH vừa đi xuống (lưu số hiệu cạnh), không bỏ mọi cạnh tới đỉnh p — nếu không, hai con đường song song p–u sẽ bị coi là không có vòng. Đồ thị có thể là một đường dài 10⁵ trạm, nên viết DFS bằng ngăn xếp tự quản lý."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Danh sách kề lưu cặp (đỉnh kề, số hiệu cạnh). Ngăn xếp chứa đỉnh; it[u] là vị trí cạnh tiếp theo cần xét của u; canhCha[u] là số hiệu cạnh đã đi xuống u."
+      - "Xét cạnh (v, id) của u: bỏ nếu id == canhCha[u]; v chưa thăm thì đẩy v (tin = low = ++timer); đã thăm thì low[u] = min(low[u], tin[v]). Hết cạnh thì lấy u ra: low[cha] = min(low[cha], low[u]); nếu low[u] > tin[cha] thì đếm một cầu."
+    solution:
+      file: full.cpp
+      text: |
+        Tìm cầu bằng tin/low, DFS không đệ quy: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trạm nào là "trạm huyết mạch" (bỏ trạm đi thì mạng bị tách)? Điều kiện với low thay đổi thế nào so với con đường huyết mạch?

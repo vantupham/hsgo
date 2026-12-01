@@ -1,0 +1,99 @@
+id: lapnuoc
+title: Lấp một ô nước
+summary: "Gán nhãn mọi đảo bằng một lần loang (id[ô], sz[đảo]). Lấp ô nước u cho đảo diện tích 1 + tổng sz của các đảo KHÁC NHAU kề u (tối đa 4, loại trùng). So thêm với đảo lớn nhất sẵn có (khi không còn ô nước). O(R·C)."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: LAPNUOC.INP, output: LAPNUOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+      ##.##
+      #..#.
+      ###..
+      ....#
+    out: |
+      10
+    note: "Lấp ô (1, 3): nối đảo 6 ô bên trái với đảo 3 ô bên phải, được 6 + 3 + 1 = 10."
+  - in: |
+      2 2
+      ##
+      ##
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-congtrung.cpp: { fail: [sub1, sub2] }
+  loi-batbuoc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Diện tích lớn nhất có thể là bao nhiêu?
+      ```
+      #.#
+      #.#
+      ###
+      ```
+    answer: "8"
+    verify: { input: "3 3\n#.#\n#.#\n###\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm lonNhat() loang cả lưới và trả về diện tích đảo lớn nhất (như bài Đếm hòn đảo)."
+      - "Gọi lonNhat() một lần cho lưới gốc, rồi với mỗi ô nước: đổi thành đất, gọi lonNhat(), đổi lại."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử lấp từng ô rồi loang lại: O((R·C)²).
+
+  - id: nhan
+    type: choice
+    title: Gán nhãn một lần
+    prompt: |
+      Đã gán nhãn: id[ô] là số hiệu đảo, sz[k] là diện tích đảo k. Lấp ô nước u thì đảo mới có diện tích bao nhiêu?
+    choices:
+      - "1 + tổng sz của các đảo khác nhau kề u — một đảo kề u ở nhiều phía chỉ cộng một lần"
+      - "1 + tổng sz của đảo ở cả 4 ô kề"
+      - "1 + sz của đảo lớn nhất kề u"
+      - "Tổng sz của mọi đảo trên bản đồ"
+    answer: 0
+    explain: "Ở lời đố, đảo hình chữ U ôm ô giữa ở 3 phía (trái, phải, dưới): cộng 3 lần sẽ ra 22 thay vì 8. Mỗi ô nước chỉ có tối đa 4 nhãn kề, loại trùng bằng cách so với các nhãn đã gặp. Nhớ: lưới toàn đất thì không có ô để lấp, đáp án là đảo lớn nhất sẵn có."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Loang một lần gán id[u] (−1 cho ô nước) và lưu sz. Khởi tạo đáp án = max sz."
+      - "Với mỗi ô nước: gom tối đa 4 nhãn kề vào mảng nhỏ, bỏ nhãn đã có, cộng sz; cập nhật đáp án với 1 + tổng."
+    solution:
+      file: full.cpp
+      text: |
+        Gán nhãn một lần, xét từng ô nước: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu được lấp 2 ô nước, ý tưởng gán nhãn còn dùng được thế nào? Kỹ thuật "tính trước một lần rồi tra" đã giúp ở những bài nào khác?

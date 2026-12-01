@@ -1,0 +1,98 @@
+id: vongngan
+title: Vòng tuần tra ngắn nhất
+summary: "Chu trình ngắn nhất của đồ thị vô hướng: BFS từ MỖI đỉnh s (ghi cha); cạnh (u, v) tới đỉnh đã thăm khác cha cho chu trình dài ≤ d[u] + d[v] + 1, bằng đúng khi s nằm trên chu trình ngắn nhất. Lấy min. O(N·(N + M)). BFS một lần từ đỉnh 1, hay min các cạnh ngược của DFS, đều sai."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: VONGNGAN.INP, output: VONGNGAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 7
+      1 2
+      2 3
+      3 4
+      4 5
+      5 1
+      2 6
+      6 4
+    out: |
+      4
+    note: "Vòng ngắn nhất 2 – 3 – 4 – 6 – 2 có 4 con đường. BFS chỉ từ trạm 1 sẽ thấy vòng 5 con đường."
+  - in: |
+      4 3
+      1 2
+      2 3
+      2 4
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motlan.cpp: { fail: [sub1, sub2] }
+  loi-dfs.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, các con đường: 1–2, 2–3, 3–4, 4–1, 1–3. Vòng tuần tra ngắn nhất có bao nhiêu con đường?
+    answer: "3"
+    verify: { input: "4 5\n1 2\n2 3\n3 4\n4 1\n1 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 15, M ≤ 30.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15", "--maxM", "30"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi vòng có một trạm số nhỏ nhất s. Quay lui từ s, chỉ đi vào các trạm lớn hơn s chưa đi qua."
+      - "Đang ở u, đã đi len ≥ 2 con đường và u kề s: được một vòng dài len + 1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quay lui mọi đường đi đơn: hàm mũ.
+
+  - id: moi-dinh
+    type: choice
+    title: BFS từ mọi trạm
+    prompt: |
+      BFS từ s, gặp cạnh (u, v) mà v đã thăm và v không phải cha của u. Điều gì đúng?
+    choices:
+      - "Có một vòng đi qua cạnh (u, v) dài không quá d[u] + d[v] + 1; nếu s nằm trên vòng ngắn nhất thì giá trị này đúng bằng độ dài của nó. Vậy BFS từ MỌI s rồi lấy min"
+      - "Luôn có vòng dài đúng d[u] + d[v] + 1 đi qua s, nên một lần BFS là đủ"
+      - "Không có vòng nào, vì BFS không đi lại đỉnh cũ"
+      - "Vòng dài d[u] − d[v] + 1 như cạnh ngược của DFS"
+    answer: 0
+    explain: "Hai đường từ s tới u và tới v có thể trùng nhau một đoạn đầu, nên vòng thật có thể ngắn hơn d[u] + d[v] + 1 — đó chỉ là cận trên. Khi s nằm trên vòng ngắn nhất, hai đường ấy không trùng nhau và cận trên chính xác. N ≤ 3000 nên N lần BFS (N·(N + M) ≈ 2,7·10⁷) là đủ nhanh; có thể dừng một lần BFS sớm khi 2·d[u] + 1 ≥ đáp án hiện tại."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 3000, M ≤ 6000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi s: d[] = -1, d[s] = 0, cha[s] = 0; BFS, đỉnh mới thì ghi cha."
+      - "Gặp v đã thăm mà v ≠ cha[u]: best = min(best, d[u] + d[v] + 1). Không cạnh nào như vậy (rừng) thì in -1."
+    solution:
+      file: full.cpp
+      text: |
+        BFS từ mọi đỉnh: O(N·(N + M)).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao cạnh ngược của DFS không cho vòng ngắn nhất? Hãy vẽ một đồ thị hình chữ θ (hai trạm nối bởi ba đường dài khác nhau) và thử.

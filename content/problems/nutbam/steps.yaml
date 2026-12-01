@@ -1,0 +1,97 @@
+id: nutbam
+title: Nút bấm thần kỳ
+summary: "Đồ thị trên các số 1..B, cạnh x → x + 1, 2x, 3x. Mọi lượt có chung đích B nên BFS NGƯỢC một lần từ B (y → y − 1, y/2, y/3 khi chia hết) cho đáp án của mọi A. O(B + Q). BFS xuôi từng lượt tốn O(Q·B); tham lam nhân sớm là sai."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: NUTBAM.INP, output: NUTBAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      12 4
+      5
+      1
+      12
+      11
+    out: |
+      2
+      3
+      0
+      1
+    note: "5 → 6 → 12. 1 → 2 → 4 → 12 (hoặc 1 → 2 → 6 → 12)."
+  - in: |
+      10 2
+      1
+      4
+    out: |
+      3
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      B = 20, màn hình bắt đầu bằng 3. Cần bấm ít nhất bao nhiêu lần?
+    answer: "3"
+    verify: { input: "20 1\n3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** B ≤ 1000, Q ≤ 100.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxB", "1000", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi số là một đỉnh, mỗi nút bấm là một cạnh. Các nút chỉ làm số tăng, nên bỏ qua mọi số vượt B."
+      - "Mỗi lượt BFS từ A tới khi gặp B."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS xuôi cho từng lượt: O(Q · B).
+
+  - id: nguoc
+    type: choice
+    title: BFS ngược từ đích
+    prompt: |
+      Q = 10⁵ lượt, B = 10⁶: BFS từng lượt quá chậm. Các lượt khác nhau ở số BẮT ĐẦU nhưng chung số ĐÍCH. Làm sao?
+    choices:
+      - "Đảo chiều mọi cạnh (y ← y − 1, y/2, y/3 khi chia hết) và BFS một lần từ B: khoảng cách tới x chính là số lần bấm ít nhất từ x tới B"
+      - "BFS xuôi một lần từ số 1"
+      - "Tham lam: nhân 3 nếu không vượt B, rồi nhân 2, rồi cộng 1"
+      - "Sắp xếp các A rồi BFS lần lượt"
+    answer: 0
+    explain: "Đường đi từ x tới B trên đồ thị xuôi là đường đi từ B tới x trên đồ thị ngược, cùng độ dài. Một lần BFS từ B trả lời mọi câu hỏi. Tham lam sai: 5 → 15 vượt 12, nên 5 → 10 → 11 → 12 (3 lần), nhưng 5 → 6 → 12 chỉ 2 lần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** B ≤ 10⁶, Q ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "d[B] = 0, hàng đợi bắt đầu từ B. Lấy y ra: thử x = y − 1 (nếu ≥ 1), y / 2 (nếu y chẵn), y / 3 (nếu y chia hết cho 3)."
+      - "Sau BFS, mỗi lượt chỉ in d[A]."
+    solution:
+      file: full.cpp
+      text: |
+        Một lần BFS ngược từ B: O(B + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở bài Quân mã về đích, ta BFS từ ô xuất phát chung; ở đây BFS ngược từ đích chung. Nếu mỗi lượt có cả số bắt đầu lẫn số đích riêng thì cách này còn dùng được không?

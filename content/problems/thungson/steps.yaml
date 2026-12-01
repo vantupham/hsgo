@@ -1,0 +1,108 @@
+id: thungson
+title: Thùng sơn
+summary: "Mỗi lần đổ: BFS từ (r, c) qua các ô cùng màu cũ, đổi màu. Đánh dấu đã thăm bằng mảng riêng (dấu = số thứ tự lần đổ): dùng màu ô làm dấu sẽ lặp mãi khi màu mới trùng màu cũ. Không đệ quy: vùng có thể có 10⁶ ô. O(Q·R·C)."
+topics: [do-thi]
+level: Nền tảng
+files: { input: THUNGSON.INP, output: THUNGSON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+      11222
+      13322
+      11122
+      44444
+      2
+      1 1 2
+      4 5 2
+    out: |
+      22222
+      23322
+      22222
+      22222
+    note: "Lần 1: vùng màu 1 (sáu ô bên trái) thành màu 2, nhập với vùng màu 2 bên phải. Lần 2: hàng cuối thành màu 2."
+  - in: |
+      2 3
+      555
+      505
+      1
+      1 1 5
+    out: |
+      555
+      505
+    note: "Đổ màu 5 vào vùng màu 5: bức tranh không đổi."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cungmau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bức tranh 3 × 3 dưới đây, đổ màu 0 vào ô (2, 2). Dòng thứ nhất của kết quả là gì?
+      ```
+      101
+      111
+      001
+      ```
+    answer: "000"
+    verify: { input: "3 3\n101\n111\n001\n1\n2 2 0\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi lần đổ: nhớ màu cũ cu = màu ô (r, c), rồi loang từ (r, c) qua các ô màu cu, đổi chúng thành k."
+      - "Cẩn thận khi k == cu: đừng dùng 'ô còn màu cu' làm dấu hiệu chưa thăm. Dùng một mảng đánh dấu riêng, hoặc bỏ qua lần đổ đó."
+    solution:
+      file: sub1.cpp
+      text: |
+        Loang đệ quy với mảng đánh dấu riêng — ổn khi vùng nhỏ.
+
+  - id: danh-dau
+    type: choice
+    title: Dấu "đã thăm"
+    prompt: |
+      Bạn Khoa loang như sau: ô kề còn màu cũ thì đổi sang màu mới rồi cho vào hàng đợi (coi màu mới là dấu đã thăm). Ví dụ 2 thì chương trình chạy mãi không dừng. Vì sao?
+    choices:
+      - "Màu mới trùng màu cũ nên ô vừa đổi vẫn mang màu cũ, bị cho vào hàng đợi lại mãi. Cần mảng đánh dấu riêng (hoặc bỏ qua khi k bằng màu cũ)"
+      - "Vì Khoa loang theo 4 hướng thay vì 8 hướng"
+      - "Vì hàng đợi phải thay bằng ngăn xếp"
+      - "Vì ô (1, 1) nằm ở góc"
+    answer: 0
+    explain: "Một BFS chỉ dừng khi mỗi ô vào hàng đợi hữu hạn lần — dấu 'đã thăm' phải chắc chắn đổi khi ô được thăm. Với 20 lần đổ, dùng số thứ tự lần đổ làm dấu (dau[u] = t) thì khỏi xoá mảng giữa các lần. Vùng có thể tới 10⁶ ô nên tránh đệ quy."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng dau có R·C phần tử, ban đầu 0. Lần đổ thứ t: đẩy (r, c), dau = t; lấy u ra thì tô màu k; ô kề màu cu và dau ≠ t thì dau = t, đẩy vào."
+      - "In bức tranh bằng cách gom các dòng vào một xâu rồi in một lần."
+    solution:
+      file: full.cpp
+      text: |
+        BFS mỗi lần đổ, đánh dấu bằng số thứ tự lần đổ: O(Q·R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trong các bài loang trước, bạn đã dùng gì làm dấu "đã thăm"? Khi nào được phép dùng chính dữ liệu của ô làm dấu, khi nào không?
