@@ -1,0 +1,91 @@
+id: phatuong
+title: Phá tường ít nhất
+summary: "Đường đi ngắn nhất trên lưới với trọng số 0 (ô trống) và 1 (ô tường): BFS 0-1 bằng deque — cạnh 0 đẩy vào đầu, cạnh 1 đẩy vào cuối; ô lấy ra mà khoảng cách đã cũ thì bỏ qua. O(R·C). BFS hàng đợi thường gán khoảng cách lần đầu thăm là sai."
+topics: [ngan-xep-hang-doi, do-thi]
+level: Nâng cao
+files: { input: PHATUONG.INP, output: PHATUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 3
+      ...
+      ##.
+    out: |
+      0
+    note: "Đi dọc hàng 1 rồi xuống: không phá bức tường nào. BFS thường có thể tới ô đích qua đường xuống thẳng (phá 2 bức) trước."
+  - in: |
+      3 3
+      .#.
+      ###
+      .#.
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bfsthuong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 1 × 4: `#..#`. Cần phá ít nhất bao nhiêu bức tường?
+    answer: "2"
+    verify: { input: "1 4\n#..#\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 30.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "30"]
+    time_limit_ms: 1000
+    hints:
+      - "d[ô] = số tường ít nhất để tới ô đó. Lặp: với mọi ô, d[ô] = min(d[ô], d[ô kề] + (ô là tường ? 1 : 0)), tới khi không còn gì thay đổi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thư giãn lặp: có thể cần tới cỡ R·C lượt quét.
+
+  - id: deque
+    type: choice
+    title: Trọng số 0 và 1
+    prompt: |
+      BFS thường đúng khi mọi bước đi đều tốn như nhau. Ở đây bước vào ô trống tốn 0, vào ô tường tốn 1. Sửa BFS thế nào?
+    choices:
+      - "Dùng deque: bước tốn 0 đẩy ô mới vào ĐẦU, bước tốn 1 đẩy vào CUỐI; cập nhật khi tìm được khoảng cách nhỏ hơn"
+      - "Giữ hàng đợi thường, chỉ cần cộng trọng số"
+      - "Dùng ngăn xếp thay hàng đợi"
+      - "Duyệt các ô tường trước"
+    answer: 0
+    explain: "Deque luôn chứa các ô có khoảng cách d hoặc d + 1, theo thứ tự không giảm — như hàng đợi ưu tiên của Dijkstra nhưng mỗi thao tác O(1). Một ô có thể được đẩy nhiều lần; khi lấy ra mà khoảng cách đã nhỏ hơn giá trị lúc đẩy thì bỏ qua. Dijkstra với hàng đợi ưu tiên cũng đúng, chậm hơn một chút."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1500.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đánh số ô u = r·C + c. d[0] = (ô đầu là tường ? 1 : 0); deque chứa (khoảng cách lúc đẩy, ô)."
+      - "Lấy đầu: nếu khoảng cách lúc đẩy ≠ d[u] thì bỏ qua. Với ô kề v, w = (v là tường): nếu d[u] + w < d[v] thì cập nhật, w = 0 đẩy đầu, w = 1 đẩy cuối."
+    solution:
+      file: full.cpp
+      text: |
+        BFS 0-1: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu phá tường tốn 1 nhưng đi một bước cũng tốn thêm 1 (tức trọng số 1 và 2), BFS 0-1 còn dùng được không? Bạn sẽ làm gì?

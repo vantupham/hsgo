@@ -1,0 +1,84 @@
+id: hautonhan
+title: Máy tính hậu tố
+summary: "Biểu thức Ba Lan ngược: số thì đẩy vào ngăn xếp; toán tử thì bật b (đỉnh) rồi a, đẩy a ∘ b. Toán hạng bật ra trước là toán hạng phải. Tính theo modulo, phép trừ cộng thêm MOD. O(số ký hiệu)."
+topics: [ngan-xep-hang-doi]
+level: Nền tảng
+files: { input: HAUTONHAN.INP, output: HAUTONHAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 1 2 + 4 * + 3 -
+    out: |
+      14
+    note: "5 + (1 + 2) × 4 − 3 = 14."
+  - in: |
+      3 4 -
+    out: |
+      1000000006
+    note: "3 − 4 = −1; số dư không âm khi chia cho 10⁹ + 7 là 10⁹ + 6."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thutu.cpp: { fail: [sub1, sub2] }
+  loi-am.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tính `2 3 4 * +`.
+    answer: "14"
+    verify: { input: "2 3 4 * +\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** không quá 1000 ký hiệu.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxT", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Tìm toán tử đầu tiên trong danh sách; hai ký hiệu ngay trước nó là hai số. Thay cả ba bằng kết quả, lặp lại."
+    solution:
+      file: sub1.cpp
+      text: |
+        Rút gọn dần: O(N²).
+
+  - id: ngan-xep
+    type: choice
+    title: Toán hạng nào trước?
+    prompt: |
+      Dùng ngăn xếp: gặp số thì đẩy vào. Gặp toán tử `-`, ta bật hai lần được x (lần đầu) rồi y (lần sau). Kết quả là gì?
+    choices: ["y − x", "x − y", "|x − y|", "x + y"]
+    answer: 0
+    explain: "Toán hạng trái được đẩy vào TRƯỚC nên nằm dưới, bật ra SAU: \"3 4 -\" đẩy 3 rồi 4; bật ra 4 rồi 3; kết quả 3 − 4. Với phép cộng, nhân thứ tự không quan trọng, nhưng với phép trừ thì có."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** tới 10⁶ ký hiệu.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc từng ký hiệu bằng scanf(\"%s\"). Ký hiệu dài 1 ký tự và là + - * thì là toán tử; ngược lại là số."
+      - "Bật b trước, a sau; đẩy (a ∘ b) mod MOD. Phép trừ: (a − b + MOD) % MOD."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp giá trị: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Máy tính bỏ túi dùng hai ngăn xếp để tính biểu thức trung tố có ngoặc. Bạn có thể dùng ý tưởng nào ở đó để chuyển biểu thức trung tố sang hậu tố?

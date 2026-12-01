@@ -1,0 +1,98 @@
+id: tienthu
+title: Thứ tự duyệt cây
+summary: "Kiểm tra dãy là thứ tự duyệt trước của cây nhị phân tìm kiếm: ngăn xếp giữ đường đi còn nhận con phải; gặp x thì bật các khoá nhỏ hơn x, cận dưới = khoá bật ra CUỐI CÙNG (x nằm trong cây con phải của nó); khoá nào nhỏ hơn cận dưới là sai. O(N)."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: TIENTHU.INP, output: TIENTHU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      5
+      5 2 1 3 6
+      5
+      5 2 6 1 7
+      4
+      1 2 3 4
+    out: |
+      YES
+      NO
+      YES
+    note: "Dãy 2: sau 6 (cây con phải của 5) không thể có 1 < 5."
+  - in: |
+      1
+      6
+      12 9 5 6 14 11
+    out: |
+      NO
+    note: "14 nằm trong cây con phải của 12, nên mọi khoá sau đó phải lớn hơn 12; 11 vi phạm."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-canduoi.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy `8 3 1 6 4 7 10 14 13` có phải là thứ tự duyệt trước của một cây nhị phân tìm kiếm không? (Ghi YES hoặc NO.)
+    answer: "YES"
+    verify: { input: "1\n9\n8 3 1 6 4 7 10 14 13\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mỗi dãy có N ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Nếu dãy là thứ tự duyệt trước thì cây đó chính là cây tạo ra khi chèn lần lượt các khoá theo thứ tự của dãy."
+      - "Chèn từng khoá (đi từ gốc xuống), rồi duyệt trước cây vừa dựng (dùng ngăn xếp) và so với dãy."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dựng cây bằng chèn: O(N²) khi cây cao.
+
+  - id: can-duoi
+    type: choice
+    title: Cận dưới
+    prompt: |
+      Đi theo dãy và giữ ngăn xếp các khoá trên đường từ gốc xuống. Gặp khoá x lớn hơn đỉnh, ta bật các khoá nhỏ hơn x. Vì sao cận dưới mới là khoá bật ra CUỐI CÙNG (lớn nhất trong số bị bật)?
+    choices:
+      - "x là con phải của khoá đó (nằm trong cây con phải của nó), nên mọi khoá về sau phải lớn hơn nó; cận này chặt hơn các khoá bật ra trước"
+      - "Vì khoá bật ra cuối cùng là nhỏ nhất"
+      - "Vì khoá bật ra đầu tiên đã ra khỏi cây"
+      - "Cận dưới không cần thiết"
+    answer: 0
+    explain: "Các khoá bị bật là tổ tiên mà ta đã \"đi qua\" bên trái; x được gắn làm con phải của tổ tiên lớn nhất còn nhỏ hơn x — khoá bật ra cuối. Từ đây mọi khoá phải > khoá đó. Lấy khoá bật ra đầu tiên (nhỏ hơn) làm cận thì quá lỏng: ví dụ 2 lọt lưới."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** tổng N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "duoi = âm vô cùng. Với mỗi x: nếu x < duoi thì NO. Trong khi đỉnh < x: duoi = đỉnh, bật. Đẩy x."
+      - "Đọc hết dãy kể cả khi đã biết NO (để đọc đúng dãy tiếp theo)."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp + cận dưới: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Với dãy hợp lệ, làm sao in ra thứ tự duyệt SAU (trái, phải, gốc) của cây mà không dựng cây?

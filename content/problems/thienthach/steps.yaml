@@ -1,0 +1,89 @@
+id: thienthach
+title: Va chạm thiên thạch
+summary: "Ngăn xếp các thiên thạch còn lại: thiên thạch bay trái mới tới đâm lần lượt các thiên thạch bay phải ở đỉnh — đỉnh nhỏ hơn thì vỡ (bật, đâm tiếp), bằng thì cả hai vỡ, lớn hơn thì nó vỡ. O(N)."
+topics: [ngan-xep-hang-doi, mo-phong]
+level: Chuẩn HSG
+files: { input: THIENTHACH.INP, output: THIENTHACH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      5 10 -5 -12 3
+    out: |
+      -12 3
+    note: "10 đâm −5: −5 vỡ. −12 đâm 10 rồi đâm 5: cả hai vỡ. 3 bay phải, không gặp ai."
+  - in: |
+      4
+      8 -8 3 -2
+    out: |
+      3
+    note: "8 và −8 bằng nhau: cả hai vỡ."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Thiên thạch `-2 -1 1 2`. In ra gì?
+    answer: "-2 -1 1 2"
+    verify: { input: "4\n-2 -1 1 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lặp: tìm cặp kề nhau (bay phải, bay trái) đầu tiên, cho va chạm (xoá một hoặc cả hai), tới khi không còn cặp nào."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng: O(N²).
+
+  - id: ai-dam-ai
+    type: choice
+    title: Ai đâm vào ai?
+    prompt: |
+      Đi từ trái sang phải, giữ các thiên thạch còn sống. Thiên thạch mới bay TRÁI. Nó có thể va chạm với những thiên thạch nào?
+    choices:
+      - "Chỉ với các thiên thạch bay PHẢI ở cuối danh sách, lần lượt từ gần tới xa — đúng là đỉnh ngăn xếp"
+      - "Với mọi thiên thạch trong danh sách"
+      - "Không với ai cả"
+      - "Chỉ với thiên thạch đầu danh sách"
+    answer: 0
+    explain: "Thiên thạch bay trái gặp thiên thạch gần nhất bên trái nó trước. Nếu đó là thiên thạch bay trái thì cả hai bay cùng chiều, không bao giờ gặp nhau nữa. Thiên thạch bay phải mới tới không đâm ai (nó bay ra xa). Mỗi thiên thạch vào/ra ngăn xếp tối đa một lần: O(N)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với x < 0: trong khi x còn sống và đỉnh > 0: đỉnh < |x| thì bật; đỉnh = |x| thì bật và x vỡ; đỉnh > |x| thì x vỡ."
+      - "x còn sống thì đẩy vào. Ngăn xếp rỗng thì in TRONG."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Kết quả cuối cùng luôn có dạng "một số thiên thạch bay trái rồi một số thiên thạch bay phải". Vì sao?

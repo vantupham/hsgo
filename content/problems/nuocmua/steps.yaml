@@ -1,0 +1,89 @@
+id: nuocmua
+title: Nước đọng sau mưa
+summary: "Nước trên cột i dâng tới min(cột cao nhất bên trái, cột cao nhất bên phải), tính cả cột i: lượng nước = min(traiMax, phaiMax) − h[i]. Hai mảng max tiền tố/hậu tố (hoặc ngăn xếp đơn điệu): O(N)."
+topics: [ngan-xep-hang-doi, tien-to]
+level: Nền tảng
+files: { input: NUOCMUA.INP, output: NUOCMUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      12
+      0 1 0 2 1 0 1 3 2 1 2 1
+    out: |
+      6
+  - in: |
+      4
+      3 0 0 1
+    out: |
+      2
+    note: "Nước chỉ dâng tới độ cao 1 vì bên phải chỉ có cột cao 1; phần cao hơn tràn ra."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motphia.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các cột cao `2 0 4 0 3`. Tổng thể tích nước đọng là bao nhiêu?
+    answer: "5"
+    verify: { input: "5\n2 0 4 0 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi cột i: l = max(h[0..i]), r = max(h[i..N−1]); nước trên cột i là min(l, r) − h[i]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quét hai phía cho mỗi cột: O(N²).
+
+  - id: hai-phia
+    type: choice
+    title: Mực nước trên một cột
+    prompt: |
+      Vì sao mực nước trên cột i bằng min(cao nhất bên trái, cao nhất bên phải), chứ không chỉ cao nhất bên trái?
+    choices:
+      - "Nước cao hơn bờ thấp hơn trong hai bờ sẽ tràn ra phía đó"
+      - "Vì nước luôn chảy sang phải"
+      - "Vì cột cao nhất luôn ở bên phải"
+      - "Chỉ cần cao nhất bên trái là đủ"
+    answer: 0
+    explain: "Hai bờ chặn nước là cột cao nhất ở mỗi phía; nước chỉ dâng tới bờ thấp hơn. Tính sẵn phaiMax[i] từ phải sang, rồi đi từ trái sang với traiMax chạy: tổng min(traiMax, phaiMax[i]) − h[i]. Cách khác dùng ngăn xếp đơn điệu giảm: gặp cột cao hơn đỉnh thì lấp nước cho \"hố\" vừa bị kẹp."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng phai[i] = max(h[i], phai[i + 1]). Rồi trai chạy từ trái sang; cộng min(trai, phai[i]) − h[i]."
+      - "Tổng tới 10¹⁵: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Max tiền tố, hậu tố: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hãy thử viết lời giải bằng ngăn xếp đơn điệu: khi gặp cột cao hơn đỉnh, lượng nước của "hố" vừa bị kẹp tính thế nào?

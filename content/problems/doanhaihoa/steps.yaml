@@ -1,0 +1,88 @@
+id: doanhaihoa
+title: Nhóm hát hài hoà
+summary: "Điều kiện max ≤ 2·min đơn điệu theo độ dài đoạn nên dùng hai con trỏ; max, min của cửa sổ co giãn [l, r] giữ bằng hai deque đơn điệu, bỏ đầu deque khi chỉ số < l. Mỗi r cộng r − l + 1. O(N)."
+topics: [ngan-xep-hang-doi, tien-to]
+level: Chuẩn HSG
+files: { input: DOANHAIHOA.INP, output: DOANHAIHOA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 6 4 9 5
+    out: |
+      9
+    note: "Nhóm (3 6) hài hoà vì 6 = 2 · 3. Nhóm (3 6 4 9) không, vì 9 > 2 · 3."
+  - in: |
+      4
+      2 4 4 2
+    out: |
+      10
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chat.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Âm lượng `1 3 2`. Có bao nhiêu nhóm hài hoà?
+    answer: "4"
+    verify: { input: "3\n1 3 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định đầu trái, kéo đầu phải với max, min chạy. Khi max > 2·min thì dừng — kéo thêm không làm điều kiện đúng lại."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt có dừng sớm: vẫn O(N²) khi hầu hết các nhóm đều hài hoà.
+
+  - id: hai-con-tro
+    type: choice
+    title: Đầu trái chỉ tiến
+    prompt: |
+      Gọi l(r) là đầu trái nhỏ nhất sao cho nhóm [l(r), r] hài hoà. Khi r tăng, l(r) thay đổi thế nào?
+    choices:
+      - "Không giảm: nếu [l, r + 1] hài hoà thì [l, r] cũng hài hoà, nên l(r + 1) ≥ l(r)"
+      - "Không tăng"
+      - "Có thể tăng hoặc giảm bất kỳ"
+      - "Luôn bằng r"
+    answer: 0
+    explain: "Nhóm con của một nhóm hài hoà cũng hài hoà (max không lớn hơn, min không nhỏ hơn). Nên l chỉ tiến: hai con trỏ. Mỗi lần cần max và min của [l, r] — dùng hai deque như bài Biên độ nhiệt theo khung, nhưng bỏ đầu deque theo l thay vì theo độ dài cố định."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Thêm r vào hai deque (max giảm dần, min tăng dần). Trong khi a[đầu max] > 2·a[đầu min]: l++, bỏ đầu deque nào có chỉ số < l."
+      - "Cộng r − l + 1. 2·a tới 2·10⁹: long long. Số nhóm tới 5·10¹¹."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ + hai deque: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Giai đoạn ổn định (max − min ≤ K) ở chủ đề Chia để trị dùng chia để trị O(N log N). Lời giải hai con trỏ + deque của bài này dùng được cho bài đó không?

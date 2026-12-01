@@ -1,0 +1,24 @@
+// LỜI GIẢI SAI: dùng điều kiện ngặt max < 2·min — bỏ sót các đoạn có max đúng bằng 2·min.
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+int main() {
+    freopen("DOANHAIHOA.INP", "r", stdin);
+    freopen("DOANHAIHOA.OUT", "w", stdout);
+    int n; scanf("%d", &n);
+    vector<ll> a(n);
+    for (auto& x : a) scanf("%lld", &x);
+    deque<int> mx, mn; int l = 0; ll kq = 0;
+    for (int r = 0; r < n; r++) {
+        while (!mx.empty() && a[mx.back()] <= a[r]) mx.pop_back();
+        while (!mn.empty() && a[mn.back()] >= a[r]) mn.pop_back();
+        mx.push_back(r); mn.push_back(r);
+        while (a[mx.front()] >= 2 * a[mn.front()]) {
+            l++;
+            if (mx.front() < l) mx.pop_front();
+            if (mn.front() < l) mn.pop_front();
+        }
+        kq += r - l + 1;
+    }
+    printf("%lld\n", kq);
+}
