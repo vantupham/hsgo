@@ -1,0 +1,102 @@
+id: hokin
+title: Hồ nước kín
+summary: "Loang từ biên vào: BFS từ mọi ô nước ở biên để đánh dấu các vùng thông ra biển; các vùng nước còn lại đều là hồ kín, loang tiếp để đếm và cộng diện tích. O(R·C). Chỉ xét ô bắt đầu loang có ở biên không là sai."
+topics: [do-thi]
+level: Nền tảng
+files: { input: HOKIN.INP, output: HOKIN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      ######
+      #..#.#
+      ####.#
+      #.##.#
+      #.####
+    out: |
+      2 5
+    note: "Hai hồ kín rộng 2 và 3 ô. Vùng ở cột 2, hàng 4–5 chạm biên dưới nên thông ra biển, dù ô đầu tiên của nó (hàng 4) nằm bên trong."
+  - in: |
+      3 3
+      ...
+      .#.
+      ...
+    out: |
+      0 0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-odau.cpp: { fail: [sub1, sub2] }
+  loi-tatca.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Ghi hai số cần in cho lưới dưới đây, cách nhau một dấu cách.
+      ```
+      ####
+      #..#
+      #.##
+      ####
+      ```
+    answer: "1 3"
+    verify: { input: "4 4\n####\n#..#\n#.##\n####\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Gán nhãn các vùng nước như bài Đếm hòn đảo (lan nhãn nhỏ nhất hoặc loang)."
+      - "Một nhãn là hồ kín nếu KHÔNG ô nào mang nhãn đó nằm ở biên. Đánh dấu bien[nhãn] khi gặp ô nước ở biên."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lan nhãn rồi loại các nhãn chạm biên.
+
+  - id: tu-bien
+    type: choice
+    title: Loang từ biên
+    prompt: |
+      Cách nào xác định đúng và gọn các vùng thông ra biển?
+    choices:
+      - "BFS một lần từ TẤT CẢ các ô nước ở biên; ô nào được loang tới là thông ra biển, phần nước còn lại là các hồ kín"
+      - "Loang từng vùng, vùng nào có ô bắt đầu loang nằm ở biên thì thông ra biển"
+      - "Ô nước nào có một ô kề là đất thì thuộc hồ kín"
+      - "Đếm các vùng nước rồi trừ đi số ô nước ở biên"
+    answer: 0
+    explain: "Ô bắt đầu loang là ô đầu tiên theo thứ tự hàng — nó có thể nằm bên trong trong khi vùng lại chạm biên ở chỗ khác (như ví dụ 1). Loang từ biên trước (BFS nhiều nguồn) đánh dấu hết mọi ô thông ra biển; sau đó vùng nào chưa đánh dấu chắc chắn là hồ kín. Cách khác: khi loang một vùng, ghi nhận nếu GẶP bất kỳ ô biên nào."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Bước 1: đẩy mọi ô nước ở biên vào hàng đợi (đánh dấu), BFS qua các ô nước."
+      - "Bước 2: duyệt cả lưới, gặp ô nước chưa đánh dấu thì tăng số hồ và BFS từ đó, cộng số ô đã loang vào tổng diện tích (dùng long long)."
+    solution:
+      file: full.cpp
+      text: |
+        Loang từ biên rồi loang các hồ còn lại: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Muốn "lấp hồ" — đổi mọi ô của hồ kín thành đất — bạn sửa lời giải thế nào? Bài này giống bài Đếm hòn đảo ở đâu, khác ở đâu?

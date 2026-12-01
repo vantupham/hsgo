@@ -1,0 +1,97 @@
+id: hocphan
+title: Môn học tiên quyết
+summary: "Học kỳ của môn b = 1 + max học kỳ các môn tiên quyết = đường đi DÀI nhất tới b. Sắp xếp tô-pô bằng Kahn (bậc vào): khi một môn có bậc vào về 0 thì học kỳ của nó đã chốt; còn môn chưa được xử lý nghĩa là có chu trình (-1). O(N + M). BFS cho đường ngắn nhất nên sai."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: HOCPHAN.INP, output: HOCPHAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 5
+      1 2
+      2 3
+      1 3
+      4 3
+      3 5
+    out: |
+      4
+    note: "Học kỳ 1: môn 1, 4; học kỳ 2: môn 2; học kỳ 3: môn 3 (phải chờ môn 2); học kỳ 4: môn 5."
+  - in: |
+      4 3
+      1 2
+      2 3
+      3 2
+    out: |
+      -1
+    note: "Môn 2 và môn 3 là tiên quyết của nhau."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bfs.cpp: { fail: [sub1, sub2] }
+  loi-khongvong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, các điều kiện: 1 → 2, 3 → 4, 1 → 4. Cần ít nhất bao nhiêu học kỳ?
+    answer: "2"
+    verify: { input: "4 3\n1 2\n3 4\n1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "hk[i] = học kỳ sớm nhất của môn i, ban đầu 1. Lặp: với mọi điều kiện a → b, hk[b] = max(hk[b], hk[a] + 1), tới khi không còn gì thay đổi."
+      - "Không có mâu thuẫn thì học kỳ không vượt N, nên sau tối đa N lượt sẽ dừng. Lượt thứ N + 1 vẫn còn thay đổi → có vòng tiên quyết → -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thư giãn lặp: O(N · M).
+
+  - id: dai-nhat
+    type: choice
+    title: Ngắn nhất hay dài nhất?
+    prompt: |
+      Bạn Hùng chạy BFS từ các môn không có môn tiên quyết và lấy học kỳ = 1 + khoảng cách BFS. Ví dụ 1 cho ra 3 thay vì 4. Vì sao?
+    choices:
+      - "Môn b phải chờ môn tiên quyết học MUỘN nhất, nên cần đường đi DÀI nhất tới b; BFS cho đường NGẮN nhất (môn 3 được gặp qua 1 → 3 trước 1 → 2 → 3)"
+      - "BFS phải bắt đầu từ môn N"
+      - "Cần dùng DFS đệ quy thay cho BFS"
+      - "Phải sắp xếp các điều kiện trước khi BFS"
+    answer: 0
+    explain: "Sửa: chỉ xử lý môn b khi MỌI môn tiên quyết của nó đã xử lý xong — đếm bậc vào (số môn tiên quyết còn chưa xử lý), giảm dần; về 0 thì đẩy b vào hàng đợi, lúc đó hk[b] = 1 + max đã đúng. Đó là thuật toán Kahn. Môn nằm trên vòng không bao giờ có bậc vào về 0, nên số môn đã xử lý < N nghĩa là -1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Danh sách kề có hướng ke[a] chứa b; vao[b] = số điều kiện trỏ vào b (tính cả lặp lại). Đẩy mọi môn có vao = 0 vào hàng đợi, hk = 1."
+      - "Lấy u ra: với mỗi v trong ke[u], hk[v] = max(hk[v], hk[u] + 1), giảm vao[v], về 0 thì đẩy v. Cuối cùng nếu số môn đã lấy ra < N thì in -1, ngược lại in max hk."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp tô-pô Kahn: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi học kỳ chỉ được học tối đa K môn, cách tính "1 + max học kỳ các môn tiên quyết" còn đúng không? Hãy thử tìm một ví dụ nhỏ.

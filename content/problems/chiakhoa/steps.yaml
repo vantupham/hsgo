@@ -1,0 +1,92 @@
+id: chiakhoa
+title: Chìa khoá và cửa
+summary: "Một ô có thể phải đi qua nhiều lần (chưa có chìa, rồi cầm chìa quay lại), nên trạng thái là (ô, tập chìa đang có) — mặt nạ 4 bit, R·C·16 trạng thái. BFS trên trạng thái: vào ô chìa thì bật bit, vào cửa chỉ khi có bit. Đánh dấu đã thăm theo ô, hoặc giữ tập chìa trong một biến chung cho cả BFS, đều sai."
+topics: [do-thi]
+level: Nâng cao
+files: { input: CHIAKHOA.INP, output: CHIAKHOA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 7
+      .a#S.AE
+      ..#.###
+      .......
+    out: |
+      15
+    note: "Đi vòng xuống dưới lấy chìa a (6 bước), quay lại S (6 bước), rồi qua cửa A tới E (3 bước)."
+  - in: |
+      2 4
+      S.A.
+      ###E
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thammotlan.cpp: { fail: [sub2] }
+  loi-chungkhoa.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 1 × 6: `E.AS.a`. Cần ít nhất bao nhiêu bước?
+    answer: "7"
+    verify: { input: "1 6\nE.AS.a\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** không có cửa.
+    samples: []
+    tests: { group: 1, count: 8 }
+    validator_args: ["--nodoor"]
+    time_limit_ms: 1000
+    hints:
+      - "Không có cửa thì chìa khoá chẳng để làm gì: ô chìa cũng như ô trống. Đây là bài Lối thoát hiểm — BFS từ S."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS thường trên các ô.
+
+  - id: trang-thai
+    type: choice
+    title: Đi lại ô cũ
+    prompt: |
+      Ở ví dụ 1, đường đi tốt nhất đi qua ô S hai lần (lần đầu chưa có chìa, lần sau đã có). BFS thường đánh dấu mỗi ô một lần nên bỏ sót đường này. Sửa thế nào?
+    choices:
+      - "Trạng thái là (ô, tập chìa đang có): cùng một ô nhưng tập chìa khác nhau là hai đỉnh khác nhau. Tập chìa là mặt nạ 4 bit, nên có R·C·16 trạng thái"
+      - "Cho phép mỗi ô được thăm tối đa 2 lần"
+      - "Giữ một biến chung 'các chìa đã nhặt được', ai nhặt chìa thì cả BFS đều có"
+      - "Chạy BFS từ S tới từng chìa rồi cộng lại"
+    answer: 0
+    explain: "Bạn đứng ở cùng một ô nhưng cầm chìa khác nhau thì 'tương lai' khác nhau, nên đó là hai trạng thái khác nhau. Biến chung sai vì chìa do một nhánh BFS nhặt được không thuộc về nhánh khác — nhánh ấy chưa hề đi qua ô chìa. Thăm tối đa 2 lần không đủ khi có nhiều loại chìa; cộng khoảng cách tới từng chìa cần cả thứ tự đi."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 200, có thể có chìa và cửa.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mã hoá trạng thái st = ô · 16 + mặt nạ, ô = r·C + c. Mảng d có R·C·16 phần tử, -1 là chưa thăm. Bắt đầu từ (S, 0)."
+      - "Bước sang ô kề có ký tự ch: tường thì bỏ; cửa 'A'..'D' mà mặt nạ thiếu bit (ch − 'A') thì bỏ; chìa 'a'..'d' thì mặt nạ mới |= 1 << (ch − 'a'). Lấy ra trạng thái ở ô E thì in khoảng cách."
+    solution:
+      file: full.cpp
+      text: |
+        BFS trên (ô, mặt nạ chìa): O(R·C·16).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi chìa chỉ mở được một cửa rồi mất (dùng một lần), trạng thái phải lưu thêm gì? Số trạng thái tăng thế nào?

@@ -1,0 +1,93 @@
+id: muiten
+title: Mũi tên chỉ đường
+summary: "Đồ thị hàm trên lưới (thêm đỉnh 'bên ngoài'): đi theo mũi tên với ba trạng thái chưa xét / đang trên đường đi / đã biết kết quả. Ra ngoài hoặc gặp ô đã biết thì cả đường đi nhận kết quả đó; gặp ô đang trên đường đi là khép một vòng mới. O(R·C), không đệ quy."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: MUITEN.INP, output: MUITEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      LRRD
+      ULDL
+      RRUL
+    out: |
+      3 2
+    note: "Thoát được từ ô (1, 1), (2, 1), (2, 2). Hai ô (2, 3) và (3, 3) chỉ vào nhau tạo thành vòng; các ô còn lại đều lăn vào vòng đó."
+  - in: |
+      2 2
+      RD
+      UL
+    out: |
+      0 4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-haitrangthai.cpp: { fail: [sub1, sub2] }
+  loi-dequy.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 1 × 5: `RRLLR`. Ghi hai số cần in, cách nhau một dấu cách.
+    answer: "1 2"
+    verify: { input: "1 5\nRRLLR\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm f(u) trả ô kế tiếp theo mũi tên của ô u (đánh số u = r·C + c), hoặc -1 nếu ra ngoài."
+      - "Với mỗi ô s, cho bi lăn tối đa R·C bước: ra ngoài thì đếm vào số ô thoát; quay lại đúng s thì s nằm trên vòng. Sau R·C bước mà chưa ra ngoài thì chắc chắn bi lăn mãi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thả bi từng ô: O((R·C)²).
+
+  - id: ba-trang-thai
+    type: choice
+    title: Ba trạng thái
+    prompt: |
+      Đi từ ô s theo mũi tên và gặp một ô u **đã thăm**. Vì sao phải phân biệt u "đang nằm trên đường đi hiện tại" với u "đã xong từ trước"?
+    choices:
+      - "Nếu u đang trên đường đi hiện tại thì ta vừa khép một vòng MỚI (các ô từ u tới cuối đường là vòng); nếu u đã xong từ trước thì đường đi hiện tại chỉ chảy vào u và có cùng kết quả với u (có thể là thoát được)"
+      - "Không cần phân biệt: gặp ô đã thăm nghĩa là có vòng"
+      - "Để biết ô u nằm ở biên hay không"
+      - "Để đếm số bước bi đã lăn"
+    answer: 0
+    explain: "Ví dụ 1: đi từ ô (2, 2) gặp ô (2, 1) đã thăm — nhưng (2, 1) thuộc đường đi cũ đã thoát ra ngoài, nên (2, 2) cũng thoát. Gộp hai trạng thái sẽ coi nhầm là vòng (hoặc bỏ sót). Không nên viết đệ quy: đường đi có thể dài 10⁶ ô."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "tt[u]: 0 chưa xét, 1 đang trên đường đi, 2 đã xong (kèm thoat[u]). Từ s chưa xét: đi theo f, đặt tt = 1 và ghi vào path (kèm vị trí vt[u]), tới khi ra ngoài hoặc gặp ô có tt ≠ 0."
+      - "Ra ngoài → cả path thoát. Gặp ô tt = 2 → cả path có kết quả như ô đó. Gặp ô u có tt = 1 → path[vt[u]..cuối] là vòng mới (cộng độ dài vào số ô trên vòng), cả path không thoát. Cuối cùng đặt tt = 2 cho cả path."
+    solution:
+      file: full.cpp
+      text: |
+        Đồ thị hàm, ba trạng thái, không đệ quy: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này và bài Tin đồn giống nhau ở đâu? "Thoát ra ngoài" có thể xem là một vòng đặc biệt như thế nào?

@@ -1,0 +1,95 @@
+id: chayrung
+title: Cháy rừng
+summary: "BFS nhiều nguồn: đẩy mọi ô đang cháy vào hàng đợi với khoảng cách 0 rồi BFS như thường; thời điểm một cây bắt lửa là khoảng cách tới đám cháy gần nhất. O(R·C). BFS riêng từng đám cháy thì nhân thêm số đám cháy."
+topics: [do-thi]
+level: Nền tảng
+files: { input: CHAYRUNG.INP, output: CHAYRUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+      T.TTF
+      TT.TT
+      F..T.
+      TTTT.
+    out: |
+      4 0
+    note: "Phút bắt lửa của từng ô (0 là ô cháy từ đầu, dấu chấm là đất trống): hàng 1: 2 . 2 1 0; hàng 2: 1 2 . 2 1; hàng 3: 0 . . 3 .; hàng 4: 1 2 3 4 . — cây ở hàng 4, cột 4 cháy cuối cùng, ở phút 4."
+  - in: |
+      3 4
+      T.F.
+      ..TT
+      TT.T
+    out: |
+      3 3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tungnguon.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motnguon.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 1 × 7: `TTFTTTF`. Ghi hai số cần in, cách nhau một dấu cách.
+    answer: "2 0"
+    verify: { input: "1 7\nTTFTTTF\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Mô phỏng từng phút: tìm mọi cây kề một ô đang cháy, ghi vào danh sách, rồi mới đốt cả danh sách (đốt ngay sẽ làm lửa lan quá một ô trong một phút)."
+      - "Dừng khi một phút không có cây nào bắt lửa. Số phút đã mô phỏng là đáp án thứ nhất; đếm các ô T còn lại là đáp án thứ hai."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng phút: O(R·C) mỗi phút.
+
+  - id: nhieu-nguon
+    type: choice
+    title: Nhiều đám cháy cùng lúc
+    prompt: |
+      Cây bắt lửa ở phút thứ d, với d là khoảng cách (đi qua các ô cây) tới đám cháy **gần nhất**. Tính d cho mọi cây thế nào cho nhanh?
+    choices:
+      - "Đẩy tất cả các ô F vào hàng đợi với d = 0 ngay từ đầu rồi BFS một lần"
+      - "BFS riêng từ từng ô F rồi lấy min"
+      - "BFS từ ô F đầu tiên, các ô F khác coi như cây"
+      - "Lấy khoảng cách Manhattan tới ô F gần nhất"
+    answer: 0
+    explain: "Hãy tưởng tượng một ô ảo nối tới mọi ô F: BFS từ ô ảo đó chính là BFS nhiều nguồn. Hàng đợi vẫn đi theo từng lớp 0, 1, 2, … nên cây nào được gặp trước là gần đám cháy nào đó nhất. BFS riêng từng nguồn cũng đúng nhưng chậm gấp số đám cháy lần; khoảng cách Manhattan sai vì đất trống chặn lửa."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "d[u] = -1 là chưa cháy. Trước khi BFS, duyệt cả lưới: ô F nào cũng có d = 0 và được đẩy vào hàng đợi."
+      - "BFS chỉ đi vào ô T. Đáp án = max d trên các ô đã lấy ra (0 nếu không có cây nào cháy) và số ô T có d = -1."
+    solution:
+      file: full.cpp
+      text: |
+        BFS nhiều nguồn: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề hỏi "mỗi cây bị đám cháy NÀO lan tới", bạn cần lưu thêm gì trong BFS nhiều nguồn?

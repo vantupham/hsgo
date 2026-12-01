@@ -1,0 +1,108 @@
+id: quanma
+title: Quân mã về đích
+summary: "Mọi câu hỏi có chung ô xuất phát: BFS MỘT lần từ ô đó (8 nước đi của quân mã) lấy khoảng cách tới mọi ô, rồi trả lời mỗi câu hỏi trong O(1). O(N² + Q). BFS lại cho từng câu hỏi thì nhân thêm Q."
+topics: [do-thi]
+level: Nền tảng
+files: { input: QUANMA.INP, output: QUANMA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4 1 1
+      .....
+      .#...
+      .....
+      ...#.
+      .....
+      3 2
+      1 1
+      4 4
+      5 5
+    out: |
+      1
+      0
+      -1
+      4
+    note: "Ô (4, 4) bị cấm nên không tới được. Ô xuất phát cần 0 nước."
+  - in: |
+      3 3 2 2
+      ...
+      ...
+      ...
+      1 1
+      2 2
+      3 2
+    out: |
+      -1
+      0
+      -1
+    note: "Từ ô giữa bàn cờ 3 × 3, mọi nước nhảy đều ra ngoài bàn cờ."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thieunuoc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bàn cờ 4 × 4 không có ô cấm, quân mã ở ô (1, 1). Cần ít nhất bao nhiêu nước để tới ô (4, 4)?
+    answer: "2"
+    verify: { input: "4 1 1 1\n....\n....\n....\n....\n4 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 50, Q ≤ 100.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50", "--maxQ", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Tám nước đi: dx = {1, 1, -1, -1, 2, 2, -2, -2}, dy = {2, -2, 2, -2, 1, -1, 1, -1}. Mỗi câu hỏi chạy một lần BFS từ ô xuất phát."
+      - "Ô đích bị cấm thì BFS không bao giờ tới, kết quả tự nhiên là -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS riêng cho từng câu hỏi: O(Q · N²).
+
+  - id: mot-lan
+    type: choice
+    title: Một lần BFS cho mọi câu hỏi
+    prompt: |
+      Q = 10⁵ câu hỏi, mỗi lần BFS trên bàn 10⁶ ô. Làm sao cho nhanh?
+    choices:
+      - "Các câu hỏi chung ô xuất phát, nên BFS một lần lấy khoảng cách tới MỌI ô, lưu vào mảng, rồi mỗi câu hỏi chỉ việc tra mảng"
+      - "Dừng BFS sớm khi gặp ô đích là đủ nhanh"
+      - "Dùng công thức tính số nước của quân mã"
+      - "Sắp xếp các câu hỏi theo khoảng cách"
+    answer: 0
+    explain: "BFS từ một ô cho khoảng cách tới tất cả các ô cùng lúc: O(N²) một lần, rồi O(1) mỗi câu hỏi. Dừng sớm không giúp khi ô đích ở xa hoặc không tới được. Công thức không dùng được vì có ô cấm."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 1000, Q ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đánh số ô u = (hàng − 1)·N + (cột − 1); mảng d có N² phần tử, -1 là chưa tới."
+      - "BFS đủ một lần trước khi đọc câu hỏi; sau đó in d của ô đích. Q dòng kết quả nên gom vào một xâu rồi in một lần (hoặc dùng printf)."
+    solution:
+      file: full.cpp
+      text: |
+        BFS một lần, tra mảng: O(N² + Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi câu hỏi cho cả ô xuất phát lẫn ô đích (khác nhau giữa các câu hỏi), cách "BFS một lần" còn dùng được không? Nếu chỉ có ô ĐÍCH là cố định thì sao?
