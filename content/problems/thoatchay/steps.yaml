@@ -1,0 +1,95 @@
+id: thoatchay
+title: Thoát khỏi đám cháy
+summary: "Hai lần BFS: BFS nhiều nguồn cho lua[v] = phút lửa tới ô v; rồi BFS người, chỉ bước vào v ở phút t khi t < lua[v] (cùng phút là cháy). Đứng ở ô biên phút t thì thoát ở phút t + 1. O(R·C)."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: THOATCHAY.INP, output: THOATCHAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      ......
+      #..F#.
+      #.P.#.
+      ......
+      #.#...
+    out: |
+      4
+    note: "Đi xuống (4, 3), sang (4, 2), (4, 1) rồi ra ngoài ở phút 4. Đi lên ô (2, 3) là không được: lửa lan tới ô đó đúng phút 1, cùng lúc với bạn."
+  - in: |
+      3 5
+      #####
+      #.P..
+      #F###
+    out: |
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 1 × 3: `FP.`. Cần ít nhất bao nhiêu phút để thoát?
+    answer: "1"
+    verify: { input: "1 3\nFP.\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Mô phỏng từng phút: giữ tập các ô bạn có thể đang đứng. Mỗi phút mở rộng tập sang ô kề, cho lửa lan, rồi bỏ khỏi tập các ô vừa cháy."
+      - "Có ô trong tập nằm ở biên thì phút sau thoát. Tập rỗng, hoặc một phút trôi qua mà không có gì thay đổi, thì in -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng phút: O(R·C) mỗi phút.
+
+  - id: hai-bfs
+    type: choice
+    title: Tính trước lửa
+    prompt: |
+      Lửa lan không phụ thuộc bạn đi đâu. Tận dụng điều đó thế nào?
+    choices:
+      - "BFS nhiều nguồn từ các ô F để biết lua[v] — phút lửa tới ô v; rồi BFS bạn từ P, chỉ bước vào v ở phút t nếu t < lua[v]"
+      - "BFS bạn trước, rồi kiểm tra lửa ở ô biên cuối cùng"
+      - "Chỉ cần so khoảng cách từ P và từ F tới ô biên gần nhất"
+      - "Coi các ô F như tường rồi BFS bạn"
+    answer: 0
+    explain: "Lửa lan theo đúng cách bạn đi (sang ô kề không phải tường), nên nếu bạn tới ô v trước lửa thì các ô trước đó trên đường cũng tới trước lửa. Điều kiện phải là < (ngặt): cùng phút thì bạn bị cháy — ở ví dụ 1, ô (2, 3) có lua = 1 nên không bước vào ở phút 1 được. Ô biên đến được ở phút t thì đáp án t + 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "lua[v] = vô cùng ban đầu; đẩy mọi ô F với lua = 0, BFS qua các ô không phải tường."
+      - "BFS người: d[P] = 0; lấy u ra, nếu u ở biên thì in d[u] + 1; ô kề v không phải tường, chưa thăm và d[u] + 1 < lua[v] thì thăm."
+    solution:
+      file: full.cpp
+      text: |
+        BFS lửa rồi BFS người: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu lửa lan chậm hơn (2 phút mới lan một ô), bạn chỉ cần sửa chỗ nào? Còn nếu bạn chạy nhanh gấp đôi lửa thì sao?

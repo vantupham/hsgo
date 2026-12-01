@@ -1,0 +1,102 @@
+id: doichu
+title: Đổi chữ
+summary: "BFS trên các từ, hai từ kề nhau nếu khác đúng một vị trí. Thay vì so mọi cặp (O(N²·L)), khi lấy một từ ra thì SINH L·25 từ khác nó một chữ và tra trong từ điển (mã hoá số + tìm nhị phân, hoặc bảng băm). A không cần có trong từ điển, nhưng B thì phải có."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: DOICHU.INP, output: DOICHU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      cat
+      cot
+      cog
+      dog
+      dot
+      car
+      cat
+      dog
+    out: |
+      3
+    note: "cat → cot → dot → dog (hoặc cat → cot → cog → dog)."
+  - in: |
+      3 3
+      abc
+      abd
+      xyz
+      abc
+      abe
+    out: |
+      -1
+    note: "abe khác abc đúng một chữ, nhưng abe không có trong từ điển nên không được dừng ở đó."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dichB.cpp: { fail: [sub1, sub2] }
+  loi-Atrongtudien.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Từ điển: bat, bit, big, pig. A = but, B = pig. Cần ít nhất bao nhiêu bước?
+    answer: "3"
+    verify: { input: "4 3\nbat\nbit\nbig\npig\nbut\npig\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Coi A là một đỉnh thêm vào. Hai từ nối với nhau nếu khác nhau đúng ở một vị trí."
+      - "BFS từ A; mỗi lần lấy một từ ra thì so nó với mọi từ trong từ điển. Gặp B thì in khoảng cách."
+    solution:
+      file: sub1.cpp
+      text: |
+        So mọi cặp: O(N² · L).
+
+  - id: sinh-ke
+    type: choice
+    title: Sinh hàng xóm thay vì so mọi cặp
+    prompt: |
+      N = 10⁵ thì so mọi cặp tốn 10¹⁰ phép. Mỗi từ có bao nhiêu "ứng viên hàng xóm", và tìm chúng thế nào?
+    choices:
+      - "Chỉ L·25 ≤ 150 từ khác nó đúng một chữ; sinh từng ứng viên rồi tra xem có trong từ điển không (sắp xếp + tìm nhị phân, hoặc set/map)"
+      - "N − 1 từ, phải so hết"
+      - "Chỉ các từ đứng ngay trước và ngay sau nó khi sắp xếp"
+      - "26 từ, đổi chữ cái đầu tiên"
+    answer: 0
+    explain: "Đồ thị không cho sẵn cạnh; ta sinh cạnh khi cần. Mỗi từ L vị trí × 25 chữ khác: tối đa 150 lần tra, tổng 1,5·10⁷ lần — đủ nhanh. Mã hoá từ thành số cơ số 26 (L ≤ 6 nên < 26⁶ ≈ 3·10⁸) giúp so sánh và tra nhanh. Nhớ: từ sinh ra chỉ được dùng (kể cả khi nó là B) nếu có trong từ điển; còn A thì không cần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mã hoá mỗi từ thành số x = Σ (chữ − 'a')·26^(L−1−i), sắp xếp mảng các mã. d[i] = khoảng cách của từ thứ i trong mảng đã sắp."
+      - "BFS theo lớp bắt đầu từ mã của A. Với mỗi vị trí p và chữ k khác chữ hiện tại: mã mới = mã − c·26^p' + k·26^p'; tìm bằng lower_bound; có và chưa thăm thì gán khoảng cách. Gặp mã của B thì in."
+    solution:
+      file: full.cpp
+      text: |
+        BFS, sinh hàng xóm và tra từ điển: O(N·L·25·log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ở những bài nào trước đây, đồ thị cũng "ẩn" (không cho sẵn danh sách cạnh) và bạn phải tự sinh các trạng thái kề?

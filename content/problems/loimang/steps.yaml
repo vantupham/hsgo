@@ -1,0 +1,97 @@
+id: loimang
+title: Lõi mạng lưới
+summary: "Bóc dần (2-core): đẩy mọi đỉnh bậc ≤ 1 vào hàng đợi; gỡ đỉnh u thì giảm bậc các đỉnh kề còn lại, đỉnh nào tụt xuống ≤ 1 thì đẩy vào. Giống Kahn trên đồ thị vô hướng, O(N + M). Phải gỡ cả đỉnh bậc 0 và gỡ dây chuyền, không chỉ một lượt."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: LOIMANG.INP, output: LOIMANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8 6
+      1 2
+      2 3
+      3 1
+      3 4
+      4 5
+      6 7
+    out: |
+      3
+    note: "Gỡ máy 5 thì máy 4 chỉ còn một dây, gỡ tiếp. Máy 6, 7 và máy 8 (không có dây) cũng bị gỡ. Lõi là ba máy 1, 2, 3."
+  - in: |
+      2 2
+      1 2
+      2 1
+    out: |
+      2
+    note: "Hai dây song song: mỗi máy có 2 dây nên không gỡ được."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motluot.cpp: { fail: [sub1, sub2] }
+  loi-bac1.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, các dây: 1–2, 2–3, 3–4, 4–2, 4–5. Lõi có bao nhiêu máy?
+    answer: "3"
+    verify: { input: "5 5\n1 2\n2 3\n3 4\n4 2\n4 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lặp từng lượt: với mỗi máy chưa gỡ, đếm số dây tới các máy chưa gỡ; nếu < 2 thì gỡ."
+      - "Dừng khi một lượt không gỡ được máy nào."
+    solution:
+      file: sub1.cpp
+      text: |
+        Gỡ từng lượt: O(N · (N + M)).
+
+  - id: day-chuyen
+    type: choice
+    title: Gỡ dây chuyền
+    prompt: |
+      Một chuỗi 10⁵ máy treo vào một vòng nhỏ: mỗi lượt chỉ gỡ được máy ở đầu chuỗi. Làm sao gỡ hết trong O(N + M)?
+    choices:
+      - "Như thuật toán Kahn: hàng đợi chứa các máy bậc ≤ 1; gỡ một máy thì giảm bậc các máy kề còn lại, máy nào vừa tụt xuống 1 thì cho vào hàng đợi"
+      - "Chỉ cần gỡ những máy có bậc ≤ 1 lúc đầu"
+      - "Gỡ các máy theo thứ tự số hiệu"
+      - "Đếm số máy có bậc ≥ 2"
+    answer: 0
+    explain: "Bậc của một máy chỉ giảm khi máy kề bị gỡ, nên chỉ cần xem lại đúng các máy kề — mỗi dây được xét một lần. Điều kiện là bậc < 2, tức cả bậc 0: máy không có dây, hay máy còn lại sau khi gỡ máy bên cạnh trong một cặp hai máy, cũng phải gỡ. Lõi chính là tập các máy nằm trên vòng hoặc nằm giữa hai vòng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "bac[u] = số dây của u (dây song song tính riêng). Đẩy mọi u có bac[u] ≤ 1, đánh dấu đã gỡ."
+      - "Lấy u ra: với mỗi v kề chưa gỡ, giảm bac[v]; nếu bac[v] ≤ 1 thì đánh dấu và đẩy v. Đáp án = N − số máy đã gỡ."
+    solution:
+      file: full.cpp
+      text: |
+        Bóc dần bằng hàng đợi: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này với bài Đi mãi không dừng và Môn học tiên quyết: cả ba đều "bóc dần" bằng hàng đợi. Điều kiện bóc khác nhau ở đâu?

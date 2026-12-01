@@ -1,0 +1,112 @@
+id: vemotnet
+title: Vẽ một nét
+summary: "Đường đi Euler: vẽ được khi mọi đoạn nằm trong một thành phần liên thông (bỏ qua điểm cô lập) và số điểm bậc lẻ là 0 (khép kín, in 2) hoặc 2 (in 1). Đoạn vòng u–u cộng 2 vào bậc. Mỗi hình O(N + M)."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: VEMOTNET.INP, output: VEMOTNET.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      4 4
+      1 2
+      2 3
+      3 4
+      4 1
+      4 3
+      1 2
+      2 3
+      3 4
+      6 6
+      1 2
+      2 3
+      3 1
+      4 5
+      5 6
+      6 4
+    out: |
+      2
+      1
+      0
+    note: "Hình 1 là hình vuông. Hình 2 là đường gấp khúc: vẽ từ điểm 1 tới điểm 4. Hình 3 gồm hai tam giác rời nhau — mọi điểm đều có bậc chẵn nhưng phải nhấc bút."
+  - in: |
+      1
+      3 4
+      1 1
+      1 2
+      2 3
+      3 1
+    out: |
+      2
+    note: "Đoạn vòng ở điểm 1 làm bậc của điểm 1 tăng 2: bậc lần lượt 4, 2, 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lienthong.cpp: { fail: [sub1, sub2] }
+  loi-khuyen.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Một hình: N = 4, các đoạn 1–2, 2–3, 3–1, 3–4, 4–1. Ghi đáp án (0, 1 hoặc 2).
+    answer: "1"
+    verify: { input: "1\n4 5\n1 2\n2 3\n3 1\n3 4\n4 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 6, M ≤ 8.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "6", "--maxM", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Quay lui: thử mọi điểm bắt đầu; ở điểm u, thử mọi đoạn chưa vẽ có một đầu là u, đi sang đầu kia."
+      - "Vẽ hết M đoạn: nếu đang ở điểm bắt đầu thì đáp án 2, nếu không thì ít nhất là 1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quay lui mọi thứ tự vẽ: hàm mũ theo M.
+
+  - id: euler
+    type: choice
+    title: Định lý Euler
+    prompt: |
+      Khi nào vẽ được một nét (không cần khép kín)?
+    choices:
+      - "Khi mọi đoạn nằm trong cùng một khối liên thông VÀ số điểm có bậc lẻ là 0 hoặc 2"
+      - "Khi số điểm có bậc lẻ là 0 hoặc 2 (không cần gì thêm)"
+      - "Khi mọi điểm có bậc chẵn"
+      - "Khi M ≤ N"
+    answer: 0
+    explain: "Mỗi lần bút đi qua một điểm (không phải đầu hay cuối) dùng hai đoạn, nên chỉ điểm đầu và điểm cuối có thể có bậc lẻ: 0 điểm lẻ thì khép kín được, 2 điểm lẻ thì phải bắt đầu ở một điểm lẻ và kết thúc ở điểm lẻ kia. Nhưng hình 3 của ví dụ 1 cho thấy còn cần liên thông. Đoạn vòng u–u: bút ra khỏi u rồi lại vào u, nên bậc tăng 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** tổng N, tổng M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi đoạn u v: bac[u]++, bac[v]++ (với u = v thì bac[u] tăng 2), thêm vào danh sách kề hai chiều."
+      - "BFS từ một điểm có bậc > 0; nếu còn điểm có bậc > 0 chưa thăm thì in 0. Ngược lại đếm điểm bậc lẻ: 0 → in 2, 2 → in 1, khác → in 0."
+    solution:
+      file: full.cpp
+      text: |
+        Kiểm tra liên thông + đếm bậc lẻ: O(N + M) mỗi hình.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này chỉ hỏi CÓ vẽ được không. Nếu phải in ra thứ tự các đoạn để vẽ, bạn sẽ bắt đầu từ điểm nào? (Gợi ý: tìm hiểu thuật toán Hierholzer.)

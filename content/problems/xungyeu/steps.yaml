@@ -1,0 +1,100 @@
+id: xungyeu
+title: Trạm xung yếu
+summary: "Đếm đỉnh khớp bằng DFS với tin/low: đỉnh p không phải gốc là khớp nếu có con u với low[u] ≥ tin[p]; gốc DFS là khớp khi có từ 2 con trong cây DFS. DFS không đệ quy. O(N + M). Áp điều kiện thường cho gốc là sai."
+topics: [do-thi]
+level: Nâng cao
+files: { input: XUNGYEU.INP, output: XUNGYEU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7 8
+      1 2
+      2 3
+      3 1
+      3 4
+      4 5
+      5 6
+      6 4
+      6 7
+    out: |
+      3
+    note: "Trạm 3, 4 và 6 là xung yếu. Trạm 1 nằm trên vòng 1–2–3 nên hỏng cũng không sao."
+  - in: |
+      4 4
+      1 2
+      2 3
+      3 4
+      4 1
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-goc.cpp: { fail: [sub1, sub2] }
+  loi-dequy.cpp: { pass: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, các đường truyền: 1–2, 2–3, 3–4, 3–5. Có bao nhiêu trạm xung yếu?
+    answer: "2"
+    verify: { input: "5 4\n1 2\n2 3\n3 4\n3 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đếm số thành phần liên thông K ban đầu. Thử bỏ từng trạm x rồi đếm lại số thành phần của các trạm còn lại."
+      - "Trạm x có ít nhất một đường truyền là xung yếu khi số thành phần sau khi bỏ x lớn hơn K. (Trạm không có đường truyền nào thì bỏ đi làm số thành phần giảm 1, không xung yếu.)"
+    solution:
+      file: sub1.cpp
+      text: |
+        Bỏ từng trạm rồi đếm thành phần: O(N · (N + M)).
+
+  - id: goc
+    type: choice
+    title: Gốc DFS
+    prompt: |
+      Với đỉnh p không phải gốc: p là khớp nếu có con u với low[u] ≥ tin[p]. Vì sao không dùng được điều kiện này cho gốc s?
+    choices:
+      - "Với gốc, low[u] ≥ tin[s] luôn đúng (không có gì cao hơn gốc), nên gốc có con nào cũng bị coi là khớp. Gốc chỉ là khớp khi có từ 2 con trong cây DFS"
+      - "Vì gốc luôn là khớp"
+      - "Vì gốc không bao giờ là khớp"
+      - "Vì tin[s] = 0 nên phép so sánh bị tràn số"
+    answer: 0
+    explain: "Các cây con DFS của gốc không có cạnh nối với nhau (nếu có, DFS đã đi từ cây này sang cây kia), nên bỏ gốc thì chúng tách rời — khớp ⇔ ít nhất 2 cây con. Ở ví dụ 1, DFS từ trạm 1 chỉ có một con (trạm 2 hoặc 3), nên trạm 1 không xung yếu. Khác với bài Con đường huyết mạch: điều kiện là ≥ thay vì >, và dây song song không ảnh hưởng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "DFS bằng ngăn xếp như bài Con đường huyết mạch, thêm con[u] = số con trong cây DFS."
+      - "Khi lấy u (khác gốc s) ra khỏi ngăn xếp: low[cha] = min(low[cha], low[u]); nếu cha ≠ s và low[u] ≥ tin[cha] thì đánh dấu cha. Xong một cây DFS: nếu con[s] ≥ 2 thì đánh dấu s. Đếm số trạm được đánh dấu (mỗi trạm một lần)."
+    solution:
+      file: full.cpp
+      text: |
+        Đỉnh khớp bằng tin/low, xử lý riêng gốc: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Một đầu mút của con đường huyết mạch có luôn là trạm xung yếu không? Ngược lại, hai trạm xung yếu kề nhau thì đường nối chúng có luôn là huyết mạch không?
