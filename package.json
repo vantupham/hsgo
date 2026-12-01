@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
+    "@astrojs/sitemap": "^3.7.6",
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-cpp": "^6.0.3",

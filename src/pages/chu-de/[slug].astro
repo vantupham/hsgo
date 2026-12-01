@@ -4,6 +4,7 @@ import ProblemCard from '../../components/ProblemCard.astro';
 import ProgressScript from '../../components/ProgressScript.astro';
 import { TOPICS } from '../../data/topics.js';
 import { problemsByTopic, relatedByTopic } from '../../lib/problems.js';
+import { breadcrumbLd, excerpt } from '../../lib/seo.js';
 export function getStaticPaths() {
   return TOPICS.map((t) => ({ params: { slug: t.slug }, props: { topic: t } }));
 }
@@ -12,12 +13,21 @@ const problems = problemsByTopic(topic.slug);
 const related = relatedByTopic(topic.slug);
 const topicName = Object.fromEntries(TOPICS.map((t) => [t.slug, `Chủ đề ${t.n}`]));
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const abs = (p: string) => new URL(`${base}${p}`, Astro.site).href;
+const jsonLd = [
+  breadcrumbLd([{ name: 'Trang chủ', url: abs('') }, { name: topic.name, url: abs(`chu-de/${topic.slug}/`) }]),
+  ...(problems.length ? [{
+    '@context': 'https://schema.org', '@type': 'ItemList', name: `Bài tập: ${topic.name}`,
+    itemListElement: problems.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`bai/${p.slug}/`), name: p.title })),
+  }] : []),
+];
 ---
-<Base title={topic.name}>
-  <div class="mb-5 text-sm text-muted"><a href={`${base}#chu-de`} class="hover:text-accent">Chủ đề</a> / <span class="text-ink">{topic.name}</span></div>
+<Base title={`${topic.name} – Bài tập C++ luyện thi HSG Tin học`} description={excerpt(topic.intro, 160)} noindex={problems.length === 0} jsonLd={jsonLd}>
+  <nav aria-label="Breadcrumb" class="mb-5 text-sm text-muted"><a href={base} class="hover:text-accent">Trang chủ</a> / <a href={`${base}#chu-de`} class="hover:text-accent">Chủ đề</a> / <span class="text-ink">{topic.name}</span></nav>
   <span class="font-mono text-xs text-muted">Chủ đề {String(topic.n).padStart(2, '0')}</span>
   <h1 class="text-3xl font-bold tracking-tight">{topic.name}</h1>
-  <p class="mt-1 mb-6 text-muted">{topic.skills}</p>
+  <p class="mt-2 max-w-3xl text-muted">{topic.intro}</p>
+  <p class="mt-2 mb-6 text-sm text-muted">Kỹ năng chính: {topic.skills}{problems.length > 0 && ` · ${problems.length} bài`}</p>
   {problems.length === 0 ? (
     <div class="card p-8 text-center text-muted">Chủ đề này đang được biên soạn. Mục tiêu: khoảng 30 bài.</div>
   ) : (

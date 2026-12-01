@@ -154,9 +154,16 @@ function ClangStatus() {
   useEffect(() => {
     if (s.state !== 'idle') return;
     setS({ state: 'loading', pct: 0 });
-    getJudge().init((loaded, total) => setS({ state: 'loading', pct: Math.round((loaded / total) * 100) }))
+    // Đợi trang hiện xong và trình duyệt rảnh rồi mới tải ~27 MB trình biên dịch, để không tranh băng thông với nội dung đề.
+    const start = () => getJudge().init((loaded, total) => setS({ state: 'loading', pct: Math.round((loaded / total) * 100) }))
       .then(() => setS({ state: 'ready' }))
       .catch((e) => setS({ state: 'error', message: e.message }));
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(start, { timeout: 2000 });
+      return () => cancelIdleCallback(id);
+    }
+    const t = setTimeout(start, 300);
+    return () => clearTimeout(t);
   }, []);
   if (s.state === 'ready') return null;
   return (

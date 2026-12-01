@@ -29,6 +29,13 @@ và trong mục "Ôn lại từ chủ đề khác" của chủ đề đó (chỉ
 thật sự dùng kỹ năng ấy.
 
 `hidden: true` ẩn bài khỏi trang chủ, danh sách bài và trang chủ đề; trang bài và đề thi thử vẫn dùng được.
+Trang của bài ẩn được gắn `noindex` và không vào sitemap (để Google không làm lộ bài dùng trong đề thi thử).
+
+## Mô tả cho máy tìm kiếm
+
+Thẻ `<meta name="description">` của trang bài được tạo tự động từ đoạn đầu của `problem.md` (khoảng 160 ký tự),
+**không** lấy `summary` vì `summary` là gợi ý hướng giải. Vì vậy đoạn mở đầu đề nên kể cốt truyện/bài toán, không mở
+bằng bảng hay công thức. Khi đoạn tự tạo không đẹp, ghi đè bằng `seo_description: "…"` trong `steps.yaml`.
 
 ## Các loại bậc trong `steps.yaml`
 

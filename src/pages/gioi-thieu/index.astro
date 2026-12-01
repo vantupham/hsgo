@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import { listedProblems } from '../../lib/problems.js';
+import { TOPICS } from '../../data/topics.js';
+import { breadcrumbLd } from '../../lib/seo.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const abs = (p: string) => new URL(`${base}${p}`, Astro.site).href;
+const n = listedProblems().length;
+const jsonLd = [breadcrumbLd([{ name: 'Trang chủ', url: abs('') }, { name: 'Giới thiệu', url: abs('gioi-thieu/') }])];
+---
+<Base title="Giới thiệu HSGO – Luyện thi học sinh giỏi Tin học THPT"
+      description="HSGO là trang luyện thi học sinh giỏi Tin học THPT miễn phí: bài tập C++ chia theo subtask, chấm ngay trên trình duyệt, bám theo ma trận đề thi cấp thành phố."
+      jsonLd={jsonLd}>
+  <nav aria-label="Breadcrumb" class="mb-5 text-sm text-muted"><a href={base} class="hover:text-accent">Trang chủ</a> / <span class="text-ink">Giới thiệu</span></nav>
+  <article class="prose-hs max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight">Giới thiệu HSGO</h1>
+    <p>
+      <strong>HSGO</strong> là trang luyện thi học sinh giỏi Tin học THPT miễn phí, dành cho học sinh chuẩn bị kỳ thi
+      HSG lớp 12 cấp thành phố (TP.HCM) và giáo viên bồi dưỡng đội tuyển. Hiện có {n} bài tập C++, chia theo
+      {TOPICS.length} chủ đề bám theo ma trận đề thi.
+    </p>
+
+    <h2 class="mt-8 text-xl font-semibold">Học theo từng bước, từng subtask</h2>
+    <p>
+      Đề thi HSG chấm theo subtask: lời giải chậm nhưng đúng vẫn được một phần điểm. Vì vậy mỗi bài trên HSGO được
+      chia thành các bậc nhỏ:
+    </p>
+    <ol class="list-decimal space-y-1 pl-6">
+      <li><strong>Đọc hiểu</strong> — tính tay một test nhỏ, trả lời câu hỏi về đề.</li>
+      <li><strong>Subtask nhỏ</strong> — viết lời giải trâu đúng trước để lấy điểm chắc.</li>
+      <li><strong>Ước lượng</strong> — độ phức tạp hiện tại có đủ cho giới hạn tiếp theo không?</li>
+      <li><strong>Tối ưu</strong> — mỗi bậc subtask cần thêm đúng một ý tưởng mới.</li>
+      <li><strong>Phản tư</strong> — ghi lại ý then chốt vào sổ tay.</li>
+    </ol>
+
+    <h2 class="mt-8 text-xl font-semibold">Chấm bài C++ ngay trên trình duyệt</h2>
+    <p>
+      Bài làm được biên dịch bằng Clang (C++17) chạy trong trình duyệt và chấm với bộ test sinh tự động, đọc/ghi file
+      <code class="font-mono">.INP</code>/<code class="font-mono">.OUT</code> như khi thi thật. Không cần cài đặt, không cần
+      tài khoản. Tiến độ và ghi chú được lưu trên chính trình duyệt của bạn. Có thể tải bộ test cỡ thật kèm script chấm
+      bằng g++ để tự chấm trên máy.
+    </p>
+
+    <h2 class="mt-8 text-xl font-semibold">Nguồn bài</h2>
+    <p>
+      Mọi bài là <strong>bài biến thể</strong> được viết lại từ ý tưởng của các dạng đề thường gặp: cốt truyện, định dạng
+      dữ liệu và bộ test đều mới. HSGO không đăng lại đề thi gốc của Sở Giáo dục và Đào tạo.
+    </p>
+
+    <h2 class="mt-8 text-xl font-semibold">Bắt đầu từ đâu?</h2>
+    <ul class="list-disc space-y-1 pl-6">
+      <li>Mới bắt đầu: <a class="text-accent hover:underline" href={`${base}chu-de/${TOPICS[0].slug}/`}>Chủ đề 1 – {TOPICS[0].name}</a>.</li>
+      <li>Ôn theo dạng: xem <a class="text-accent hover:underline" href={`${base}#chu-de`}>{TOPICS.length} chủ đề</a> hoặc <a class="text-accent hover:underline" href={`${base}bai/`}>toàn bộ bài tập</a>.</li>
+      <li>Sát kỳ thi: làm <a class="text-accent hover:underline" href={`${base}thi-thu/`}>đề thi thử 120 phút</a>.</li>
+    </ul>
+
+    <h2 class="mt-8 text-xl font-semibold">Mã nguồn và góp ý</h2>
+    <p>
+      HSGO là dự án mã nguồn mở trên <a class="text-accent hover:underline" href="https://github.com/vantupham/hsgo" rel="noopener">GitHub</a>.
+      Phát hiện lỗi đề hay test, hãy mở issue tại đó.
+    </p>
+  </article>
+</Base>

@@ -4,6 +4,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { marked } from 'marked';
 import { TOPICS } from '../data/topics.js';
+import { problemDescription, datesOf } from './seo.js';
 
 const DIR = path.resolve('content/problems');
 const md = (s) => (s ? marked.parse(String(s)) : '');
@@ -53,9 +54,13 @@ export function loadProblems() {
       }
       return base;
     });
+    const statementMd = fs.readFileSync(path.join(dir, 'problem.md'), 'utf8');
+    const topicName = TOPICS.find((t) => t.slug === (spec.topics ?? [])[0])?.name;
     return {
       slug,
       title: spec.title,
+      description: problemDescription({ steps, seoDescription: spec.seo_description }, statementMd, topicName),
+      ...datesOf(slug),                               // added, modified (ISO) — từ lịch sử git
       summary: spec.summary ?? '',
       level: spec.level ?? '',
       topics: spec.topics ?? [],
@@ -64,7 +69,7 @@ export function loadProblems() {
       hidden: spec.hidden === true,                   // ẩn khỏi các danh sách (trang bài, đề thi thử vẫn dùng được)
       files: spec.files,
       memoryLimitMb: spec.memory_limit_mb ?? 256,
-      statementHtml: md(fs.readFileSync(path.join(dir, 'problem.md'), 'utf8')),
+      statementHtml: md(statementMd),
       samples: (spec.samples ?? []).map((s) => ({ in: s.in, out: s.out, noteHtml: mdInline(s.note) })),
       steps,
       totalWeight: steps.reduce((a, s) => a + (s.weight ?? 0), 0),

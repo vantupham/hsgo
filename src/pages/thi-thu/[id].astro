@@ -8,7 +8,7 @@ export function getStaticPaths() {
 const { exam } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
-<Base title={exam.title} wide>
+<Base title={`${exam.title} – Thi thử HSG Tin học`} description={`${exam.description} Làm bài C++ và chấm theo subtask ngay trên trình duyệt.`} wide>
   <div class="mb-4 text-sm text-muted"><a href={`${base}thi-thu/`} class="hover:text-accent">Thi thử</a> / <span class="text-ink">{exam.title}</span></div>
   <h1 class="mb-1 text-3xl font-bold tracking-tight">{exam.title}</h1>
   <p class="mb-6 text-muted">{exam.description}</p>

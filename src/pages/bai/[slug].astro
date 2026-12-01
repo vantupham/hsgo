@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Workspace from '../../components/Workspace.jsx';
 import TestPackButton from '../../components/TestPackButton.jsx';
-import { loadProblems, isTopicOpen } from '../../lib/problems.js';
+import { loadProblems, isTopicOpen, problemsByTopic } from '../../lib/problems.js';
+import { breadcrumbLd } from '../../lib/seo.js';
 import { TOPICS } from '../../data/topics.js';
 
 export function getStaticPaths() {
@@ -12,11 +13,52 @@ const { problem } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const mainTopic = TOPICS.find((t) => t.slug === problem.topic);
 const related = TOPICS.filter((t) => problem.related.includes(t.slug));
+
+// Bài cùng chủ đề: bài trước/sau và vài bài kế tiếp (liên kết nội bộ cho người đọc và máy tìm kiếm)
+const siblings = problem.hidden ? [] : problemsByTopic(problem.topic);
+const idx = siblings.findIndex((p) => p.slug === problem.slug);
+const prev = idx > 0 ? siblings[idx - 1] : null;
+const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
+const more = siblings.length > 1
+  ? Array.from({ length: Math.min(6, siblings.length - 1) }, (_, k) => siblings[(idx + 1 + k) % siblings.length])
+  : [];
+
+const abs = (p: string) => new URL(`${base}${p}`, Astro.site).href;
+const url = abs(`bai/${problem.slug}/`);
+const nCode = problem.steps.filter((s) => s.type === 'code').length;
+const jsonLd = [
+  breadcrumbLd([
+    { name: 'Trang chủ', url: abs('') },
+    ...(mainTopic ? [{ name: mainTopic.name, url: abs(`chu-de/${mainTopic.slug}/`) }] : []),
+    { name: problem.title, url },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: problem.title,
+    description: problem.description,
+    url,
+    inLanguage: 'vi',
+    isAccessibleForFree: true,
+    learningResourceType: 'Bài tập lập trình',
+    educationalLevel: 'THPT – học sinh giỏi',
+    programmingLanguage: 'C++',
+    teaches: [mainTopic?.name, ...related.map((t) => t.name)].filter(Boolean),
+    timeRequired: `PT${Math.max(15, nCode * 15)}M`,
+    ...(problem.added && { dateCreated: problem.added, dateModified: problem.modified }),
+    provider: { '@type': 'Organization', name: 'HSGO', url: abs('') },
+  },
+];
 ---
-<Base title={problem.title} description={problem.summary} wide>
-  <div class="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted">
-    <a href={`${base}bai/`} class="hover:text-accent">Bài tập</a><span>/</span><span class="text-ink">{problem.title}</span>
-  </div>
+<Base title={mainTopic ? `${problem.title} – Bài tập C++ ${mainTopic.name}` : `${problem.title} – Bài tập C++`}
+      description={problem.description} noindex={problem.hidden} ogType="article" jsonLd={jsonLd} wide>
+  <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted">
+    <a href={base} class="hover:text-accent">Trang chủ</a><span>/</span>
+    {mainTopic && !problem.hidden
+      ? <><a href={`${base}chu-de/${mainTopic.slug}/`} class="hover:text-accent">{mainTopic.name}</a><span>/</span></>
+      : <><a href={`${base}bai/`} class="hover:text-accent">Bài tập</a><span>/</span></>}
+    <span class="text-ink">{problem.title}</span>
+  </nav>
   <div class="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
     <article class="card self-start p-6 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
       <div class="mb-4 space-y-2">
@@ -47,9 +89,23 @@ const related = TOPICS.filter((t) => problem.related.includes(t.slug));
           </div>
         ))}
       </div>
+      {siblings.length > 1 && mainTopic && (
+        <nav aria-label="Bài cùng chủ đề" class="mt-8 border-t border-line pt-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            {prev ? <a href={`${base}bai/${prev.slug}/`} class="hover:text-accent">← {prev.title}</a> : <span />}
+            {next ? <a href={`${base}bai/${next.slug}/`} class="hover:text-accent">{next.title} →</a> : <span />}
+          </div>
+          <h2 class="mb-2 text-sm font-semibold">Bài khác trong chủ đề <a href={`${base}chu-de/${mainTopic.slug}/`} class="text-accent hover:underline">{mainTopic.name}</a></h2>
+          <ul class="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+            {more.map((p) => <li><a href={`${base}bai/${p.slug}/`} class="text-muted hover:text-accent">{p.title}</a></li>)}
+          </ul>
+        </nav>
+      )}
     </article>
     <section>
-      <Workspace client:only="preact" problem={problem} />
+      <Workspace client:only="preact" problem={problem}>
+        <div slot="fallback" class="card grid min-h-[70vh] place-items-center p-6 text-sm text-muted">Đang mở khung làm bài…</div>
+      </Workspace>
     </section>
   </div>
 </Base>

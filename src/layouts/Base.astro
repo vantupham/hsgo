@@ -1,9 +1,29 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; description?: string; wide?: boolean }
-const { title, description = 'Luyện thi học sinh giỏi Tin học THPT TP.HCM theo từng bước, từng subtask.', wide = false } = Astro.props;
+import { SITE_NAME } from '../lib/seo.js';
+// Tải trước 2 tệp font dùng cho chữ thường (Latin + dấu tiếng Việt) để giảm nháy chữ khi trang hiện lần đầu.
+import fontLatin from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2?url';
+import fontViet from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2?url';
+interface Props {
+  title: string;              // tiêu đề trang; tự thêm " | HSGO" trừ khi fullTitle
+  fullTitle?: boolean;
+  description?: string;
+  wide?: boolean;
+  noindex?: boolean;          // trang cá nhân/ẩn: không cho lập chỉ mục
+  ogType?: 'website' | 'article';
+  jsonLd?: object[];          // dữ liệu có cấu trúc schema.org
+}
+const {
+  title, fullTitle = false, wide = false, noindex = false, ogType = 'website', jsonLd = [],
+  description = 'Luyện thi học sinh giỏi Tin học THPT TP.HCM bằng C++: bài tập chia theo từng bước, từng subtask, chấm ngay trên trình duyệt, không cần cài đặt.',
+} = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const path = Astro.url.pathname;
+// Đường dẫn chuẩn luôn có "/" ở cuối (GitHub Pages chuyển hướng bản không có "/" sang bản có "/").
+const canonicalPath = /\/$|\.[a-z0-9]+$/i.test(path) ? path : `${path}/`;
+const canonical = new URL(canonicalPath, Astro.site).href;
+const fullTitleText = fullTitle ? title : `${title} | ${SITE_NAME}`;
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
 const nav = [
   { href: base, label: 'Chủ đề', match: (p: string) => p === base || p === base.slice(0, -1) || p.startsWith(`${base}chu-de`) },
   { href: `${base}bai/`, label: 'Bài tập', match: (p: string) => p.startsWith(`${base}bai`) },
@@ -17,9 +37,27 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitleText}</title>
+    <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontViet} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
-    <title>{title} · HSGO</title>
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content={fullTitleText} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HSGO – Luyện thi HSG Tin học THPT bằng C++" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}
     <!-- Đặt chế độ màu trước khi vẽ trang để không nháy. Mặc định: sáng. -->
     <script is:inline>
       try { if (localStorage.getItem('hsgo-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -52,7 +90,14 @@ const nav = [
       <slot />
     </main>
     <footer class="border-t border-line py-6 text-center text-sm text-muted">
-      HSGO · Luyện thi HSG Tin học THPT
+      <nav class="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+        <a href={`${base}gioi-thieu/`} class="hover:text-accent">Giới thiệu</a>
+        <a href={`${base}#chu-de`} class="hover:text-accent">14 chủ đề</a>
+        <a href={`${base}bai/`} class="hover:text-accent">Bài tập</a>
+        <a href={`${base}thi-thu/`} class="hover:text-accent">Thi thử</a>
+        <a href={`${base}thu-nghiem/`} class="hover:text-accent">Chạy C++ online</a>
+      </nav>
+      HSGO · Luyện thi HSG Tin học THPT bằng C++
     </footer>
     <script is:inline>
       document.getElementById('theme-toggle').addEventListener('click', function () {

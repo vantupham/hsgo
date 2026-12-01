@@ -8,7 +8,7 @@ const problems = listedProblems();
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const groups = TOPICS.map((t) => ({ t, ps: problemsByTopic(t.slug) })).filter((g) => g.ps.length > 0);
 ---
-<Base title="Bài tập">
+<Base title={`${problems.length} bài tập C++ luyện thi HSG Tin học THPT`} description={`${problems.length} bài tập C++ chia theo 14 chủ đề thi học sinh giỏi Tin học THPT: mảng, xâu, số học, tiền tố, đồ thị, quy hoạch động… Mỗi bài chia bậc từ đọc hiểu tới subtask khó nhất, chấm ngay trên trình duyệt.`}>
   <h1 class="text-3xl font-bold tracking-tight">Bài tập</h1>
   <p class="mt-1 mb-6 text-muted">{problems.length} bài · mỗi bài chia thành các bậc từ đọc hiểu tới subtask khó nhất.</p>
   {groups.map(({ t, ps }) => (

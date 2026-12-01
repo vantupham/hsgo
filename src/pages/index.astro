@@ -5,7 +5,17 @@ import ProblemCard from '../components/ProblemCard.astro';
 import ProgressScript from '../components/ProgressScript.astro';
 const TOPICS = topicsWithCounts();
 const problems = listedProblems();
+// "Bài mới": 9 bài thêm gần nhất (theo lịch sử git); danh sách đầy đủ ở /bai/
+const newest = [...problems].sort((a, b) => (b.added || '').localeCompare(a.added || '') || a.slug.localeCompare(b.slug)).slice(0, 9);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const home = new URL(base, Astro.site).href;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'HSGO', alternateName: 'HSGO – Luyện thi HSG Tin học', url: home, inLanguage: 'vi' },
+  {
+    '@context': 'https://schema.org', '@type': 'Organization', name: 'HSGO', url: home,
+    logo: new URL(`${base}apple-touch-icon.png`, Astro.site).href,
+  },
+];
 const steps = [
   { t: 'Đọc hiểu', d: 'Tính tay một test nhỏ, trả lời câu hỏi về đề.' },
   { t: 'Subtask nhỏ', d: 'Lời giải trâu đúng trước, lấy điểm chắc.' },
@@ -14,7 +24,7 @@ const steps = [
   { t: 'Phản tư', d: 'Ghi lại ý then chốt vào sổ tay.' },
 ];
 ---
-<Base title="Luyện thi HSG Tin học THPT">
+<Base title="HSGO – Luyện thi HSG Tin học THPT bằng C++, chấm bài online" fullTitle jsonLd={jsonLd}>
   <section class="grid items-center gap-10 py-6 lg:grid-cols-[1.2fr_1fr]">
     <div class="space-y-5">
       <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
@@ -51,7 +61,8 @@ const steps = [
 
   <section class="py-6">
     <div class="mb-6"><h2 class="text-2xl font-bold tracking-tight">Bài mới</h2><p class="text-muted">Viết lại từ ý tưởng đề thi thành phố, chia nhỏ theo từng subtask.</p></div>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard p={p} showTopic />)}</div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{newest.map((p) => <ProblemCard p={p} showTopic />)}</div>
+    <div class="mt-5 text-center"><a href={`${base}bai/`} class="btn btn-ghost">Xem tất cả {problems.length} bài →</a></div>
   </section>
 
   <section id="chu-de" class="scroll-mt-20 py-10">
