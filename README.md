@@ -1,39 +1,101 @@
-# HSGO — Luyện thi HSG Tin học THPT
+# HSGO — Luyện thi HSG Tin học, từng bước, từng subtask
 
-Website luyện thi học sinh giỏi Tin học THPT (TP.HCM) theo từng bước, từng subtask.
-Học sinh viết **C++**, bài được biên dịch và chấm **ngay trên trình duyệt** (Clang WebAssembly), không cần máy chủ.
+**👉 Vào luyện ngay: https://vantupham.github.io/hsgo/**
 
-- Trang web: https://vantupham.github.io/hsgo/
-- Công nghệ: Astro, Preact, Tailwind CSS, CodeMirror 6, `@yowasp/clang`, `@bjorn3/browser_wasi_shim`
+Miễn phí. Không cần tài khoản. Không cần cài đặt.
+Mở trình duyệt, viết C++, bấm chấm, có kết quả sau vài giây.
 
-## Chạy trên máy
+---
+
+## Vì sao có HSGO?
+
+Đề thi học sinh giỏi Tin học chấm theo **subtask**: lời giải chậm nhưng đúng vẫn được một phần điểm, lời giải
+nhanh mới lấy trọn điểm. Vậy mà phần lớn tài liệu luyện thi chỉ đưa một đề bài và một lời giải hoàn chỉnh. Học sinh
+hoặc nghĩ ra ngay, hoặc bỏ cuộc.
+
+HSGO dạy theo đúng cách người giỏi làm bài trong phòng thi:
+
+| Bậc | Bạn làm gì |
+| --- | --- |
+| 1. Đọc hiểu | Tính tay một test nhỏ, trả lời vài câu hỏi để chắc là mình hiểu đúng đề |
+| 2. Subtask nhỏ | Viết lời giải "trâu" nhưng đúng, lấy điểm chắc trước |
+| 3. Ước lượng | Độ phức tạp hiện tại có kịp với giới hạn tiếp theo không? |
+| 4. Tối ưu | Mỗi bậc subtask cần thêm đúng **một** ý tưởng mới |
+| 5. Phản tư | Ghi lại ý then chốt vào sổ tay của riêng bạn |
+
+Kẹt thì mở **gợi ý** từng cái một. Làm xong thì xem **lời giải mẫu** có giải thích. Không ai bị bỏ lại ở bậc đầu tiên,
+và ai giỏi thì vẫn có subtask khó để chinh phục.
+
+## Có gì bên trong?
+
+- **Hơn 300 bài tập C++** chia theo **14 chủ đề**, bám sát ma trận đề thi HSG lớp 12 cấp thành phố: từ vào/ra file,
+  mảng, xâu, số học, sắp xếp, tổng tiền tố, đệ quy, chia để trị, ngăn xếp, đồ thị… đến tham lam, quy hoạch động và cấu
+  trúc dữ liệu nâng cao. Mỗi chủ đề hướng tới khoảng 30 bài, từ mức nền tảng đến chuẩn HSG.
+- **Chấm bài ngay trên trình duyệt.** Trình biên dịch C++17 chạy trực tiếp trong trang web, đọc/ghi file
+  `.INP`/`.OUT` bằng `freopen` như khi thi thật. Có báo sai đáp án, quá thời gian, lỗi biên dịch, lỗi khi chạy.
+- **Thi thử 120 phút.** Đề 3 bài chấm theo subtask, mô phỏng cấu trúc đề thi thật, giúp tập phân bổ thời gian.
+- **Tải bộ test cỡ thật** dạng `.zip` kèm script chấm bằng g++ (`cham.sh` cho Linux/macOS, `cham.bat` cho Windows),
+  để tự chấm trên máy ở phòng tin hoặc ở nhà.
+- **Sổ tay cá nhân.** Tiến độ, điểm và ghi chú phản tư được lưu ngay trên trình duyệt của bạn. Không cần đăng ký,
+  không thu thập dữ liệu.
+- **Chạy C++ online.** Một trang để thử nhanh bất kỳ chương trình C++ nào, có file vào/ra.
+- **Giao diện sạch, có chế độ tối**, dùng tốt trên máy phòng tin cấu hình yếu.
+
+## Dành cho ai?
+
+- **Học sinh THPT** chuẩn bị thi HSG Tin học, đặc biệt là những bạn mới chuyển sang C++ hoặc chưa quen chấm theo subtask.
+- **Giáo viên bồi dưỡng đội tuyển** cần một kho bài có lộ trình rõ ràng để giao cho học sinh. Học sinh tự chấm, giáo
+  viên tập trung vào việc giảng ý tưởng.
+- **Bất kỳ ai** muốn luyện tư duy thuật toán một cách có hệ thống, từng bước một.
+
+## Bài tập từ đâu ra?
+
+Mọi bài đều là **bài biến thể** được viết mới từ ý tưởng của những dạng đề thường gặp: cốt truyện, tên file, định dạng
+dữ liệu và bộ test đều mới. HSGO **không** đăng lại đề thi gốc của Sở Giáo dục và Đào tạo.
+
+Mỗi bài trước khi lên trang đều được kiểm tra tự động:
+- Lời giải chuẩn phải qua mọi test.
+- Từng lời giải "trâu" phải qua đúng subtask của nó và trượt ở subtask lớn hơn.
+- Các lời giải sai cố ý (tràn số, sai biên, thiếu trường hợp đặc biệt) phải bị bộ test bắt được.
+
+Nhờ vậy điểm subtask bạn nhận được phản ánh đúng lời giải của bạn.
+
+## Lộ trình
+
+Chủ đề 1–11 đã đủ bài. Đang biên soạn: **tham lam**, **quy hoạch động**, **cấu trúc dữ liệu nâng cao**, cùng thêm đề
+thi thử. Theo dõi repo để nhận bài mới.
+
+## Góp ý
+
+Phát hiện đề viết khó hiểu, test sai hay lời giải chưa rõ? Hãy mở một [issue](https://github.com/vantupham/hsgo/issues).
+Mỗi góp ý đều giúp bài tập tốt hơn cho các bạn học sinh đi sau.
+
+Nếu HSGO có ích, hãy ⭐ repo và chia sẻ cho bạn bè, đồng nghiệp hay đội tuyển của bạn.
+
+---
+
+<details>
+<summary><b>Dành cho người phát triển</b></summary>
+
+### Công nghệ
+
+Astro, Preact, Tailwind CSS, CodeMirror 6. Trình biên dịch Clang chạy bằng WebAssembly (`@yowasp/clang`,
+`@bjorn3/browser_wasi_shim`). Toàn bộ là trang tĩnh trên GitHub Pages, không có máy chủ.
+
+### Chạy trên máy
 
 ```bash
 npm install
 npm run dev        # http://localhost:4321/hsgo/
 npm run build      # xuất ra thư mục dist/
+npm run validate   # kiểm tra chéo mọi bài bằng trình dịch C++ của máy (CI cũng chạy bước này)
 ```
 
-`npm run dev`/`build` tự chạy `scripts/prepare-clang.mjs`: lấy Clang từ `node_modules`, nén sẵn các file lớn
-(~27 MB) vào `public/clang/` (thư mục này không đưa vào git).
+`npm run dev`/`build` tự chạy `scripts/prepare-clang.mjs` để lấy Clang từ `node_modules` và nén sẵn (~27 MB) vào
+`public/clang/` (không đưa vào git). Mỗi lần push lên `main`, GitHub Actions (`.github/workflows/deploy.yml`) kiểm tra,
+build và phát hành lên GitHub Pages.
 
-## Phát hành
-
-Mỗi lần push lên nhánh `main`, GitHub Actions (`.github/workflows/deploy.yml`) build và phát hành lên GitHub Pages.
-Lần đầu: vào **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-
-## SEO
-
-- Sitemap tự sinh (`@astrojs/sitemap`): `/hsgo/sitemap-index.xml`, có `lastmod` lấy từ lịch sử git (CI checkout `fetch-depth: 0`).
-  Không đưa vào sitemap: sổ tay, 404, bài `hidden`, chủ đề chưa có bài (các trang này gắn `noindex`).
-- Mỗi trang có canonical, Open Graph/Twitter (ảnh `public/og.png`, tạo bằng `node scripts/make-og.mjs`) và JSON-LD
-  (`WebSite`, `BreadcrumbList`, `ItemList`, `LearningResource`) — xem `src/layouts/Base.astro`, `src/lib/seo.js`.
-- Mô tả meta của bài lấy từ đoạn đầu `problem.md` (ghi đè bằng `seo_description`); của chủ đề lấy từ `intro` trong `src/data/topics.js`.
-- Trang dạng `vantupham.github.io/hsgo/` không đặt được `robots.txt` (nằm ở gốc tên miền), nên sitemap phải nộp qua
-  Google Search Console (thuộc tính kiểu "Tiền tố URL" `https://vantupham.github.io/hsgo/`, xác minh bằng file HTML
-  đặt vào `public/`) và Bing Webmaster Tools.
-
-## Bộ chấm C++ (src/judge)
+### Bộ chấm (`src/judge`)
 
 | File | Vai trò |
 | --- | --- |
@@ -41,24 +103,24 @@ Lần đầu: vào **Settings → Pages → Build and deployment → Source: Git
 | `run-worker.js` | Chạy `.wasm` với file `.INP/.OUT` ảo, phân loại lỗi chạy |
 | `judge.js` | API: `init`, `compile`, `run` (giới hạn thời gian/bộ nhớ), `compareOutput`, `loadWasm` |
 | `problem-runner.js` | Chấm một bậc: sinh test, tính đáp án, tự đặt giới hạn thời gian |
+| `testpack.js` | Tạo bộ test `.zip` kèm script chấm ngay trên trình duyệt |
 | `sysroot/` | `bits/stdc++.h` tự cung cấp và hàm thay thế cho exception |
 
-Giới hạn đã đo (giai đoạn 0): dịch ~0,5–1 s/bài; tính toán nhanh tương đương bản dịch gốc; `scanf` nhanh,
-`cin` chậm khoảng 3 lần khi đọc hàng triệu số; DFS đệ quy sâu tối đa ~7.000 tầng; không hỗ trợ exception.
+Test **không** lưu trong repo: bộ sinh test và lời giải chuẩn được dịch thành `.wasm` lúc build, trình duyệt tự sinh
+test theo seed cố định và tính đáp án ngay trên máy học sinh.
 
-## Nội dung bài tập
+Giới hạn trên trình duyệt: dịch ~0,5–1 s/bài; tốc độ tính toán tương đương bản dịch gốc; `cin`/`cout` chậm hơn
+`scanf`/`printf` (bộ chấm tự bù thời gian); đệ quy sâu tối đa ~7.000 tầng; không hỗ trợ exception.
 
-Bài nằm trong `content/problems/`. Cách soạn bài: xem [docs/soan-bai.md](docs/soan-bai.md).
+### Soạn bài
 
-```bash
-npm run validate   # kiểm tra chéo mọi bài bằng trình dịch C++ của máy (CI cũng chạy bước này)
-```
+Bài nằm trong `content/problems/<slug>/` (`problem.md`, `steps.yaml`, `gen.cpp`, `validator.cpp`, `solutions/`).
+Hướng dẫn chi tiết: [docs/soan-bai.md](docs/soan-bai.md). Tài liệu gốc (`*.docx`, `private/`) không bao giờ đưa lên repo.
 
-Test **không** lưu trong repo: bộ sinh test và lời giải chuẩn được dịch thành `.wasm` (thư mục `public/problems/`,
-sinh khi build), trình duyệt tự sinh test theo seed cố định và tính đáp án ngay trên máy học sinh.
-Bộ test .zip cỡ thật (kèm script chấm bằng g++) cũng được tạo ngay trên trình duyệt khi học sinh bấm tải.
+### SEO
 
-## Nguyên tắc nội dung
+Sitemap tự sinh (`/hsgo/sitemap-index.xml`, `lastmod` từ lịch sử git); canonical, Open Graph và JSON-LD trong
+`src/layouts/Base.astro` và `src/lib/seo.js`. Mô tả meta của bài lấy từ đoạn đầu `problem.md` (ghi đè bằng
+`seo_description`), của chủ đề lấy từ `intro` trong `src/data/topics.js`. Ảnh chia sẻ: `node scripts/make-og.mjs`.
 
-Không đưa đề thi của Sở GD&ĐT lên repo. Mọi bài là **bài biến thể** viết lại (cốt truyện, tên file, định dạng,
-test đều mới). Tài liệu gốc (`*.docx`, `private/`) đã được loại khỏi git bằng `.gitignore`.
+</details>
