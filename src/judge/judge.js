@@ -60,7 +60,7 @@ class Judge {
 
   /**
    * Chạy chương trình. files: { 'TEN.INP': '...' }.
-   * Trả về { status: OK|RE|TLE|MLE, timeMs, files, stdout, stderr, message, memBytes }.
+   * Trả về { status: OK|RE|TLE|MLE, timeMs, files, stdout, stderr, message, memBytes, memUsedBytes }.
    */
   run(module, { files = {}, stdin = '', args = [], timeLimitMs = 1000, memoryLimitMb = 256, captureStdout = false } = {}) {
     return new Promise((resolve) => {

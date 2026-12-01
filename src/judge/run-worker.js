@@ -46,6 +46,8 @@ function collector(limit) {
   };
 }
 
+const STACK_RESERVE = 64 * 1024 * 1024;
+
 self.onmessage = async ({ data }) => {
   const { module, files = {}, stdin = '', args = [], memoryLimitMb = 256, captureStdout = false } = data;
   const enc = new TextEncoder();
@@ -89,9 +91,12 @@ self.onmessage = async ({ data }) => {
   }
   const timeMs = performance.now() - t0;
   const memBytes = inst.exports.memory?.buffer?.byteLength ?? 0;
-  if (status === 'OK' && memBytes > memoryLimitMb * 1024 * 1024) {
+  // Bộ nhớ tuyến tính luôn chứa sẵn 64 MB dành cho ngăn xếp (xem LINK trong clang-worker.js) dù chương trình
+  // không dùng tới; như các máy chấm thật, chỉ tính phần còn lại (biến toàn cục + heap).
+  const memUsedBytes = Math.max(0, memBytes - STACK_RESERVE);
+  if (status === 'OK' && memUsedBytes > memoryLimitMb * 1024 * 1024) {
     status = 'MLE';
-    message = `Dùng ${(memBytes / 1048576).toFixed(0)} MB, vượt giới hạn ${memoryLimitMb} MB.`;
+    message = `Dùng ${(memUsedBytes / 1048576).toFixed(0)} MB, vượt giới hạn ${memoryLimitMb} MB.`;
   }
   const outFiles = {};
   const dec = new TextDecoder();
@@ -100,5 +105,5 @@ self.onmessage = async ({ data }) => {
       outFiles[name] = dec.decode(node.data.length > 16 * MAX_TEXT ? node.data.subarray(0, 16 * MAX_TEXT) : node.data);
     }
   }
-  self.postMessage({ status, exitCode, message, timeMs, memBytes, stdout: out.text, stderr: err.text, files: outFiles });
+  self.postMessage({ status, exitCode, message, timeMs, memBytes, memUsedBytes, stdout: out.text, stderr: err.text, files: outFiles });
 };

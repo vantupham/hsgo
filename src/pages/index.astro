@@ -51,7 +51,7 @@ const steps = [
 
   <section class="py-6">
     <div class="mb-6"><h2 class="text-2xl font-bold tracking-tight">Bài mới</h2><p class="text-muted">Viết lại từ ý tưởng đề thi thành phố, chia nhỏ theo từng subtask.</p></div>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard p={p} />)}</div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard p={p} showTopic />)}</div>
   </section>
 
   <section id="chu-de" class="scroll-mt-20 py-10">

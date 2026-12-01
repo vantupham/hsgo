@@ -111,7 +111,7 @@ export class ProblemRunner {
       const r = await getJudge().run(module, { files: { [inName]: s.in }, timeLimitMs: 2000, memoryLimitMb: this.p.memoryLimitMb });
       const got = r.files?.[outName];
       const verdict = r.status !== 'OK' ? r.status : got == null ? 'NO' : compareOutput(s.out, got) ? 'AC' : 'WA';
-      out.push({ name: `Ví dụ ${i + 1}`, verdict, timeMs: r.timeMs, got, expected: s.out, input: s.in, message: r.message });
+      out.push({ name: `Ví dụ ${i + 1}`, verdict, timeMs: r.timeMs, memBytes: r.memUsedBytes, got, expected: s.out, input: s.in, message: r.message });
     }
     return out;
   }
@@ -160,7 +160,7 @@ export class ProblemRunner {
       if (r.status !== 'OK') verdict = r.status;
       else if (got == null) verdict = 'NO';
       else verdict = compareOutput(t.expected, got) ? 'AC' : 'WA';
-      results[k] = { name: t.name, verdict, timeMs: r.timeMs, message: r.message };
+      results[k] = { name: t.name, verdict, timeMs: r.timeMs, memBytes: r.memUsedBytes, message: r.message };
       if (verdict !== 'AC' && !firstFail) {
         firstFail = {
           name: t.name, verdict, message: r.message, stderr: r.stderr,
@@ -175,7 +175,7 @@ export class ProblemRunner {
     const passed = results.filter((r) => r.verdict === 'AC').length;
     return {
       verdict: passed === tests.length ? 'AC' : (firstFail?.verdict ?? 'WA'),
-      results, firstFail, passed, total: tests.length, timeLimitMs: tl, mode,
+      results, firstFail, passed, total: tests.length, timeLimitMs: tl, memoryLimitMb: this.p.memoryLimitMb, mode,
       maxIoBonusMs: Math.max(0, ...tests.map(ioBonus)),
     };
   }

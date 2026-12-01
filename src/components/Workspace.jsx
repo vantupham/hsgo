@@ -8,6 +8,8 @@ import { getProblemProgress, updateStep, resetProblem } from '../lib/progress.js
 const Html = ({ html, class: cls = '' }) => <div class={`prose-hs ${cls}`} dangerouslySetInnerHTML={{ __html: html }} />;
 const norm = (s) => (s ?? '').replace(/\r/g, '').split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).join('\n').trim();
 const fmtMs = (ms) => (ms == null ? '' : ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${Math.round(ms)} ms`);
+const fmtMem = (b) => (b == null ? '' : b >= 10 * 1048576 ? `${Math.round(b / 1048576)} MB` : `${(b / 1048576).toFixed(1)} MB`);
+const maxOf = (rs, k) => { const v = rs.map((r) => r[k]).filter((x) => x != null); return v.length ? Math.max(...v) : null; };
 const TYPE_LABEL = { quiz: 'Đọc hiểu', choice: 'Trắc nghiệm', testcase: 'Tự tạo test', code: 'Lập trình', reflect: 'Phản tư' };
 
 // ---------- Gợi ý & lời giải ----------
@@ -241,14 +243,22 @@ function CodeStep({ problem, step, st, update, runner, prevCode }) {
               {res.mode === 'samples'
                 ? `Ví dụ: đúng ${res.passed}/${res.total}. Bấm "Nộp bài" để chấm toàn bộ test.`
                 : res.verdict === 'AC' ? `Đạt bậc này: đúng ${res.passed}/${res.total} test.` : `Đúng ${res.passed}/${res.total} test.`}
-              <span class="ml-2 text-xs text-muted">Giới hạn {fmtMs(res.timeLimitMs)}{res.maxIoBonusMs > 50 ? ` (+ tới ${fmtMs(res.maxIoBonusMs)} bù cin/cout)` : ''} · dịch {fmtMs(res.compileMs)}</span>
+              <div class="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                <span>Chạy lâu nhất <b class="font-mono">{fmtMs(maxOf(results, 'timeMs')) || '—'}</b> / giới hạn {fmtMs(res.timeLimitMs)}{res.maxIoBonusMs > 50 ? ` (+ tới ${fmtMs(res.maxIoBonusMs)} bù cin/cout)` : ''}</span>
+                <span>Bộ nhớ nhiều nhất <b class="font-mono">{fmtMem(maxOf(results, 'memBytes')) || '—'}</b> / giới hạn {res.memoryLimitMb ?? problem.memoryLimitMb} MB</span>
+                <span>Dịch {fmtMs(res.compileMs)}</span>
+              </div>
             </div>
           )}
-          <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 2xl:grid-cols-3">
             {results.map((r) => (
-              <div class="flex items-center justify-between gap-2 rounded-lg border border-line px-2.5 py-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2 rounded-lg border border-line px-2.5 py-1.5 text-xs" title={r.message || undefined}>
                 <span class="truncate">{r.name}</span>
-                <span class="flex items-center gap-1.5"><span class="font-mono text-muted">{fmtMs(r.timeMs)}</span><Verdict v={r.verdict} /></span>
+                <span class="flex shrink-0 items-center gap-1.5">
+                  {r.timeMs != null && <span class="font-mono text-muted" title="Thời gian chạy">{fmtMs(r.timeMs)}</span>}
+                  {r.memBytes != null && <span class="font-mono text-muted" title="Bộ nhớ dùng (biến toàn cục + heap)">· {fmtMem(r.memBytes)}</span>}
+                  <Verdict v={r.verdict} />
+                </span>
               </div>
             ))}
           </div>
