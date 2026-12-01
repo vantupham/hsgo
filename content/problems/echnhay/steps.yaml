@@ -1,0 +1,90 @@
+id: echnhay
+title: Ếch nhảy qua sông
+summary: "QHĐ dp[i] = c[i] + min(dp[i − K..i − 1]): min của cửa sổ trượt độ dài K bằng deque giữ các chỉ số có dp tăng dần. O(N); tham lam \"nhảy tới hòn rẻ nhất\" sai."
+topics: [ngan-xep-hang-doi, quy-hoach-dong]
+level: Chuẩn HSG
+files: { input: ECHNHAY.INP, output: ECHNHAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 2
+      1 100 3 100 5 1
+    out: |
+      10
+    note: "Nhảy 1 → 3 → 5 → 6: 1 + 3 + 5 + 1 = 10."
+  - in: |
+      6 2
+      0 1 9 9 9 0
+    out: |
+      10
+    note: "Đi 1 → 2 → 4 → 6. Nhảy tới hòn rẻ nhất phía trước (hòn 2, rồi hòn 3) sẽ phải giẫm ba hòn đắt."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tham.cpp: { fail: [sub1, sub2] }
+  loi-int.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, K = 3, sức lực `4 0 7 2 3`. Tổng ít nhất là bao nhiêu?
+    answer: "7"
+    verify: { input: "5 3\n4 0 7 2 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "dp[i] = sức lực ít nhất để đứng trên hòn i. dp[1] = c[1]; dp[i] = c[i] + min(dp[j]) với max(1, i − K) ≤ j < i."
+      - "Tổng tới 10¹⁵: long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        QHĐ thẳng: O(N·K).
+
+  - id: cua-so
+    type: choice
+    title: Min của K giá trị trước
+    prompt: |
+      Khi i tăng 1, tập {dp[i − K], …, dp[i − 1]} thay đổi thế nào, và lấy min của nó bằng gì?
+    choices:
+      - "Thêm dp[i − 1], bỏ dp[i − K − 1] — cửa sổ trượt; deque đơn điệu cho min trong O(1) trung bình"
+      - "Thay đổi hoàn toàn, phải tính lại"
+      - "Chỉ thêm phần tử, nên giữ một biến min là đủ"
+      - "Dùng sắp xếp"
+    answer: 0
+    explain: "Đây đúng là cửa sổ trượt độ dài K, như bài Biên độ nhiệt theo khung — chỉ khác ở chỗ giá trị trong cửa sổ (dp) được tính dần trong lúc trượt. Giữ một biến min chung thì sai, vì phần tử min có thể ra khỏi cửa sổ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Deque chứa chỉ số. Với i: bỏ đầu khi đầu < i − K; dp[i] = c[i] + dp[đầu]; bỏ đuôi khi dp[đuôi] ≥ dp[i]; đẩy i."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ + deque min: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu ếch được nhảy tối thiểu A và tối đa B hòn mỗi lần, cửa sổ của dp[i] là gì? (So sánh với bài Chiến dịch lãi nhất.)

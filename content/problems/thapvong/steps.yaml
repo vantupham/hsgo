@@ -1,0 +1,88 @@
+id: thapvong
+title: Tháp canh vòng tròn
+summary: "Phần tử lớn hơn kế tiếp trên vòng tròn: đi qua dãy hai lần (chỉ số j = 0..2N − 1, phần tử j mod N), ngăn xếp đơn điệu chỉ nhận phần tử ở lượt đầu; gặp tháp cao hơn đỉnh thì đáp án của đỉnh là j − đỉnh. O(N)."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: THAPVONG.INP, output: THAPVONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 1 4 1 2
+    out: |
+      2 1 0 1 1
+    note: "Tháp 5 (cao 2) đi một bước là tới tháp 1 (cao 3)."
+  - in: |
+      3
+      5 5 5
+    out: |
+      0 0 0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, chiều cao `2 5 1 4`. Ghi đáp án của bốn tháp (cách nhau một dấu cách).
+    answer: "1 0 1 2"
+    verify: { input: "4\n2 5 1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi tháp i, thử d = 1, 2, …, N − 1, xét tháp (i + d) mod N."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đi vòng cho từng tháp: O(N²).
+
+  - id: hai-vong
+    type: choice
+    title: Xử lý vòng tròn
+    prompt: |
+      Ở bài Chờ ngày ấm hơn (hàng thẳng), ta đi qua dãy một lần với ngăn xếp đơn điệu. Với vòng tròn, cách nào đúng?
+    choices:
+      - "Đi qua dãy HAI lần (vị trí j mod N); lượt thứ hai chỉ để bật các tháp còn chờ, không đẩy thêm"
+      - "Đi một lần là đủ"
+      - "Đi ngược chiều kim đồng hồ"
+      - "Sắp xếp các tháp theo chiều cao trước"
+    answer: 0
+    explain: "Một tháp ở cuối dãy có thể cần nhìn qua điểm nối sang đầu dãy. Lượt thứ hai cho các tháp còn trong ngăn xếp \"thấy\" đầu dãy một lần nữa; tháp cao hơn gần nhất luôn cách không quá N − 1 bước nên hai lượt là đủ. Đáp án = j − i với j tính trên dãy nhân đôi."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Với j từ 0 đến 2N − 1: h = a[j mod N]; trong khi đỉnh có a[đỉnh] < h: kq[đỉnh] = j − đỉnh, bật. Nếu j < N thì đẩy j."
+      - "Các tháp còn lại trong ngăn xếp cuối cùng có đáp án 0 (cao nhất, hoặc bằng tháp cao nhất)."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp đơn điệu trên dãy nhân đôi: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thay vì đi hai lượt, có thể bắt đầu đi từ tháp CAO NHẤT không? Vì sao điều đó cũng xử lý được vòng tròn?

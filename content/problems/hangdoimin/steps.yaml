@@ -1,0 +1,94 @@
+id: hangdoimin
+title: Hàng đợi có min
+summary: "Deque đơn điệu chứa (điểm, số thứ tự vào): người mới vào bỏ ở đuôi những người điểm LỚN HƠN mình (giữ người bằng điểm); người đầu hàng ra thì bỏ đầu deque nếu đúng số thứ tự của họ. Đầu deque là min, O(1) trung bình."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: HANGDOIMIN.INP, output: HANGDOIMIN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      10
+      1 4
+      1 2
+      1 2
+      3
+      2
+      2
+      3
+      1 6
+      2
+      3
+    out: |
+      2
+      2
+      6
+    note: "Hai thí sinh cùng điểm 2: người thứ nhất vào thi rồi thì vẫn còn người thứ hai."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-sogiatri.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các thao tác: `1 3`, `1 8`, `1 5`, `2`, `3`. In ra số nào?
+    answer: "5"
+    verify: { input: "5\n1 3\n1 8\n1 5\n2\n3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 5000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxQ", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng deque (hoặc queue) chứa cả hàng; câu hỏi 3 duyệt tìm min."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt tìm min: O(Q²) trong trường hợp xấu.
+
+  - id: bo-duoi
+    type: choice
+    title: Ai không bao giờ là min nữa?
+    prompt: |
+      Thí sinh mới có điểm x vào cuối hàng. Thí sinh nào đang trong hàng có thể bỏ khỏi danh sách ứng viên min ngay?
+    choices:
+      - "Những người có điểm LỚN HƠN x: họ rời hàng trước người mới, nên chừng nào họ còn thì người mới cũng còn và nhỏ hơn họ"
+      - "Những người có điểm nhỏ hơn x"
+      - "Người đứng đầu hàng"
+      - "Không ai cả"
+    answer: 0
+    explain: "Bỏ họ ở đuôi deque; danh sách ứng viên còn lại có điểm không giảm từ đầu tới đuôi, đầu deque là min. Người BẰNG điểm x thì giữ lại — nếu bỏ, khi người cũ rời hàng mà so theo điểm sẽ xoá nhầm. Cách an toàn: lưu số thứ tự vào hàng, khi người đầu hàng ra thì chỉ bỏ đầu deque nếu đúng là người đó."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đếm vao (số người đã vào) và ra (số người đã ra). Vào: bỏ đuôi khi điểm đuôi > x, đẩy (x, vao++)."
+      - "Ra: nếu đầu deque có số thứ tự = ra thì bỏ đầu; ra++. Hỏi: điểm ở đầu deque."
+    solution:
+      file: full.cpp
+      text: |
+        Deque đơn điệu: mỗi người vào/ra deque tối đa một lần.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cách khác: dựng hàng đợi từ HAI ngăn xếp có min (bài Chồng đĩa). Hãy mô tả cách làm. Cách nào bạn thấy dễ viết đúng hơn?

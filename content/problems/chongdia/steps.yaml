@@ -1,0 +1,92 @@
+id: chongdia
+title: Chồng đĩa
+summary: "Ngăn xếp có min: mỗi phần tử nhớ thêm min của nó và mọi phần tử bên dưới (min(x, min ở đỉnh cũ)). Bật đi thì đỉnh mới vẫn giữ đúng min của phần còn lại. Mọi thao tác O(1)."
+topics: [ngan-xep-hang-doi]
+level: Nền tảng
+files: { input: CHONGDIA.INP, output: CHONGDIA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      1 5
+      1 3
+      3
+      1 7
+      3
+      2
+      2
+      3
+    out: |
+      3
+      3
+      5
+    note: "Sau khi lấy đĩa 7 và đĩa 3 ra, chỉ còn đĩa 5."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-minchung.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các thao tác: `1 4`, `1 9`, `1 2`, `2`, `3`. In ra số nào?
+    answer: "4"
+    verify: { input: "5\n1 4\n1 9\n1 2\n2\n3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 5000.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxQ", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Dùng vector làm ngăn xếp; câu hỏi 3 duyệt cả vector tìm min."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt tìm min mỗi câu hỏi: O(Q²) trong trường hợp xấu.
+
+  - id: min-kem
+    type: choice
+    title: Nhớ min ở đâu?
+    prompt: |
+      Vì sao một biến min chung (cập nhật khi đặt đĩa) là không đủ?
+    choices:
+      - "Khi đĩa nhẹ nhất bị lấy ra, không biết min mới là bao nhiêu; phải nhớ min của từng \"tầng\" chồng đĩa"
+      - "Vì biến min có thể tràn số"
+      - "Vì đĩa nặng hơn có thể đặt sau"
+      - "Một biến min chung là đủ"
+    answer: 0
+    explain: "Mỗi lần đặt đĩa x, lưu kèm m = min(x, m của đĩa bên dưới). Khi lấy đĩa trên cùng ra, chồng còn lại y hệt như trước lúc đặt nó, và đĩa ở đỉnh mới vẫn lưu đúng min của chồng đó."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁶.
+    samples: [1]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "vector<pair<long long,long long>>: (khối lượng, min tới đây). Đặt: push_back({x, rỗng ? x : min(x, back().second)})."
+      - "Câu hỏi 3: back().second. Ghi kết quả vào một xâu, in một lần."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp kèm min: O(1) mỗi thao tác.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thay ngăn xếp bằng HÀNG ĐỢI (lấy đĩa dưới cùng ra), cách "nhớ min kèm theo" còn dùng được không? Vì sao? (Xem bài Hàng đợi có min.)

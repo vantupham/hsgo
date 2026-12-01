@@ -1,0 +1,89 @@
+id: hangcay
+title: Đốn cây
+summary: "Lượt cây i bị đốn = 1 + lượt muộn nhất của các cây thấp hơn nằm giữa nó và cây cao hơn gần nhất bên trái (không có cây cao hơn thì không bị đốn). Ngăn xếp đơn điệu giảm (chiều cao, lượt): bật các cây thấp hơn, lấy max lượt của chúng. O(N)."
+topics: [ngan-xep-hang-doi]
+level: Nâng cao
+files: { input: HANGCAY.INP, output: HANGCAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      10
+      10 9 7 8 6 5 3 4 2 1
+    out: |
+      2
+    note: "Lượt 1 đốn 9, 7, 6, 5, 3, 2, 1 (các cây có cây ngay bên trái cao hơn), còn 10 8 4. Lượt 2 đốn 8 và 4."
+  - in: |
+      6
+      6 1 2 3 4 5
+    out: |
+      5
+    note: "Mỗi lượt chỉ đốn được cây đứng ngay sau cây 6."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-demso.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hàng cây `4 3 1 2`. Có bao nhiêu lượt có cây bị đốn?
+    answer: "2"
+    verify: { input: "4\n4 3 1 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mô phỏng: mỗi lượt tạo hàng mới gồm cây đầu tiên và các cây cao hơn cây ngay bên trái chúng (trong hàng CŨ). Dừng khi hàng không đổi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng lượt: tối đa N lượt, mỗi lượt O(N).
+
+  - id: luot
+    type: choice
+    title: Cây i bị đốn lúc nào?
+    prompt: |
+      Gọi p là cây gần nhất bên trái cao hơn cây i (nếu không có, cây i không bao giờ bị đốn). Các cây nằm giữa p và i đều thấp hơn i. Cây i bị đốn ở lượt nào?
+    choices:
+      - "Lượt (muộn nhất trong các lượt đốn những cây ở giữa) + 1; nếu không có cây ở giữa thì lượt 1"
+      - "Lượt (số cây ở giữa) + 1"
+      - "Luôn ở lượt 1"
+      - "Lượt bằng chiều cao của p trừ chiều cao của i"
+    answer: 0
+    explain: "Cây i chỉ bị đốn khi cây đứng ngay bên trái nó cao hơn. Các cây ở giữa (thấp hơn i) không đốn được i; chúng bị đốn song song, nên phải chờ cây cuối cùng trong số đó biến mất, rồi p (hoặc một cây cao hơn i) đứng sát i và đốn i ở lượt sau. Đếm số cây ở giữa là sai vì chúng bị đốn cùng lúc."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ngăn xếp các cặp (chiều cao, lượt bị đốn), chiều cao giảm dần từ đáy. Cây mới h: m = 0; trong khi đỉnh thấp hơn h: m = max(m, lượt đỉnh), bật."
+      - "Nếu ngăn xếp còn phần tử: lượt của cây mới = m + 1; ngược lại 0. Đáp án là lượt lớn nhất."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp đơn điệu với lượt của từng cây: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao các cây bị bật khỏi ngăn xếp không bao giờ cần xét lại cho các cây sau?
