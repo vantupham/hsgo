@@ -1,0 +1,96 @@
+id: tinnhan
+title: Tin nhắn chuyển tiếp
+summary: "BFS từ S theo từng lớp cho số lần chuyển ít nhất tới mỗi bạn; đếm các bạn có 1 ≤ d ≤ K. O(N + M). Lan từng lượt quét mọi cạnh tốn O(K·M); DFS gán khoảng cách lần đầu gặp thì sai."
+topics: [do-thi]
+level: Nền tảng
+files: { input: TINNHAN.INP, output: TINNHAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 6 1 2
+      1 2
+      2 3
+      3 4
+      1 5
+      5 4
+      4 6
+    out: |
+      4
+    note: "Lần 1: bạn 2, 5. Lần 2: bạn 3 (qua 2) và bạn 4 (qua 5). Bạn 6 cần 3 lần chuyển."
+  - in: |
+      4 2 3 3
+      1 2
+      3 4
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dfs.cpp: { fail: [sub1, sub2] }
+  loi-nhohon.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, S = 1, K = 1, các cặp bạn bè: 1–2, 2–3, 1–3, 4–5. Có bao nhiêu bạn nhận được tin?
+    answer: "2"
+    verify: { input: "5 4 1 1\n1 2\n2 3\n1 3\n4 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "biet[i] = bạn i đã biết tin. Lặp K lượt: duyệt mọi cặp (u, v), ai biết tin từ lượt TRƯỚC thì bạn kia biết tin ở lượt này (dùng một mảng mới cho mỗi lượt)."
+      - "Có thể dừng sớm khi một lượt không có ai mới biết tin."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lan từng lượt: O(K · (N + M)).
+
+  - id: theo-lop
+    type: choice
+    title: BFS theo lớp
+    prompt: |
+      BFS từ S lấy ra các bạn theo thứ tự d = 0, 1, 2, … Điều đó cho ta gì?
+    choices:
+      - "d[v] là số lần chuyển ÍT NHẤT tới v; bạn v nhận được tin khi và chỉ khi 1 ≤ d[v] ≤ K, nên chỉ cần một lần BFS"
+      - "d[v] là số đường đi khác nhau tới v"
+      - "Phải BFS K lần, mỗi lần một lớp"
+      - "BFS hay DFS đều cho d[v] giống nhau"
+    answer: 0
+    explain: "Lớp thứ t của BFS chính là những bạn nhận tin lần đầu ở lần chuyển thứ t. DFS gán d lần đầu gặp qua một đường vòng có thể lớn hơn K dù có đường ngắn hơn (ví dụ 1: DFS có thể tới bạn 3 qua 1 → 5 → 4 → 3 với d = 3, dù 1 → 2 → 3 chỉ cần 2 lần). Có thể dừng mở rộng ở lớp K."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Danh sách kề hai chiều; d[S] = 0, BFS bằng hàng đợi."
+      - "Lấy u ra: nếu 1 ≤ d[u] ≤ K thì đếm. Nếu d[u] = K thì không cần mở rộng tiếp từ u."
+    solution:
+      file: full.cpp
+      text: |
+        BFS từ S: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có nhiều bạn cùng đăng tin một lúc (nhiều S), bạn sửa lời giải thế nào? Bài này liên quan gì tới bài Cháy rừng?

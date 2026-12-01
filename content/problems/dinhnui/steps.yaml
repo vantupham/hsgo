@@ -1,0 +1,100 @@
+id: dinhnui
+title: Đỉnh núi
+summary: "Loang từng vùng cùng độ cao; trong lúc loang, gặp ô kề cao hơn thì vùng không phải đỉnh — nhưng vẫn phải loang hết vùng để các ô của nó không bị xét lại như vùng mới. O(R·C). Đếm từng ô hoặc dừng loang sớm đều sai."
+topics: [do-thi]
+level: Nền tảng
+files: { input: DINHNUI.INP, output: DINHNUI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+      11221
+      13321
+      11111
+      55111
+    out: |
+      2
+    note: "Hai đỉnh: vùng 33 và vùng 55. Vùng 222 (hàng 1 cột 3–4 và hàng 2 cột 4) kề ô có độ cao 3 nên không phải đỉnh."
+  - in: |
+      3 4
+      2222
+      3122
+      1111
+    out: |
+      1
+    note: "Vùng 2 gồm sáu ô kề ô độ cao 3 (hàng 2, cột 1) nên không phải đỉnh; chỉ ô 3 là đỉnh."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tungo.cpp: { fail: [sub1, sub2] }
+  loi-dungsom.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới dưới đây có bao nhiêu đỉnh núi?
+      ```
+      444
+      414
+      ```
+    answer: "1"
+    verify: { input: "2 3\n444\n414\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Gán nhãn vùng: hai ô kề nhau CÙNG độ cao thì cùng nhãn (lan nhãn nhỏ nhất tới khi không đổi)."
+      - "Với mỗi ô, nếu có ô kề cao hơn thì đánh dấu nhãn của nó là 'hỏng'. Đáp án = số nhãn không hỏng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lan nhãn rồi đánh dấu các vùng hỏng.
+
+  - id: ca-vung
+    type: choice
+    title: Loang hết cả vùng
+    prompt: |
+      Bạn An loang một vùng và **dừng ngay** khi gặp ô kề cao hơn (vì đã biết vùng này không phải đỉnh). Ví dụ 2 vẫn ra đúng, nhưng ví dụ 1 ra 3. Vì sao?
+    choices:
+      - "Các ô chưa kịp loang của vùng vẫn chưa được đánh dấu; sau đó chúng được loang lại như một vùng mới, và phần đó có thể không kề ô cao hơn nên bị đếm nhầm là đỉnh"
+      - "Vì dừng sớm làm chương trình chạy quá thời gian"
+      - "Vì phải loang theo 8 hướng"
+      - "Vì ô ở mép bản đồ phải coi như kề ô cao hơn"
+    answer: 0
+    explain: "Vùng là đơn vị để xét: chỉ kết luận khi đã đi hết mọi ô của nó. Ở ví dụ 1, vùng độ cao 1 rất lớn bị dừng giữa chừng khi gặp ô 3; hai ô (3, 5) và (4, 5) của nó chưa được thăm, lần sau được loang như một vùng mới không kề ô cao hơn nên bị đếm nhầm."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi ô chưa thăm: BFS qua các ô kề CÙNG độ cao, đặt cờ dinh = true."
+      - "Trong BFS, mọi ô kề cao hơn thì dinh = false, nhưng không dừng; hết hàng đợi mới cộng dinh vào đáp án."
+    solution:
+      file: full.cpp
+      text: |
+        Loang từng vùng phẳng: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Muốn đếm "thung lũng" (mọi ô kề đều cao hơn), bạn sửa đúng một chỗ nào? Vì sao loang được dùng cả khi cạnh nối các ô phụ thuộc vào giá trị trong ô?

@@ -1,0 +1,93 @@
+id: duongdai
+title: Tuyến đường dài nhất
+summary: "Đường kính cây bằng hai lần BFS: từ đỉnh bất kỳ tìm đỉnh xa nhất a (a là một đầu của đường kính), rồi BFS từ a, khoảng cách xa nhất là đáp án. O(N). BFS một lần từ đỉnh 1 là sai; DFS đệ quy tràn ngăn xếp trên cây hình đường thẳng."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: DUONGDAI.INP, output: DUONGDAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      1 2
+      2 3
+      3 4
+      2 5
+      5 6
+      6 7
+    out: |
+      5
+    note: "Lộ trình dài nhất 4 – 3 – 2 – 5 – 6 – 7 gồm 5 con đường. Thành phố 1 xa nhất cũng chỉ cách thành phố 7 là 4."
+  - in: |
+      1
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motlan.cpp: { fail: [sub1, sub2] }
+  loi-dequy.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, các con đường: 1–2, 1–3, 1–4, 4–5. Khoảng cách lớn nhất là bao nhiêu?
+    answer: "3"
+    verify: { input: "5\n1 2\n1 3\n1 4\n4 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "BFS từ một thành phố cho khoảng cách tới mọi thành phố khác. Làm vậy với mọi thành phố và lấy max."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS từ mọi đỉnh: O(N²).
+
+  - id: hai-lan
+    type: choice
+    title: Hai lần BFS
+    prompt: |
+      BFS từ thành phố 1 tìm được thành phố xa nhất a. Điều gì đúng về a?
+    choices:
+      - "a là một đầu mút của MỘT lộ trình dài nhất; BFS lần nữa từ a, khoảng cách xa nhất chính là đáp án"
+      - "Khoảng cách từ 1 tới a đã là đáp án"
+      - "a luôn là lá có số nhỏ nhất"
+      - "Phải BFS từ mọi lá mới chắc chắn"
+    answer: 0
+    explain: "Trong cây, đỉnh xa nhất tính từ bất kỳ đỉnh nào luôn là đầu mút của một đường kính (chứng minh bằng cách giả sử ngược lại và ghép đường đi). Ví dụ 1: từ thành phố 1 xa nhất là 7 (4 đường); từ 7 xa nhất là 4 (5 đường). Dùng BFS hoặc ngăn xếp tự quản lý — cây dạng đường thẳng 2·10⁵ đỉnh làm DFS đệ quy tràn ngăn xếp."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm bfs(s) trả về đỉnh xa nhất và để lại mảng khoảng cách d."
+      - "a = bfs(1); b = bfs(a); in d[b]."
+    solution:
+      file: full.cpp
+      text: |
+        Hai lần BFS: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mạng đường có thêm vài con đường tạo thành vòng (không còn là cây), cách hai lần BFS còn đúng không? Thử tìm một ví dụ nhỏ.

@@ -1,0 +1,95 @@
+id: dimai
+title: Đi mãi không dừng
+summary: "Phòng vô tận = phòng đi tới được một chu trình. Làm ngược: phòng không có cửa ra chắc chắn dừng; phòng mà mọi cửa ra dẫn tới phòng chắc chắn dừng cũng vậy — Kahn theo bậc RA trên đồ thị ngược. Phòng không bao giờ bị loại là phòng vô tận. O(N + M). Kahn theo bậc vào cho tập khác."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: DIMAI.INP, output: DIMAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 6
+      1 2
+      2 3
+      3 2
+      3 4
+      5 1
+      6 5
+    out: |
+      5
+    note: "Phòng 2 và 3 đi vòng qua lại mãi; phòng 1, 5, 6 đi tới được vòng đó. Phòng 4 không có cửa ra."
+  - in: |
+      3 2
+      1 2
+      2 3
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bacvao.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, các cửa: 1 → 2, 2 → 2, 2 → 5, 3 → 4, 4 → 1. Có bao nhiêu phòng vô tận?
+    answer: "4"
+    verify: { input: "5 5\n1 2\n2 2\n2 5\n3 4\n4 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Phòng 'chắc chắn dừng': không có cửa ra, hoặc mọi cửa ra đều dẫn tới phòng chắc chắn dừng."
+      - "Lặp từng lượt: duyệt mọi cửa để biết phòng nào còn cửa ra tới phòng chưa bị loại; phòng nào không còn thì loại. Dừng khi một lượt không loại thêm phòng nào. Đáp án = số phòng chưa bị loại."
+    solution:
+      file: sub1.cpp
+      text: |
+        Loại từng lượt: O(N · M).
+
+  - id: bac-ra
+    type: choice
+    title: Bậc vào hay bậc ra?
+    prompt: |
+      Bạn Linh dùng Kahn như bài Môn học tiên quyết: lặp lại việc bỏ các phòng có **bậc vào** 0, đếm các phòng còn lại. Ví dụ 1 ra 3. Sai ở đâu, sửa thế nào?
+    choices:
+      - "Bỏ phòng bậc vào 0 để lại các phòng đi tới được TỪ chu trình (phòng 2, 3, 4). Cần bỏ phòng bậc RA 0: lấy phòng v ra thì giảm bậc ra của mọi phòng u có cửa u → v (dùng danh sách kề ngược)"
+      - "Chỉ cần đếm thêm phòng 1"
+      - "Phải dùng DFS đệ quy thay cho Kahn"
+      - "Kahn không dùng được khi đồ thị có chu trình"
+    answer: 0
+    explain: "Một phòng còn lại sau khi bỏ hết phòng bậc ra 0 luôn có ít nhất một cửa ra tới phòng còn lại, nên đi mãi được trong tập đó. Ngược lại phòng bị bỏ thì mọi lựa chọn đều dẫn tới phòng cụt. Đây là Kahn trên đồ thị ngược."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "ra[a] = số cửa ra của phòng a; nguoc[b] chứa a cho mỗi cửa a → b. Đẩy mọi phòng có ra = 0 vào hàng đợi."
+      - "Lấy v ra: với mỗi u trong nguoc[v], giảm ra[u]; về 0 thì đẩy u. Đáp án = N − số phòng đã đẩy."
+    solution:
+      file: full.cpp
+      text: |
+        Kahn theo bậc ra trên đồ thị ngược: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu người chơi KHÔNG được tự chọn cửa (đối thủ chọn thay, cố làm trò chơi dừng), phòng nào vẫn chắc chắn đi mãi? Bạn sẽ sửa điều kiện loại phòng ra sao?

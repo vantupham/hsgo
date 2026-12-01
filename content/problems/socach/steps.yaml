@@ -1,0 +1,96 @@
+id: socach
+title: Số cách đi nhanh nhất
+summary: "BFS từ nút 1; cnt[v] = tổng cnt[u] trên các cạnh (u, v) có d[v] = d[u] + 1. BFS lấy đỉnh theo lớp nên cnt[u] đã đủ khi u được lấy ra. Bỏ qua cạnh cùng lớp/về lớp trước; lấy dư sau mỗi phép cộng. O(N + M)."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: SOCACH.INP, output: SOCACH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      1 2
+      1 3
+      2 4
+      3 4
+      2 3
+      4 5
+    out: |
+      3 2
+    note: "Hai lộ trình 3 phút: 1–2–4–5 và 1–3–4–5. Con đường 2–3 không nằm trên lộ trình nhanh nhất nào."
+  - in: |
+      4 2
+      1 2
+      3 4
+    out: |
+      -1 0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-cunglop.cpp: { fail: [sub1, sub2] }
+  loi-khongmod.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, các con đường: 1–2, 1–2 (hai con đường khác nhau), 2–4, 1–3, 3–4. Ghi hai số cần in, cách nhau một dấu cách.
+    answer: "2 3"
+    verify: { input: "4 5\n1 2\n1 2\n2 4\n1 3\n3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 12, M ≤ 30.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "12", "--maxM", "30"]
+    time_limit_ms: 1000
+    hints:
+      - "Lộ trình nhanh nhất không bao giờ đi qua một nút hai lần. Quay lui: thử mọi đường đi không lặp nút từ 1, tới N thì so độ dài với kết quả tốt nhất."
+      - "Độ dài nhỏ hơn thì đặt lại bộ đếm = 1; bằng thì tăng bộ đếm. Có thể cắt nhánh khi độ dài đã vượt kết quả tốt nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quay lui mọi đường đi đơn: hàm mũ.
+
+  - id: dem-theo-lop
+    type: choice
+    title: Đếm theo lớp BFS
+    prompt: |
+      BFS từ nút 1 cho d[v]. Một lộ trình nhanh nhất tới v phải đi qua cạnh (u, v) nào ở bước cuối?
+    choices:
+      - "Cạnh có d[u] = d[v] − 1; nên cnt[v] = tổng cnt[u] trên các cạnh như thế, và cộng được ngay khi lấy u ra khỏi hàng đợi vì lúc đó cnt[u] đã đủ"
+      - "Mọi cạnh kề v, nên cnt[v] = số cạnh kề v"
+      - "Chỉ cạnh dẫn tới v lần đầu tiên trong BFS, nên cnt luôn bằng 1"
+      - "Cạnh có d[u] = d[v]"
+    answer: 0
+    explain: "Bỏ bước cuối của một lộ trình nhanh nhất tới v ta được lộ trình nhanh nhất tới u, với d[u] = d[v] − 1. Cạnh nối hai nút cùng lớp (như 2–3 ở ví dụ 1) hay quay về lớp trước không được cộng. BFS lấy hết lớp k rồi mới tới lớp k + 1, nên khi lấy u ra thì mọi đóng góp vào cnt[u] đã xong. Nhớ lấy dư sau MỖI phép cộng: số lộ trình có thể vượt 2⁶⁴."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "d[1] = 0, cnt[1] = 1. Lấy u ra; với mỗi v kề: nếu d[v] = -1 thì d[v] = d[u] + 1 và đẩy v vào hàng đợi."
+      - "Sau đó (cùng vòng lặp): nếu d[v] == d[u] + 1 thì cnt[v] = (cnt[v] + cnt[u]) % 1000000007. Mỗi con đường lặp lại có mặt riêng trong danh sách kề nên được đếm riêng."
+    solution:
+      file: full.cpp
+      text: |
+        BFS đếm số đường đi ngắn nhất: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu con đường là một chiều, lời giải cần sửa gì? Nếu mỗi con đường có thời gian khác nhau thì BFS còn dùng được không?

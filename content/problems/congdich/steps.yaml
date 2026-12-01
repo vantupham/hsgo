@@ -1,0 +1,94 @@
+id: congdich
+title: Cổng dịch chuyển
+summary: "BFS trên lưới, ô cổng chữ x có cạnh tới mọi ô cổng chữ x. Duyệt lại cả nhóm mỗi lần lấy ra một ô cổng tốn k² với nhóm k ô; chỉ lần lấy ra ô đầu tiên của nhóm là có ích (khoảng cách nhỏ nhất), nên đánh dấu nhóm đã dùng. O(R·C)."
+topics: [do-thi]
+level: Nâng cao
+files: { input: CONGDICH.INP, output: CONGDICH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 6
+      S.a#..
+      #a.#..
+      ...#.E
+      ...#a.
+    out: |
+      5
+    note: "Đi 2 bước tới cổng a ở hàng 1, dịch chuyển tới cổng a ở hàng 4 cột 5 (bước 3), đi lên rồi sang phải tới E."
+  - in: |
+      3 5
+      S.#.E
+      ..#..
+      aa#.b
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-theocap.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 1 × 7: `Sa.a.aE`. Cần ít nhất bao nhiêu bước?
+    answer: "3"
+    verify: { input: "1 7\nSa.a.aE\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Gom các ô cổng theo chữ: cong[x] là danh sách ô mang chữ x."
+      - "BFS như bài Lối thoát hiểm; lấy ra ô cổng chữ x thì ngoài 4 ô kề, còn thử mọi ô trong cong[x] (chưa thăm thì khoảng cách + 1)."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS, mỗi ô cổng duyệt cả nhóm: nhóm k ô tốn k².
+
+  - id: mot-lan
+    type: choice
+    title: Mỗi nhóm cổng một lần
+    prompt: |
+      Lưới 1000 × 1000 gần như toàn chữ `a`: mỗi ô cổng lấy ra lại duyệt 10⁶ ô cùng nhóm. Nhận xét nào giúp?
+    choices:
+      - "Ô cổng chữ x lấy ra ĐẦU TIÊN có khoảng cách nhỏ nhất trong nhóm; dịch chuyển từ đó đã gán khoảng cách tốt nhất có thể cho cả nhóm, nên sau lần đó đánh dấu x đã dùng và không duyệt nhóm x nữa"
+      - "Chỉ cho dịch chuyển tới ô cổng gần nhất"
+      - "Bỏ qua cổng nếu nhóm có quá nhiều ô"
+      - "Dùng DFS để ít phải duyệt hơn"
+    answer: 0
+    explain: "BFS lấy ô theo khoảng cách không giảm. Ô cổng x đầu tiên có khoảng cách d; dịch chuyển cho mọi ô cùng nhóm khoảng cách ≤ d + 1. Các ô cổng x lấy ra sau có khoảng cách ≥ d, dịch chuyển từ đó chỉ cho ≥ d + 1 — không tốt hơn. Vậy mỗi nhóm chỉ cần duyệt một lần, tổng cộng O(R·C)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Thêm mảng daDung[26]. Lấy ra ô cổng chữ x mà daDung[x] còn false: đặt true rồi duyệt cong[x]."
+      - "Ô E đầu tiên lấy ra khỏi hàng đợi cho đáp án; hàng đợi rỗng thì in -1."
+    solution:
+      file: full.cpp
+      text: |
+        BFS, mỗi nhóm cổng duyệt một lần: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Kỹ thuật "mỗi nhóm chỉ mở rộng một lần" có thể dùng ở bài nào khác (ví dụ: nhảy tới mọi vị trí có cùng giá trị trong mảng)? Nếu dịch chuyển tốn 0 bước thì sao?
