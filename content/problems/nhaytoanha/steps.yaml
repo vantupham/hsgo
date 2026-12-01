@@ -1,0 +1,94 @@
+id: nhaytoanha
+title: Nhảy giữa các toà nhà
+summary: "QHĐ dp[j] = 1 + min dp[i] qua các toà i nhảy được tới j. Các i \"mọi toà giữa thấp hơn\" chính là các đỉnh mới lộ ra khi bật ngăn xếp không tăng bằng h[j] (gộp các toà bằng nhau); đối xứng với ngăn xếp không giảm. O(N)."
+topics: [ngan-xep-hang-doi, quy-hoach-dong]
+level: Nâng cao
+files: { input: NHAYTOANHA.INP, output: NHAYTOANHA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1 3 1 4 5
+    out: |
+      3
+    note: "Ví dụ 1 → 2 → 4 → 5: từ toà 2 (cao 3) nhảy qua toà 3 (cao 1) tới toà 4 (cao 4)."
+  - in: |
+      4
+      4 2 2 4
+    out: |
+      1
+  - in: |
+      5
+      1 5 9 5 1
+    out: |
+      1
+    note: "Mọi toà ở giữa đều cao hơn hẳn hai toà đầu cuối."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motkieu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, chiều cao `2 6 6 2`. Số lần nhảy ít nhất là bao nhiêu?
+    answer: "1"
+    verify: { input: "4\n2 6 6 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "dp[1] = 0. Đi i tăng dần; từ i kéo j sang phải, giữ max và min của các toà ở giữa. Nhảy được thì dp[j] = min(dp[j], dp[i] + 1)."
+    solution:
+      file: sub1.cpp
+      text: |
+        QHĐ với mọi cặp: O(N²).
+
+  - id: ngan-xep
+    type: choice
+    title: Những toà nào nhảy được tới j?
+    prompt: |
+      Xét kiểu nhảy "mọi toà giữa thấp hơn hẳn cả hai". Giữ ngăn xếp các toà đã xét với chiều cao KHÔNG TĂNG từ đáy lên. Khi xét toà j, ta bật các toà thấp hơn h[j]. Toà nào nhảy được tới j theo kiểu này?
+    choices:
+      - "Mỗi lần bật hết một nhóm toà cùng chiều cao, toà ở đỉnh mới (nếu còn) nhảy được tới j"
+      - "Chỉ toà ở đáy ngăn xếp"
+      - "Mọi toà đã bị bật"
+      - "Chỉ toà j − 1"
+    answer: 0
+    explain: "Toà i ở đỉnh mới cao hơn nhóm vừa bật, và mọi toà giữa i và j đều ≤ nhóm đó (các toà cao hơn đã nằm trong ngăn xếp) — nên thấp hơn hẳn cả i lẫn j. Các toà bằng chiều cao bị bật cùng lúc vì toà giữa phải thấp hơn HẲN. Kiểu \"mọi toà giữa cao hơn\" làm đối xứng với ngăn xếp không giảm; còn bước nhảy sang toà kề luôn được."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "dp[j] = dp[j − 1] + 1 trước. Ngăn xếp cao: trong khi h[đỉnh] < h[j]: x = h[đỉnh], bật mọi toà cao x, nếu còn đỉnh thì dp[j] = min(dp[j], dp[đỉnh] + 1)."
+      - "Làm đối xứng với ngăn xếp thấp (bật khi h[đỉnh] > h[j]). Cuối cùng đẩy j vào cả hai ngăn xếp."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ + hai ngăn xếp đơn điệu: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao chỉ cần xét các toà ở đỉnh mới lộ ra, mà không cần xét mọi toà còn trong ngăn xếp?

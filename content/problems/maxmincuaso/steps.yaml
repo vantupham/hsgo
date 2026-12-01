@@ -1,0 +1,88 @@
+id: maxmincuaso
+title: Đoàn xe qua cầu
+summary: "a[i] là min của đoạn dài nhất (L, R) quanh nó (nhịp yếu hơn hẳn gần nhất hai bên, ngăn xếp đơn điệu): ghi best[R − L − 1] = max(…, a[i]). Đoạn ngắn hơn nằm trong đó có min ≥ a[i], nên lan best[k] = max(best[k], best[k + 1]) từ k lớn xuống. O(N)."
+topics: [ngan-xep-hang-doi]
+level: Chuẩn HSG
+files: { input: MAXMINCUASO.INP, output: MAXMINCUASO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 1 4 1 5
+    out: |
+      5 1 1 1 1
+    note: "Một xe: đứng ở nhịp 5 (tải 5). Từ hai xe trở lên, đoạn nào cũng chứa một nhịp tải 1."
+  - in: |
+      6
+      2 5 4 6 3 1
+    out: |
+      6 4 4 3 2 1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-quenlan.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tải các nhịp `4 2 6 5`. Ghi đáp án cho k = 1, 2, 3, 4 (cách nhau một dấu cách).
+    answer: "6 5 2 2"
+    verify: { input: "4\n4 2 6 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi k, tính min của mọi cửa sổ dài k bằng deque (như bài Biên độ nhiệt theo khung) và lấy max: O(N) cho mỗi k."
+    solution:
+      file: sub1.cpp
+      text: |
+        Deque cho từng k: O(N²).
+
+  - id: nguoc-lai
+    type: choice
+    title: Nghĩ ngược
+    prompt: |
+      Thay vì xét từng k, xét từng nhịp i: gọi (L, R) là khoảng lớn nhất mà a[i] là nhỏ nhất. Thông tin này cho biết gì về đáp án?
+    choices:
+      - "Với k = R − L − 1 có một đoạn đạt min a[i]; với mọi k nhỏ hơn cũng có đoạn (nằm trong khoảng đó) có min ≥ a[i]"
+      - "Đáp án của mọi k đều bằng a[i]"
+      - "Chỉ biết đáp án của k = 1"
+      - "Không cho biết gì"
+    answer: 0
+    explain: "Ghi best[R − L − 1] = max(best[R − L − 1], a[i]) cho mọi i, rồi đi k từ N − 1 xuống 1: best[k] = max(best[k], best[k + 1]). Mỗi đáp án best[k] đúng bằng min của một đoạn dài k nào đó (đoạn tối ưu có min là a[i] nào đó và nằm trong khoảng của i)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "L[i] = nhịp gần nhất bên trái có tải nhỏ hơn hẳn a[i] (−1 nếu không có), R[i] tương tự bên phải (N nếu không có): ngăn xếp đơn điệu."
+      - "best[len] = max(best[len], a[i]) với len = R[i] − L[i] − 1; rồi lan từ k = N − 1 xuống 1. In một lần bằng xâu lớn."
+    solution:
+      file: full.cpp
+      text: |
+        Phần tử nhỏ hơn gần nhất hai phía + max hậu tố: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Dãy đáp án best[1], best[2], … luôn không tăng. Vì sao? Điều đó gợi ý gì nếu đề chỉ hỏi một giá trị k?

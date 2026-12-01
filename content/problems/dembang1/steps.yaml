@@ -1,0 +1,109 @@
+id: dembang1
+title: Đếm vạt cỏ
+summary: "Đếm hình chữ nhật toàn 1: với mỗi hàng làm đáy, h[j] là chiều cao cột cỏ; số hình có cạnh phải ở j là cur[j] = cur[p] + h[j]·(j − p), với p là cột thấp hơn gần nhất bên trái (ngăn xếp đơn điệu). O(R·C)."
+topics: [ngan-xep-hang-doi]
+level: Nâng cao
+files: { input: DEMBANG1.INP, output: DEMBANG1.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 3
+      110
+      111
+    out: |
+      12
+  - in: |
+      3 3
+      101
+      111
+      010
+    out: |
+      12
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-thieu.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Vườn 1 × 3 toàn cỏ (`111`). Có bao nhiêu vạt cỏ?
+    answer: "6"
+    verify: { input: "1 3\n111\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** R, C ≤ 30.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "30"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi hình chữ nhật (hai hàng, hai cột). Đếm số ô cỏ trong hình bằng mảng cộng dồn 2D; bằng diện tích thì là vạt cỏ."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mọi hình chữ nhật: O(R²·C²).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C ≤ 500.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: ["--maxN", "500"]
+    time_limit_ms: 1000
+    hints:
+      - "Cố định hàng đáy. h[j] = số ô cỏ liền nhau từ hàng đáy đi lên ở cột j."
+      - "Cố định cạnh trái l, kéo cạnh phải j: các vạt có đáy ở hàng này, cạnh trái l, cạnh phải j có chiều cao tối đa min(h[l..j]) — cộng min đó."
+    solution:
+      file: sub2.cpp
+      text: |
+        Chiều cao cột + min chạy: O(R·C²).
+
+  - id: cong-don
+    type: choice
+    title: Tái sử dụng kết quả
+    prompt: |
+      cur[j] = số vạt có đáy ở hàng đang xét và cạnh phải ở cột j. Gọi p là cột gần nhất bên trái có h[p] < h[j]. Công thức nào đúng?
+    choices:
+      - "cur[j] = cur[p] + h[j]·(j − p)"
+      - "cur[j] = h[j]·(j − p)"
+      - "cur[j] = cur[j − 1] + h[j]"
+      - "cur[j] = h[j]·(j + 1)"
+    answer: 0
+    explain: "Cạnh trái trong (p, j]: mọi cột đều cao ≥ h[j], chiều cao vạt chọn được 1..h[j] → h[j]·(j − p) vạt. Cạnh trái ≤ p: chiều cao bị chặn bởi các cột tới p, và mỗi vạt như vậy tương ứng đúng một vạt có cạnh phải ở p — có cur[p] vạt. p tìm bằng ngăn xếp đơn điệu như bài Biển quảng cáo lớn nhất."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** R, C ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 3, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi hàng: cập nhật h, rồi đi j từ trái sang, bật ngăn xếp khi h[đỉnh] ≥ h[j]; p = đỉnh còn lại (hoặc −1)."
+      - "cur[j] = (p ≥ 0 ? cur[p] : 0) + h[j]·(j − p); cộng vào tổng. Tổng tới khoảng 2·10¹³: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp đơn điệu trên từng hàng: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Biển quảng cáo lớn nhất tìm hình LỚN NHẤT, bài này ĐẾM mọi hình. Hai bài dùng chung thông tin gì từ ngăn xếp đơn điệu?

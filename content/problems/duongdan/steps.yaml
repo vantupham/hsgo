@@ -1,0 +1,98 @@
+id: duongdan
+title: Rút gọn đường dẫn
+summary: "Tách đường dẫn theo '/', bỏ phần rỗng và \".\"; \"..\" (đúng hai dấu chấm) bật đỉnh ngăn xếp nếu có; mọi tên khác, kể cả \"...\", đẩy vào. Nối ngăn xếp từ đáy lên; rỗng thì in \"/\"."
+topics: [ngan-xep-hang-doi, xau]
+level: Nền tảng
+files: { input: DUONGDAN.INP, output: DUONGDAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      /home//user/docs/
+      //a//b
+    out: |
+      /home/user/docs
+      /a/b
+  - in: |
+      4
+      /home//user/./docs/
+      /../a/b/../c
+      /.../x/..
+      /a/b/../..
+    out: |
+      /home/user/docs
+      /a/c
+      /...
+      /
+    note: "\"...\" là một tên thư mục bình thường. \"..\" ở thư mục gốc vẫn là gốc."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tiento.cpp: { fail: [sub2] }
+  loi-goc.cpp: { fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Rút gọn đường dẫn `/x/./y/../../z/`.
+    answer: "/z"
+    verify: { input: "1\n/x/./y/../../z/\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** không có tên `.` hay `..`.
+    samples: [1]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--khongcham"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần gộp các dấu '/' liền nhau thành một và bỏ '/' ở cuối (trừ khi kết quả chỉ là '/')."
+    solution:
+      file: sub1.cpp
+      text: |
+        Gộp dấu '/': O(độ dài).
+
+  - id: ngan-xep
+    type: choice
+    title: Xử lý ".."
+    prompt: |
+      Đi qua các tên trong đường dẫn từ trái sang phải. Gặp tên `..` thì làm gì?
+    choices:
+      - "Bỏ tên thư mục được thêm vào GẦN NHẤT (đỉnh ngăn xếp); nếu đang ở gốc (ngăn xếp rỗng) thì không làm gì"
+      - "Bỏ tên thư mục đầu tiên"
+      - "Thêm \"..\" vào kết quả"
+      - "Bỏ qua"
+    answer: 0
+    explain: "Lên thư mục cha là quay lại bước gần nhất — vào sau ra trước, đúng là ngăn xếp. Chỉ tên đúng bằng \"..\" mới là thư mục cha: \"...\" hay \"..x\" là tên bình thường, đừng so sánh bằng tiền tố."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁴, tổng độ dài ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tách các tên: bỏ qua các '/' liên tiếp, lấy đoạn tới '/' tiếp theo."
+      - "Tên rỗng hoặc \".\": bỏ qua. Tên \"..\": bật nếu ngăn xếp khác rỗng. Tên khác: đẩy vào."
+      - "Kết quả: \"/\" nối với các tên (mỗi tên một \"/\" phía trước); ngăn xếp rỗng thì in \"/\"."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp tên thư mục: O(độ dài).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đường dẫn có thể là đường dẫn TƯƠNG ĐỐI (không bắt đầu bằng '/'), ".." ở đầu có bị bỏ không? Bạn sẽ sửa lời giải thế nào?

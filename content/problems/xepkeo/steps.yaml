@@ -1,0 +1,90 @@
+id: xepkeo
+title: Xếp kẹo
+summary: "Ngăn xếp các nhóm (màu, số viên liền nhau): viên mới cùng màu đỉnh thì tăng số viên, đủ K thì bật cả nhóm; khác màu thì đẩy nhóm mới. Phản ứng dây chuyền tự xảy ra vì nhóm bên dưới lại thành đỉnh. O(N)."
+topics: [ngan-xep-hang-doi, xau]
+level: Chuẩn HSG
+files: { input: XEPKEO.INP, output: XEPKEO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abbbaac 3
+    out: |
+      c
+    note: "bbb biến mất, ba viên a dồn lại thành aaa và biến mất tiếp."
+  - in: |
+      abccba 2
+    out: |
+      TRONG
+  - in: |
+      deeedbbcccbdaa 3
+    out: |
+      aa
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motluot.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Hàng kẹo `aabbbab`, K = 3. Hàng cuối cùng là gì?
+    answer: "b"
+    verify: { input: "aabbbab 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mô phỏng: tìm dãy cùng màu đầu tiên dài ≥ K, xoá K viên, rồi tìm lại từ đầu. Dừng khi không xoá được."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng: tối đa N/K lần xoá, mỗi lần O(N).
+
+  - id: day-chuyen
+    type: choice
+    title: Phản ứng dây chuyền
+    prompt: |
+      Đọc hàng kẹo từ trái sang phải và giữ phần đã ổn định trong một ngăn xếp các nhóm (màu, số viên). Khi một nhóm đủ K viên và bị bật đi, điều gì giúp phản ứng dây chuyền được xử lý đúng?
+    choices:
+      - "Nhóm nằm ngay dưới trở thành đỉnh; nếu viên tiếp theo cùng màu với nó thì sẽ được cộng vào nhóm đó — đúng như các viên hai bên dồn lại"
+      - "Phải quét lại cả ngăn xếp sau mỗi lần bật"
+      - "Không cần làm gì, phản ứng dây chuyền không xảy ra"
+      - "Phải đảo ngược ngăn xếp"
+    answer: 0
+    explain: "Ngăn xếp luôn là phần bên trái đã ổn định (không còn K viên liền nhau cùng màu). Bật một nhóm làm hai bên \"dồn lại\": viên tiếp theo gặp nhóm mới ở đỉnh. Một lượt xoá các bội số của K trên từng dãy cùng màu (không xét dồn lại) sẽ sai với abbbaac."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "vector<pair<char,int>>: nếu đỉnh cùng màu với viên mới thì ++số viên; bằng K thì pop_back. Ngược lại push_back({màu, 1})."
+      - "Cuối cùng in mỗi nhóm số viên lần; rỗng thì in TRONG."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp nhóm: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài Kiểm tra dấu ngoặc cũng "bật cặp khớp nhau". Với K = 2 và hai màu, bài này giống bài kiểm tra ngoặc ở điểm nào, khác ở điểm nào?

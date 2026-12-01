@@ -1,0 +1,101 @@
+id: soanthao
+title: Trình soạn thảo
+summary: "Hai ngăn xếp hai bên con trỏ: trai (đỉnh sát con trỏ) và phai (đỉnh cũng sát con trỏ). Dời con trỏ là chuyển một ký tự giữa hai ngăn xếp, chèn/xoá chỉ đụng đỉnh trai — mỗi lệnh O(1). Lệnh không làm được thì bỏ qua."
+topics: [ngan-xep-hang-doi, xau]
+level: Nền tảng
+files: { input: SOANTHAO.INP, output: SOANTHAO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abc
+      10
+      R
+      R
+      P x
+      L
+      L
+      B
+      R
+      R
+      R
+      P y
+    out: |
+      bxcy
+    note: "Sau hai lệnh R con trỏ ở giữa b và c; chèn x được abxc. Dời về sau a, xoá a được bxc. Dời tới cuối và chèn y."
+  - in: |
+      ab
+      2
+      B
+      L
+    out: |
+      ab
+    note: "Con trỏ đang ở đầu dòng nên cả hai lệnh đều bị bỏ qua."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-xoadau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = `cat`, ba lệnh: `R`, `B`, `P o`. Kết quả là gì?
+    answer: "oat"
+    verify: { input: "cat\n3\nR\nB\nP o\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** |S|, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 6 }
+    validator_args: ["--maxS", "2000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ xâu t và vị trí con trỏ p (số ký tự bên trái con trỏ, ban đầu 0). Chèn: t.insert(p, c), p++. Xoá: nếu p > 0 thì t.erase(p − 1, 1), p−−."
+    solution:
+      file: sub1.cpp
+      text: |
+        Xâu + vị trí: mỗi lệnh chèn/xoá tốn O(độ dài) để dời các ký tự phía sau.
+
+  - id: hai-ngan-xep
+    type: choice
+    title: Chia văn bản tại con trỏ
+    prompt: |
+      Chia văn bản thành phần bên trái và bên phải con trỏ, mỗi phần là một ngăn xếp có ĐỈNH ở sát con trỏ. Lệnh L làm gì?
+    choices:
+      - "Lấy đỉnh của ngăn xếp trái đẩy sang ngăn xếp phải (nếu ngăn xếp trái khác rỗng)"
+      - "Xoá đỉnh ngăn xếp trái"
+      - "Đẩy một ký tự mới vào ngăn xếp phải"
+      - "Đảo ngược cả hai ngăn xếp"
+    answer: 0
+    explain: "Mọi lệnh chỉ đụng tới ký tự sát con trỏ — đúng là đỉnh của hai ngăn xếp. Chèn: đẩy vào trái; xoá: bật trái; L, R: chuyển một ký tự qua lại. Mỗi lệnh O(1). Cuối cùng in ngăn xếp trái từ đáy lên rồi ngăn xếp phải từ đỉnh xuống."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** |S|, M ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 6 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ban đầu con trỏ ở đầu dòng: trai rỗng, phai chứa S đảo ngược (để ký tự đầu tiên nằm ở đỉnh)."
+      - "Dùng std::string làm ngăn xếp (push_back, pop_back, back). In trai rồi phai đảo ngược."
+    solution:
+      file: full.cpp
+      text: |
+        Hai ngăn xếp quanh con trỏ: O(|S| + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thêm lệnh "hoàn tác" (undo lệnh chèn/xoá gần nhất), bạn sẽ dùng thêm cấu trúc gì?
