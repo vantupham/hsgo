@@ -1,0 +1,102 @@
+id: haibinh
+title: Hai bình nước
+summary: "BFS trên trạng thái (a, b) từ (0, 0), mỗi thao tác là một cạnh (6 cạnh). A, B tới 10⁵: sau mỗi thao tác luôn có một bình rỗng hoặc đầy, nên chỉ có ≤ 2(A + 1) + 2(B + 1) trạng thái — đánh số theo 4 cạnh của hình chữ nhật. O(A + B)."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: HAIBINH.INP, output: HAIBINH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 5 4
+    out: |
+      6
+    note: "(0, 0) → (0, 5) → (3, 2) → (0, 2) → (2, 0) → (2, 5) → (3, 4): bình thứ hai có 4 lít sau 6 thao tác."
+  - in: |
+      4 6 3
+    out: |
+      -1
+    note: "Mọi lượng nước đong được đều là bội của 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motchieu.cpp: { fail: [sub1, sub2] }
+  loi-binhdau.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = 2, B = 3, C = 1. Cần ít nhất bao nhiêu thao tác?
+    answer: "2"
+    verify: { input: "2 3 1\n" }
+
+  - id: trang-thai
+    type: choice
+    title: Đồ thị ở đâu?
+    prompt: |
+      Bài này không cho sẵn đỉnh và cạnh. Ta coi gì là **đỉnh**, gì là **cạnh** để dùng BFS?
+    choices:
+      - "Đỉnh là cặp (a, b) — lượng nước trong hai bình; cạnh nối (a, b) với 6 trạng thái sau một thao tác. Số thao tác ít nhất = khoảng cách BFS từ (0, 0)"
+      - "Đỉnh là các số từ 0 tới C, cạnh là cộng thêm A hoặc B"
+      - "Đỉnh là hai cái bình, cạnh là phép rót"
+      - "Không cần đồ thị, đáp án luôn là C / ƯCLN(A, B)"
+    answer: 0
+    explain: "Đây là BFS trên trạng thái: mỗi cấu hình của bài toán là một đỉnh, mỗi bước đi được là một cạnh. Mọi thao tác đều tốn 1 nên BFS cho số thao tác ít nhất. Dừng khi lấy ra trạng thái có a = C hoặc b = C."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** A, B ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng d[1001][1001], d[a][b] = -1 là chưa thăm. Hàng đợi chứa cặp (a, b), bắt đầu từ (0, 0)."
+      - "Sáu trạng thái kề: (A, b), (a, B), (0, b), (a, 0); rót 1 → 2 được r = min(a, B − b) lít: (a − r, b + r); rót 2 → 1 được r = min(b, A − a) lít: (a + r, b − r)."
+    solution:
+      file: sub1.cpp
+      text: |
+        BFS trên mảng trạng thái (A + 1) × (B + 1).
+
+  - id: bien
+    type: choice
+    title: Trạng thái nào thật sự xuất hiện?
+    prompt: |
+      Với A, B = 10⁵, mảng (A + 1) × (B + 1) có 10¹⁰ ô — không lưu nổi. Nhận xét nào giúp?
+    choices:
+      - "Sau mỗi thao tác luôn có một bình rỗng hoặc đầy, nên chỉ các trạng thái có a ∈ {0, A} hoặc b ∈ {0, B} xuất hiện — tổng cộng ≤ 2(A + 1) + 2(B + 1)"
+      - "Chỉ cần xét trạng thái có a + b = C"
+      - "Số thao tác không vượt quá 100 nên BFS dừng sớm"
+      - "Dùng DFS thay BFS để tiết kiệm bộ nhớ"
+    answer: 0
+    explain: "Đổ đầy/đổ hết làm một bình đầy/rỗng; rót dừng khi bình rót cạn hoặc bình nhận đầy. Vậy mọi trạng thái nằm trên 4 cạnh của hình chữ nhật [0, A] × [0, B]. Đánh số: a = 0 → b; a = A → (B + 1) + b; b = 0 → 2(B + 1) + a; b = B → 2(B + 1) + (A + 1) + a. (Hoặc dùng map<pair<int,int>, int> chỉ lưu trạng thái đã gặp.)"
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** A, B ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Viết hàm ma(a, b) trả số hiệu của trạng thái biên (xét lần lượt a == 0, a == A, b == 0, còn lại b == B). Mảng d có 2(A + 1) + 2(B + 1) phần tử."
+      - "BFS như subtask 1, chỉ thay d[a][b] bằng d[ma(a, b)]. Một trạng thái góc như (0, 0) có thể khớp nhiều cạnh — hàm ma luôn chọn cùng một số hiệu nên không sao."
+    solution:
+      file: full.cpp
+      text: |
+        BFS trên các trạng thái biên: O(A + B).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      "BFS trên trạng thái" còn dùng được cho những bài nào bạn đã gặp (ví dụ trò chơi, câu đố)? Trước khi BFS, bạn ước lượng số trạng thái thế nào?

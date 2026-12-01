@@ -1,0 +1,94 @@
+id: noilang
+title: Nối các làng
+summary: "Đếm thành phần liên thông: lưu danh sách kề, duyệt từng đỉnh chưa thăm rồi BFS cả thành phần, đếm số đỉnh. K thành phần thì cần K − 1 cạnh mới. O(N + M). Đỉnh không có cạnh nào cũng là một thành phần."
+topics: [do-thi]
+level: Nền tảng
+files: { input: NOILANG.INP, output: NOILANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 4
+      1 2
+      2 3
+      4 5
+      5 4
+    out: |
+      2 3
+    note: "Ba vùng {1, 2, 3}, {4, 5}, {6}: làm 2 con đường, ví dụ 3–4 và 5–6."
+  - in: |
+      4 3
+      1 1
+      2 3
+      3 2
+    out: |
+      2 2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-colang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 7, các con đường: 1–2, 3–4, 4–5, 5–3, 6–6. Ghi hai số cần in, cách nhau một dấu cách.
+    answer: "3 3"
+    verify: { input: "7 5\n1 2\n3 4\n4 5\n5 3\n6 6\n" }
+
+  - id: k-tru-1
+    type: choice
+    title: Vì sao là K − 1
+    prompt: |
+      Có K vùng. Vì sao cần **ít nhất** K − 1 con đường mới, và K − 1 con đường là **đủ**?
+    choices:
+      - "Mỗi con đường mới chỉ gộp được nhiều nhất hai vùng thành một, nên từ K vùng về 1 vùng cần ≥ K − 1 lần gộp; nối vùng 1 với vùng 2, vùng 2 với vùng 3, … là đủ"
+      - "Mỗi vùng cần đúng một con đường ra ngoài, nên cần K con đường"
+      - "Cần bằng số làng lẻ không có đường"
+      - "Phụ thuộc số con đường đã có, không chỉ phụ thuộc K"
+    answer: 0
+    explain: "Số vùng chỉ giảm khi con đường mới nối hai vùng khác nhau, và giảm đúng 1. Vì vậy chỉ cần đếm số vùng K — đó là bài toán đếm thành phần liên thông."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxM", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi làng mang một nhãn, ban đầu là số thứ tự của nó. Lặp: với mỗi con đường (u, v), đổi nhãn hai đầu thành nhãn nhỏ hơn; dừng khi một lượt không đổi gì."
+      - "Khi dừng, cùng vùng thì cùng nhãn. Đếm số nhãn khác nhau và số làng mang mỗi nhãn."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lan nhãn qua các cạnh: có thể cần tới cỡ N lượt quét M cạnh.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Danh sách kề: vector<vector<int>> ke(N + 1); con đường (u, v) thì thêm v vào ke[u] và u vào ke[v]."
+      - "Duyệt s = 1..N; s chưa thăm thì tăng số vùng và BFS từ s: số làng đã đẩy vào hàng đợi trong lần BFS đó là cỡ của vùng. Đáp án: số vùng − 1 và cỡ lớn nhất."
+    solution:
+      file: full.cpp
+      text: |
+        BFS trên danh sách kề: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Làng chưa có con đường nào thì lời giải của bạn xử lý ở đâu? Nếu đề hỏi thêm "nên làm những con đường nào", bạn sẽ in ra các cặp làng nào?

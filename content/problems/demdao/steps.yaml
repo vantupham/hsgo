@@ -1,0 +1,101 @@
+id: demdao
+title: Đếm hòn đảo
+summary: "Loang: duyệt mọi ô, gặp ô đất chưa thăm thì tăng số đảo rồi BFS (hàng đợi) theo 4 hướng, đếm số ô đã loang. Mỗi ô vào hàng đợi một lần: O(R·C). DFS đệ quy có thể sâu tới 10⁶ tầng và tràn ngăn xếp."
+topics: [do-thi]
+level: Nền tảng
+files: { input: DEMDAO.INP, output: DEMDAO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+      ##..#
+      #..##
+      ..#..
+      .##.#
+    out: |
+      4 3
+    note: "Bốn đảo có diện tích 3, 3, 3 và 1."
+  - in: |
+      3 3
+      #.#
+      .#.
+      #.#
+    out: |
+      5 1
+    note: "Các ô đất chỉ chạm nhau ở góc nên mỗi ô là một đảo riêng."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-8huong.cpp: { fail: [sub1, sub2] }
+  loi-dequy.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 3 × 5 dưới đây có bao nhiêu đảo, đảo lớn nhất rộng bao nhiêu ô? Ghi hai số cách nhau một dấu cách.
+      ```
+      #.#.#
+      #####
+      .....
+      ```
+    answer: "1 8"
+    verify: { input: "3 5\n#.#.#\n#####\n.....\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Gán mỗi ô đất một nhãn riêng (số thứ tự của ô). Lặp: mỗi ô đất lấy nhãn nhỏ nhất trong các ô đất kề cạnh, tới khi không còn gì thay đổi."
+      - "Khi dừng, hai ô cùng đảo có cùng nhãn. Số đảo = số nhãn khác nhau; diện tích = số ô mang nhãn đó."
+    solution:
+      file: sub1.cpp
+      text: |
+        Lan nhãn nhỏ nhất: đảo ngoằn ngoèo cần rất nhiều lượt quét.
+
+  - id: loang
+    type: choice
+    title: Loang
+    prompt: |
+      Thay vì quét đi quét lại cả lưới, ta **loang**: gặp một ô đất chưa thăm thì đi hết cả đảo của nó ngay. Cách nào an toàn với đảo 10⁶ ô?
+    choices:
+      - "BFS bằng hàng đợi: đánh dấu ô khi đẩy vào, lấy ra thì đẩy các ô đất kề chưa đánh dấu"
+      - "DFS đệ quy: hàm loang(r, c) gọi lại chính nó cho 4 ô kề"
+      - "Duyệt các ô theo hàng, nối ô với ô bên trái và ô phía trên"
+      - "Đếm số ô đất rồi chia cho diện tích trung bình"
+    answer: 0
+    explain: "Cả BFS lẫn DFS đều thăm mỗi ô một lần, O(R·C). Nhưng DFS đệ quy trên đảo hình rắn 5·10⁵ ô sẽ lồng 5·10⁵ tầng gọi hàm và tràn ngăn xếp. Hàng đợi (hoặc ngăn xếp tự quản lý) nằm trong bộ nhớ thường nên không sợ. Nối với ô trái/trên chỉ đúng khi kèm thêm hợp nhất nhãn."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đánh số ô u = r·C + c, mảng tham[u]. Hàng đợi có thể là một mảng q cỡ R·C với hai chỉ số dau, cuoi."
+      - "Đánh dấu ô ngay khi ĐẨY vào hàng đợi (không đợi lúc lấy ra), để mỗi ô vào hàng đợi đúng một lần. Diện tích đảo = số ô đã đẩy trong lần loang đó."
+    solution:
+      file: full.cpp
+      text: |
+        Loang BFS: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề cho phép hai ô chạm góc cũng tính là liền nhau, bạn chỉ cần sửa chỗ nào? Với lưới 10⁶ ô, vì sao loang đệ quy nguy hiểm?

@@ -1,0 +1,98 @@
+id: chiaphe
+title: Chia hai phe
+summary: "Kiểm tra đồ thị hai phía: BFS tô 2 màu từng thành phần, gặp cạnh nối hai đỉnh cùng màu thì -1. Mỗi thành phần đảo màu độc lập, nên đáp án = tổng min(số đỉnh màu 0, số đỉnh màu 1) theo TỪNG thành phần. O(N + M)."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: CHIAPHE.INP, output: CHIAPHE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7 5
+      1 2
+      2 3
+      4 5
+      4 6
+      4 7
+    out: |
+      2
+    note: "Đội A = {2, 4}. Nhóm {1, 2, 3} buộc phải chia 2 bạn (1 và 3) một đội, bạn 2 đội kia; nhóm {4, 5, 6, 7} chia {4} và {5, 6, 7}."
+  - in: |
+      4 4
+      1 2
+      2 3
+      3 1
+      3 4
+    out: |
+      -1
+    note: "Ba bạn 1, 2, 3 đôi một không hợp nhau: hai đội không đủ để tách cả ba."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-toancuc.cpp: { fail: [sub1, sub2] }
+  loi-khongkiemtra.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, các cặp không hợp nhau: 1–2, 1–3, 1–4. Đội A ít nhất có bao nhiêu bạn?
+    answer: "1"
+    verify: { input: "5 3\n1 2\n1 3\n1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 16, M ≤ 40.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "16", "--maxM", "40"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi cách chia: mask từ 0 tới 2^N − 1, bit i bật nghĩa là bạn i + 1 ở đội A."
+      - "Cách chia hợp lệ nếu mọi cặp (u, v) có bit u khác bit v. Lấy số bit bật nhỏ nhất trong các cách hợp lệ; không có cách nào thì -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt 2^N cách chia: O(2^N · M).
+
+  - id: to-mau
+    type: choice
+    title: Một bạn quyết định cả nhóm
+    prompt: |
+      Xét một **nhóm** gồm các bạn nối với nhau qua các cặp không hợp nhau (một thành phần liên thông). Nếu đã xếp bạn đầu tiên vào đội A, các bạn còn lại trong nhóm thì sao?
+    choices:
+      - "Bị buộc hết: bạn kề với bạn ở A phải sang B, bạn kề với bạn ở B phải sang A, … Nhóm chỉ có hai cách xếp (đảo đội cả nhóm), hoặc không có cách nào nếu gặp mâu thuẫn"
+      - "Vẫn tự do, mỗi bạn chọn đội tùy ý"
+      - "Chỉ các bạn kề trực tiếp bị buộc, các bạn ở xa thì tự do"
+      - "Phải thử 2^(số bạn trong nhóm) cách"
+    answer: 0
+    explain: "Đây là tô đồ thị bằng 2 màu: BFS từ một đỉnh, đỉnh kề nhận màu ngược lại. Gặp cạnh nối hai đỉnh cùng màu (chu trình độ dài lẻ) thì không chia được. Mỗi nhóm có c0 và c1 bạn hai màu; được tự chọn màu nào vào đội A, nên lấy min(c0, c1) — và các nhóm chọn độc lập với nhau."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "mau[u] = -1 là chưa tô. Duyệt s = 1..N chưa tô: mau[s] = 0, BFS; đỉnh kề v chưa tô thì mau[v] = 1 − mau[u]."
+      - "Đỉnh kề v đã tô mà mau[v] == mau[u] thì in -1. Mỗi lần BFS đếm c0, c1 rồi cộng min(c0, c1) vào đáp án (dùng long long cho chắc)."
+    solution:
+      file: full.cpp
+      text: |
+        Tô 2 màu bằng BFS, cộng min theo từng thành phần: O(N + M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bạn Lan lấy min(tổng số bạn màu 0, tổng số bạn màu 1) trên cả lớp. Hãy tìm một ví dụ nhỏ cho kết quả sai và giải thích vì sao.

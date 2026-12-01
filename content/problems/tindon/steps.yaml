@@ -1,0 +1,89 @@
+id: tindon
+title: Tin đồn
+summary: "Đồ thị hàm (mỗi đỉnh một cạnh ra): đi từ i mãi sẽ rơi vào một vòng, đường đi hình chữ ρ. Đáp án = độ dài đuôi + độ dài vòng. Đi theo f, đánh dấu 'đang trên đường đi' để khép vòng; đỉnh trên vòng nhận độ dài vòng, đỉnh trên đuôi xét ngược: ans[x] = ans[f(x)] + 1. O(N), không đệ quy."
+topics: [do-thi]
+level: Chuẩn HSG
+files: { input: TINDON.INP, output: TINDON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      2 3 1 3 4
+    out: |
+      3 3 3 4 5
+    note: "Bạn 1, 2, 3 kể vòng tròn cho nhau. Bắt đầu từ bạn 5: 5 → 4 → 3 → 1 → 2, rồi 2 kể lại cho 3 đã biết — 5 bạn biết tin."
+  - in: |
+      4
+      1 1 2 3
+    out: |
+      1 2 3 4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chivong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, f = 2 1 4 5 6 4. Ghi dòng kết quả (6 số cách nhau một dấu cách).
+    answer: "2 2 4 3 3 3"
+    verify: { input: "6\n2 1 4 5 6 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi i, mô phỏng: u = i, đi u = f(u) và đếm, tới khi gặp bạn đã biết tin."
+      - "Không cần xoá mảng đánh dấu sau mỗi i: ghi dau[u] = i, coi 'đã biết' là dau[u] == i."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng bạn: O(N²).
+
+  - id: chu-rho
+    type: choice
+    title: Hình chữ ρ
+    prompt: |
+      Mỗi bạn kể cho **đúng một** người. Đi từ bạn i theo f mãi, đường đi trông như thế nào?
+    choices:
+      - "Một đoạn \"đuôi\" các bạn khác nhau rồi rơi vào một vòng và quay mãi trên vòng đó (hình chữ ρ); số bạn biết tin = độ dài đuôi + độ dài vòng"
+      - "Có thể đi mãi qua các bạn mới, không bao giờ lặp lại"
+      - "Luôn quay về đúng bạn i"
+      - "Có thể rẽ nhánh thành nhiều đường"
+    answer: 0
+    explain: "Chỉ có N bạn nên sớm muộn phải gặp lại một bạn đã đi qua; từ đó trở đi lặp lại mãi vì mỗi bạn chỉ có một lối ra. Bạn i ở trên vòng thì đuôi dài 0. Nếu đã biết đáp án của f(i) và i không nằm trên vòng, thì ans[i] = ans[f(i)] + 1 — đó là chìa khoá để tính mọi i trong O(N)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Trạng thái mỗi bạn: 0 = chưa xét, 1 = đang trên đường đi hiện tại, 2 = đã có đáp án. Từ s chưa xét, đi theo f, ghi các bạn vào mảng path (kèm vị trí vt[u] trong path), tới khi gặp bạn có trạng thái khác 0."
+      - "Gặp bạn u trạng thái 1: các bạn path[vt[u]..cuối] là một vòng mới, đáp án = độ dài vòng. Các bạn còn lại trong path xét từ cuối về đầu: ans[x] = ans[f(x)] + 1. Đừng dùng đệ quy — đuôi có thể dài 2·10⁵."
+    solution:
+      file: full.cpp
+      text: |
+        Tìm vòng bằng ba trạng thái, tính đuôi ngược: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trạng thái "đang trên đường đi" (1) khác "đã có đáp án" (2) ở chỗ nào? Nếu gộp hai trạng thái làm một thì lời giải sai ở trường hợp nào?

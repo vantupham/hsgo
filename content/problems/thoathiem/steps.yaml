@@ -1,0 +1,100 @@
+id: thoathiem
+title: Lối thoát hiểm
+summary: "BFS trên lưới từ ô S: hàng đợi lấy ô theo khoảng cách không giảm, nên ô E đầu tiên lấy ra là lối ra gần nhất. Mỗi ô vào hàng đợi một lần: O(R·C). DFS gán khoảng cách lần đầu gặp cho đường vòng, không phải đường ngắn nhất."
+topics: [do-thi]
+level: Nền tảng
+files: { input: THOATHIEM.INP, output: THOATHIEM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 6
+      S..#.E
+      .#.#..
+      .#....
+      E#.##.
+    out: |
+      3
+    note: "Đi thẳng xuống 3 bước tới cửa ở góc dưới-trái. Cửa ở góc trên-phải xa hơn (9 bước)."
+  - in: |
+      3 4
+      .#..
+      #S#E
+      .#..
+    out: |
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dfs.cpp: { fail: [sub1, sub2] }
+  loi-motloira.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Cần ít nhất bao nhiêu bước để thoát ra?
+      ```
+      ..E..
+      .#.#.
+      ..S.E
+      ```
+    answer: "2"
+    verify: { input: "3 5\n..E..\n.#.#.\n..S.E\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** R, C ≤ 50.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "d[ô] = số bước ít nhất từ S, ban đầu d[S] = 0, các ô khác = vô cùng. Lặp: d[ô] = min(d[ô], d[ô kề] + 1) cho mọi ô không phải tường, tới khi không còn gì thay đổi."
+      - "Đáp án = min d[E] trên mọi cửa E; vẫn là vô cùng thì in -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thư giãn lặp: đường ngoằn ngoèo cần rất nhiều lượt quét.
+
+  - id: bfs
+    type: choice
+    title: Vì sao BFS cho đường ngắn nhất
+    prompt: |
+      Bạn Minh duyệt bằng **ngăn xếp** (DFS) và gán d[v] = d[u] + 1 ngay lần đầu gặp ô v. Đổi ngăn xếp thành **hàng đợi** (BFS) thì sao?
+    choices:
+      - "Chỉ BFS đúng: hàng đợi lấy ra hết các ô cách S đúng k bước rồi mới tới các ô cách k + 1 bước, nên lần đầu gặp ô nào cũng là qua đường ngắn nhất"
+      - "Cả hai đều đúng vì mỗi ô chỉ được thăm một lần"
+      - "Chỉ DFS đúng vì nó đi hết mọi đường"
+      - "Cả hai đều sai, phải thử mọi đường đi"
+    answer: 0
+    explain: "DFS đi sâu theo một hướng, nên có thể gặp ô v lần đầu qua một đường vòng dài; vì ô đã được đánh dấu, đường ngắn hơn tới sau bị bỏ qua. BFS duyệt theo từng lớp khoảng cách 0, 1, 2, … nên khoảng cách gán lần đầu là nhỏ nhất."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** R, C ≤ 1000.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "d[u] = -1 nghĩa là chưa thăm. Đẩy S vào hàng đợi với d = 0."
+      - "Lấy u ra: nếu u là E thì in d[u] và dừng (đó là cửa gần nhất). Ngược lại, với ô kề v không phải tường và chưa thăm: d[v] = d[u] + 1, đẩy v. Hàng đợi rỗng mà chưa gặp E thì in -1."
+    solution:
+      file: full.cpp
+      text: |
+        BFS từ S, dừng ở cửa đầu tiên lấy ra: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có Q người ở Q vị trí khác nhau và ai cũng muốn biết khoảng cách tới cửa gần nhất, chạy Q lần BFS có ổn không? Có cách nào chạy BFS chỉ một lần?
