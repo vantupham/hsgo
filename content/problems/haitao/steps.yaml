@@ -1,0 +1,94 @@
+id: haitao
+title: Hái táo không kề nhau
+summary: "f[i] = max(f[i−1], f[i−2] + aᵢ): cây i không hái thì giữ kết quả của i − 1 cây đầu, hái thì cây i − 1 phải bỏ. Hai biến là đủ, tổng tới 2,5·10¹⁴ dùng long long. O(N)."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: HAITAO.INP, output: HAITAO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      5 1 1 5
+    out: |
+      10
+    note: "Hái cây 1 và cây 4 (bỏ hai cây liền nhau ở giữa)."
+  - in: |
+      3
+      3 4 3
+    out: |
+      6
+    note: "Hái hai cây ở hai đầu; hái cây nhiều quả nhất (4) thì không hái thêm được cây nào."
+  - in: |
+      1
+      7
+    out: |
+      7
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chanle.cpp: { fail: [sub1, sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sáu cây có 4 8 9 2 1 7 quả. Hái được nhiều nhất bao nhiêu quả?
+    answer: "20"
+    verify: { input: "6\n4 8 9 2 1 7\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi mặt nạ m; có hai bit kề nhau cùng bật ⇔ (m & (m >> 1)) ≠ 0 thì bỏ qua."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập cây: lời giải trâu.
+
+  - id: cay-cuoi
+    type: choice
+    title: Nhìn vào cây cuối cùng
+    prompt: |
+      Gọi f[i] là số quả nhiều nhất khi chỉ xét i cây đầu. Với cây thứ i, có hai khả năng. Công thức nào đúng?
+    choices:
+      - "f[i] = f[i − 1] + aᵢ"
+      - "f[i] = max(f[i − 1], f[i − 2] + aᵢ)"
+      - "f[i] = max(f[i − 2], f[i − 1]) + aᵢ"
+      - "f[i] = f[i − 2] + aᵢ"
+    answer: 1
+    explain: "Không hái cây i: tốt nhất là f[i − 1]. Hái cây i: cây i − 1 phải bỏ, phần trước đó tốt nhất là f[i − 2]. Lấy max. f[0] = 0, f[1] = a₁. Chỉ so tổng các cây chẵn với các cây lẻ là sai, vì có thể bỏ liền hai cây (ví dụ 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần nhớ f[i − 1] và f[i − 2] trong hai biến long long."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ hai trạng thái: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu các cây trồng thành VÒNG TRÒN (cây 1 kề cây N), bạn giải thế nào bằng hai lần chạy lời giải này?

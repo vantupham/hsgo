@@ -1,0 +1,104 @@
+id: phancong
+title: Phân công việc
+summary: "QHĐ trên tập (bitmask): f[S] = chi phí nhỏ nhất giao tập tiết mục S cho |S| bạn đầu tiên; f[S] = min_{j ∈ S} f[S \\ {j}] + c[|S| − 1][j]. 2²⁰ trạng thái, mỗi trạng thái N lựa chọn: O(2ᴺ · N). Tham lam (từng bạn hay toàn bảng) đều sai."
+topics: [quy-hoach-dong, de-quy-quay-lui]
+level: Chuẩn HSG
+files: { input: PHANCONG.INP, output: PHANCONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      4 1 3
+      2 0 5
+      3 2 2
+    out: |
+      5
+    note: "Bạn 1 – tiết mục 2, bạn 2 – tiết mục 1, bạn 3 – tiết mục 3: 1 + 2 + 2 = 5."
+  - in: |
+      2
+      1 2
+      1 100
+    out: |
+      3
+    note: "Nếu bạn 1 chọn tiết mục rẻ nhất của mình (1 giờ), bạn 2 phải nhận tiết mục 100 giờ."
+  - in: |
+      1
+      7
+    out: |
+      7
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+  loi-toancuc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, bảng giờ tập:
+      ```
+      9 2 7
+      6 4 3
+      5 8 1
+      ```
+      Tổng số giờ ít nhất là bao nhiêu?
+    answer: "9"
+    verify: { input: "3\n9 2 7\n6 4 3\n5 8 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Một cách phân công là một hoán vị p: bạn i nhận tiết mục p[i]. Duyệt mọi hoán vị bằng next_permutation (8! = 40320)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi hoán vị: O(N! · N).
+
+  - id: tap-trang-thai
+    type: choice
+    title: Trạng thái là một tập
+    prompt: |
+      Với N = 20 có 20! cách phân công. Ta giao tiết mục lần lượt cho bạn 1, 2, … Để quyết định cho bạn tiếp theo, cần nhớ điều gì về những bước trước?
+    choices:
+      - "Thứ tự chính xác các tiết mục đã giao"
+      - "Chỉ TẬP các tiết mục đã được giao (số bạn đã có việc chính là số phần tử của tập)"
+      - "Tiết mục vừa giao gần nhất"
+      - "Tổng chi phí đến lúc này"
+    answer: 1
+    explain: "Phần còn lại của bài chỉ phụ thuộc những tiết mục nào đã có người nhận, không phụ thuộc ai nhận cái nào. Có 2²⁰ ≈ 10⁶ tập, mã hoá bằng mặt nạ bit: f[S] = min_{j ∈ S} f[S bỏ j] + c[|S|][j] (bạn thứ |S|, đếm từ 1, nhận tiết mục j)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "f là mảng 2ᴺ phần tử long long, f[0] = 0, còn lại rất lớn. Duyệt S tăng dần (S bỏ một bit luôn nhỏ hơn S)."
+      - "i = __builtin_popcount(S) − 1 là chỉ số bạn đang nhận việc; thử mọi bit j bật trong S."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ trên tập: O(2ᴺ · N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài "Hành trình giao hàng" (người du lịch) cũng làm được bằng QHĐ trên tập. Trạng thái ở đó cần thêm thông tin gì so với bài này?

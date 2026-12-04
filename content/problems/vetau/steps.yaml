@@ -1,0 +1,96 @@
+id: vetau
+title: Vé tàu tiết kiệm
+summary: "QHĐ theo chuyến: f[i] = min(f[i−1] + a, f[j₇] + b, f[j₃₀] + c), với j₇ = số chuyến có ngày ≤ dᵢ − 7 (vé 7 ngày kết thúc đúng ngày dᵢ), tương tự j₃₀; các j chỉ tăng nên dùng con trỏ. Khi ngày nhỏ có thể QHĐ theo lịch từng ngày. O(N)."
+topics: [quy-hoach-dong, tien-to]
+level: Nền tảng
+files: { input: VETAU.INP, output: VETAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3 8 20
+      2 5 7 8 9 21
+    out: |
+      14
+    note: "Vé 1 ngày cho ngày 2, vé 7 ngày cho các ngày 5 – 9 (mua ngày 5), vé 1 ngày cho ngày 21: 3 + 8 + 3."
+  - in: |
+      2 5 6 50
+      1 8
+    out: |
+      10
+    note: "Vé 7 ngày mua ngày 1 chỉ dùng tới ngày 7, không phủ được ngày 8."
+  - in: |
+      3 4 10 12
+      1 15 30
+    out: |
+      12
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1] }
+  loi-motloai.cpp: { fail: [sub1, sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      a = 3, b = 10, c = 25; các ngày đi 1 3 5 6 28 31. Tổng tiền ít nhất là bao nhiêu?
+    answer: "16"
+    verify: { input: "6 3 10 25\n1 3 5 6 28 31\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** mọi ngày đi đều ≤ 365.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxD", "365"]
+    time_limit_ms: 1000
+    hints:
+      - "g[t] = tiền ít nhất để phủ mọi ngày đi trong các ngày 1..t. Ngày t không đi tàu thì g[t] = g[t − 1]."
+      - "Ngày t có đi: vé cuối cùng phủ ngày t là vé 1 ngày (g[t−1] + a), vé 7 ngày kết thúc ở t (g[t−7] + b) hoặc vé 30 ngày (g[t−30] + c); chỉ số âm coi là 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        QHĐ theo từng ngày trong lịch: O(ngày lớn nhất) — không dùng được khi ngày tới 10⁹.
+
+  - id: theo-chuyen
+    type: choice
+    title: Ngày tới 10⁹
+    prompt: |
+      Không thể lập bảng cho 10⁹ ngày. Ta lập bảng theo chuyến: f[i] = tiền ít nhất để phủ i chuyến đầu. Nếu vé cuối là vé 7 ngày phủ chuyến i, nó phủ thêm những chuyến nào?
+    choices:
+      - "Đúng chuyến i − 1 và i − 2 (tối đa 7 chuyến)"
+      - "Các chuyến có ngày trong [dᵢ − 6, dᵢ]; nên f[i] có thể là f[j] + b với j = số chuyến có ngày ≤ dᵢ − 7"
+      - "Các chuyến có ngày trong [dᵢ − 7, dᵢ]"
+      - "Các chuyến có ngày trong [dᵢ, dᵢ + 6]"
+    answer: 1
+    explain: "Vé 7 ngày tốt nhất cho chuyến i là vé kết thúc đúng ngày dᵢ, tức mua ngày dᵢ − 6, phủ 7 ngày dᵢ − 6 … dᵢ. Những chuyến trước đó (ngày ≤ dᵢ − 7) phải được phủ bằng các vé khác: f[j]. Lấy [dᵢ − 7, dᵢ] là phủ 8 ngày — sai ở ví dụ 2. Khi i tăng, j chỉ tăng: một con trỏ là đủ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, ngày đi tới 10⁹.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "f[0] = 0. Giữ con trỏ j7: tăng khi d[j7 + 1] ≤ d[i] − 7; tương tự j30 với 30."
+      - "f[i] = min(f[i − 1] + a, f[j7] + b, f[j30] + c). Mọi biến tiền là long long."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ theo chuyến + hai con trỏ: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu nhà ga có K loại vé (vé Lⱼ ngày giá cⱼ), lời giải thay đổi thế nào? Độ phức tạp là bao nhiêu?

@@ -1,0 +1,98 @@
+id: tiecnam
+title: Tiệc cuối năm
+summary: "QHĐ trên cây: co[v] = w_v + Σ khong[con], khong[v] = Σ max(co[con], khong[con]); đáp án max(co[1], khong[1]). Tính từ lá lên theo thứ tự BFS duyệt ngược — không đệ quy vì cây có thể là đường dài 2·10⁵ đỉnh. O(N)."
+topics: [quy-hoach-dong, do-thi]
+level: Chuẩn HSG
+files: { input: TIECNAM.INP, output: TIECNAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 7 2 8 4
+      1 1 2 2
+    out: |
+      15
+    note: "Mời người 3, 4, 5 (2 + 8 + 4 = 14) chưa tốt bằng mời người 1, 4, 5 (3 + 8 + 4 = 15)."
+  - in: |
+      4
+      5 1 1 5
+      3 1 2
+    out: |
+      10
+    note: "Chuỗi cấp bậc 1 → 3 → 2 → 4: mời người 1 và người 4, bỏ hai người ở giữa."
+  - in: |
+      4
+      2 3 3 3
+      1 1 1
+    out: |
+      9
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tang.cpp: { fail: [sub1, sub2] }
+  loi-dequy.cpp: { pass: [sub1] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, điểm vui 4 1 5 6 2 3, cấp trên của người 2..6 lần lượt là 1 1 2 2 3. Tổng điểm vui lớn nhất là bao nhiêu?
+    answer: "15"
+    verify: { input: "6\n4 1 5 6 2 3\n1 1 2 2 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi nhóm (2²⁰ mặt nạ). Nhóm hợp lệ khi không có người i (i ≥ 2) nào được mời cùng với pᵢ."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi nhóm: lời giải trâu.
+
+  - id: hai-trang-thai
+    type: choice
+    title: Mỗi người hai trạng thái
+    prompt: |
+      Với mỗi người v, tính hai giá trị cho phần cây gồm v và mọi cấp dưới (trực tiếp và gián tiếp) của v: co[v] khi v được mời, khong[v] khi v không được mời. Công thức nào đúng (c chạy qua các cấp dưới TRỰC TIẾP của v)?
+    choices:
+      - "co[v] = w_v + Σ co[c];  khong[v] = Σ khong[c]"
+      - "co[v] = w_v + Σ khong[c];  khong[v] = Σ max(co[c], khong[c])"
+      - "co[v] = w_v + Σ max(co[c], khong[c]);  khong[v] = Σ co[c]"
+      - "co[v] = w_v;  khong[v] = Σ w_c"
+    answer: 1
+    explain: "Mời v thì không được mời cấp dưới trực tiếp nào: mỗi nhánh c góp khong[c]. Không mời v thì mỗi nhánh tự do chọn cách tốt hơn: max(co[c], khong[c]). Cần tính con trước cha: lấy thứ tự BFS từ gốc rồi duyệt ngược. Chỉ so tổng các tầng chẵn với tầng lẻ là sai (ví dụ 2)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Danh sách con của mỗi người; thứ tự BFS bằng một vector làm hàng đợi bắt đầu từ 1."
+      - "Duyệt thứ tự BFS từ cuối về đầu: co[v] += w[v]; rồi cộng vào cha: co[cha] += khong[v], khong[cha] += max(co[v], khong[v]). Không dùng DFS đệ quy: cây có thể là một đường dài."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ trên cây, duyệt ngược thứ tự BFS: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thêm điều kiện "phải mời giám đốc", bạn sửa đáp án thế nào? Nếu cần in danh sách người được mời, bạn đi lại từ gốc xuống ra sao?

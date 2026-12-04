@@ -1,0 +1,92 @@
+id: chusochia
+title: Số có tổng chữ số chia hết
+summary: "Đáp án = dem(B) − dem(A − 1), dem(N) = số x ∈ [0, N] thoả mãn. QHĐ chữ số: đi từ chữ số cao, bám sát N tới vị trí i rồi đặt chữ số nhỏ hơn; các chữ số còn lại tự do — đếm bằng bảng g[số chữ số tự do][tổng mod K]. O(19 · 10 · K)."
+topics: [quy-hoach-dong, so-hoc]
+level: Nâng cao
+files: { input: CHUSOCHIA.INP, output: CHUSOCHIA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      1 30 5
+    out: |
+      5
+    note: "5, 14, 19, 23, 28."
+  - in: |
+      19 28 10
+    out: |
+      2
+    note: "19 và 28 — chú ý tính cả hai đầu đoạn."
+  - in: |
+      0 0 7
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+  loi-chan.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = 100, B = 200, K = 3. Có bao nhiêu số thoả mãn?
+    answer: "33"
+    verify: { input: "100 200 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** B ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxB", "1000000"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt x từ A tới B, tính tổng chữ số bằng vòng lặp chia 10, đếm số chia hết cho K."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt từng số: O((B − A) · số chữ số).
+
+  - id: bam-sat
+    type: choice
+    title: Đếm các số không vượt N
+    prompt: |
+      Đếm các x ∈ [0, N] (viết cùng số chữ số với N, thêm số 0 ở đầu nếu cần). Đi từ chữ số cao nhất: tới vị trí i, x đang trùng hoàn toàn với N. Nếu chọn chữ số tại i NHỎ HƠN chữ số của N thì sao?
+    choices:
+      - "Các chữ số phía sau vẫn phải nhỏ hơn hoặc bằng chữ số tương ứng của N"
+      - "Các chữ số phía sau được chọn tự do từ 0 tới 9, vì x chắc chắn đã nhỏ hơn N"
+      - "Không được chọn nhỏ hơn"
+      - "Chỉ chữ số cuối được tự do"
+    answer: 1
+    explain: "x đã nhỏ hơn N ở vị trí i nên phần sau không còn ràng buộc. Số cách điền k chữ số tự do để tổng (cộng phần đã có) chia hết cho K là một bảng g[k][r] tính trước bằng QHĐ. Vậy dem(N) = Σ theo vị trí i, theo chữ số d nhỏ hơn chữ số của N, của g[...][...], cộng thêm chính N. Đếm trên đoạn [A, B] là dem(B) − dem(A − 1) — trừ dem(A) sẽ mất số A (ví dụ 2)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** B ≤ 10¹⁸.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "g[0][r] = (r == 0); g[k][r] = Σ_{d=0..9} g[k−1][(r + d) % K]. Chỉ cần k ≤ (số chữ số của N) − 1 (g lớn nhất cỡ 10¹⁸, vừa long long)."
+      - "Duyệt chữ số c của N từ trái, r là tổng mod K phần đã bám sát: cộng g[L−1−i][(r + d) % K] với mọi d < c; rồi r = (r + c) % K. Cuối cùng r = 0 thì cộng 1 (chính N). dem(−1) = 0."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ chữ số: O(19 · 10 · K) cho mỗi lần gọi.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề hỏi các số có tổng chữ số đúng bằng S (thay vì chia hết cho K), trạng thái QHĐ đổi thế nào? Nếu thêm điều kiện "không có hai chữ số kề nhau bằng nhau" thì cần nhớ thêm gì?

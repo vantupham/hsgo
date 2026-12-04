@@ -1,0 +1,91 @@
+id: doixungcon
+title: Dãy con đối xứng dài nhất
+summary: "QHĐ trên đoạn: f[i][i] = 1; S[i] = S[j] thì f[i][j] = f[i+1][j−1] + 2, khác thì max(f[i+1][j], f[i][j−1]). Duyệt i từ cuối lên, chỉ giữ hai hàng. O(N²) thời gian, O(N) bộ nhớ. (Cũng bằng xâu con chung dài nhất của S và S đảo ngược.)"
+topics: [quy-hoach-dong, xau]
+level: Chuẩn HSG
+files: { input: DOIXUNGCON.INP, output: DOIXUNGCON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      abcdcxba
+    out: |
+      7
+    note: "Xoá chữ x được abcdcba. Đoạn đối xứng liền nhau dài nhất chỉ là cdc."
+  - in: |
+      benhvien
+    out: |
+      3
+  - in: |
+      z
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lientiep.cpp: { fail: [sub1, sub2] }
+  loi-cong1.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = thuongnhau. Xâu đối xứng giữ lại được dài nhất bao nhiêu?
+    answer: "5"
+    verify: { input: "thuongnhau\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** S dài không quá 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi dãy con (2¹⁵ mặt nạ), so xâu với xâu đảo ngược của nó."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi dãy con: lời giải trâu.
+
+  - id: hai-dau
+    type: choice
+    title: Nhìn vào hai đầu đoạn
+    prompt: |
+      f[i][j] = độ dài dãy con đối xứng dài nhất của đoạn S[i..j] (i < j). Nếu S[i] = S[j] thì f[i][j] bằng gì?
+    choices:
+      - "f[i+1][j−1] + 1"
+      - "f[i+1][j−1] + 2"
+      - "max(f[i+1][j], f[i][j−1])"
+      - "j − i + 1"
+    answer: 1
+    explain: "Hai ký tự bằng nhau ở hai đầu cùng bọc ngoài một dãy con đối xứng của phần giữa, thêm 2 ký tự (với j = i + 1 thì phần giữa rỗng, kết quả 2). Nếu S[i] ≠ S[j], ít nhất một đầu không dùng được: max(f[i+1][j], f[i][j−1]). Tính theo i giảm dần, j tăng dần; hàng i chỉ cần hàng i + 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** S dài tới 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Bảng 5000 × 5000 tốn 100 MB; giữ hai mảng: duoi (hàng i + 1) và nay (hàng i)."
+      - "for i = N−1..0: nay[i] = 1; for j = i+1..N−1: nay[j] = S[i]==S[j] ? duoi[j−1] + 2 (hoặc 2 nếu j = i + 1) : max(duoi[j], nay[j−1]); rồi swap."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ trên đoạn với hai hàng: O(N²).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao độ dài dãy con đối xứng dài nhất của S bằng độ dài xâu con chung dài nhất của S và S đảo ngược? Hãy thử với ví dụ 1.
