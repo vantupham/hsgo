@@ -1,0 +1,96 @@
+id: chiaqua
+title: Chia quà hai bên
+summary: "Tổng tập con: co[s] = chọn được tập món có tổng đúng s; thêm món a: co[s] |= co[s − a], s giảm dần. Lấy s ≤ T/2 lớn nhất có co[s], đáp án T − 2s. Tham lam đưa món lớn cho bên nhẹ sai. O(N · T), T ≤ 4·10⁵."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: CHIAQUA.INP, output: CHIAQUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 3 2 2 2
+    out: |
+      0
+    note: "3 + 3 = 2 + 2 + 2. Đưa lần lượt món lớn nhất cho bên đang ít hơn sẽ được 5 và 7."
+  - in: |
+      4
+      7 6 1 2
+    out: |
+      0
+    note: "Lớp A nhận 7 và 1, lớp B nhận 6 và 2."
+  - in: |
+      1
+      5
+    out: |
+      5
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+  loi-tiento.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sáu món giá trị 4 9 2 7 5 6. Chênh lệch nhỏ nhất là bao nhiêu?
+    answer: "1"
+    verify: { input: "6\n4 9 2 7 5 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi món thuộc lớp A hoặc B: thử mọi mặt nạ 2ᴺ."
+      - "Tổng lớp A là s thì lớp B là T − s, chênh lệch |T − 2s|."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi cách chia: O(2ᴺ · N).
+
+  - id: tong-tap-con
+    type: choice
+    title: Chỉ cần biết tổng nào đạt được
+    prompt: |
+      Chênh lệch chỉ phụ thuộc tổng s của lớp A. Vậy bài toán quy về câu hỏi nào?
+    choices:
+      - "Lớp A nên nhận các món lớn nhất"
+      - "Những tổng s nào tạo được từ một tập món — rồi chọn s gần T/2 nhất"
+      - "Có bao nhiêu cách chia"
+      - "Sắp xếp rồi chia xen kẽ"
+    answer: 1
+    explain: "Tổng các món tối đa 200 · 2000 = 4·10⁵, nên đánh dấu được mọi tổng đạt được: co[0] = 1; thêm món a thì co[s] = co[s] || co[s − a] với s giảm dần (mỗi món dùng một lần, như cái túi 0/1). Đáp án là T − 2s với s ≤ T/2 lớn nhất đạt được."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 200.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "vector<char> co(T + 1), co[0] = 1. Với mỗi món a: for (s = T; s >= a; s−−) if (co[s − a]) co[s] = 1."
+      - "Tìm s = T/2, giảm dần tới khi co[s] = 1. O(N · T) = 8·10⁷ phép đơn giản (bitset còn nhanh hơn 64 lần)."
+    solution:
+      file: full.cpp
+      text: |
+        Tổng tập con: O(N · T).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu chia cho BA lớp và muốn tổng của lớp nhận nhiều nhất là nhỏ nhất, trạng thái QHĐ cần thêm gì?

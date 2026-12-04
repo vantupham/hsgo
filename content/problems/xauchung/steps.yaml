@@ -1,0 +1,96 @@
+id: xauchung
+title: Xâu con chung dài nhất
+summary: "LCS: f[i][j] cho i ký tự đầu của A và j ký tự đầu của B; ký tự cuối bằng nhau thì f[i−1][j−1] + 1, khác thì max(f[i−1][j], f[i][j−1]). Hai hàng là đủ. Ghép tham lam hoặc chỉ tính đoạn liền nhau đều sai. O(|A|·|B|)."
+topics: [quy-hoach-dong, xau]
+level: Chuẩn HSG
+files: { input: XAUCHUNG.INP, output: XAUCHUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      hoctap
+      hatcop
+    out: |
+      3
+    note: "Ví dụ xâu hop (hoặc hap)."
+  - in: |
+      zabc
+      abcz
+    out: |
+      3
+    note: "abc. Ghép chữ z đầu tiên của A với chữ z cuối của B thì không ghép thêm được gì."
+  - in: |
+      abc
+      xyz
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lientiep.cpp: { fail: [sub1, sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = maytinh, B = motthanh. Xâu con chung dài nhất dài bao nhiêu?
+    answer: "4"
+    verify: { input: "maytinh\nmotthanh\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** mỗi xâu dài không quá 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi dãy con của A (2¹⁵ mặt nạ)."
+      - "Kiểm tra một xâu có là dãy con của B: đi qua B, ghép lần lượt từng ký tự (B.find(c, p))."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi dãy con của A: lời giải trâu.
+
+  - id: cong-thuc
+    type: choice
+    title: Hai ký tự cuối khác nhau
+    prompt: |
+      f[i][j] = độ dài xâu con chung dài nhất của i ký tự đầu của A và j ký tự đầu của B. Nếu A[i] ≠ B[j] thì f[i][j] bằng gì?
+    choices:
+      - "0"
+      - "f[i−1][j−1]"
+      - "max(f[i−1][j], f[i][j−1])"
+      - "f[i−1][j] + f[i][j−1]"
+    answer: 2
+    explain: "Hai ký tự cuối khác nhau thì ít nhất một trong hai không nằm trong xâu chung: bỏ A[i] (f[i−1][j]) hoặc bỏ B[j] (f[i][j−1]), lấy cách tốt hơn. Cho 0 là bài 'đoạn chung liền nhau' — khác bài này. Khi A[i] = B[j] thì ghép chúng: f[i−1][j−1] + 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** mỗi xâu dài tới 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Bảng 5001 × 5001 số int tốn 100 MB; chỉ cần hai hàng truoc và nay."
+      - "nay[j] = A[i−1] == B[j−1] ? truoc[j−1] + 1 : max(truoc[j], nay[j−1]); hết hàng thì swap(truoc, nay)."
+    solution:
+      file: full.cpp
+      text: |
+        LCS hai hàng: O(|A|·|B|).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh công thức của bài này với bài "Sửa chữ". Nếu cần in ra chính xâu con chung, bạn phải giữ lại thông tin gì (và còn dùng được hai hàng không)?

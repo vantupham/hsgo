@@ -1,0 +1,114 @@
+id: muasam
+title: Mua sắm theo lô
+summary: "Cái túi có giới hạn: tách kᵢ thùng thành các gói 1, 2, 4, …, 2ᵗ và phần dư (mọi số lượng 0..kᵢ ghép được từ các gói), mỗi gói là một món cái túi 0/1. O(W · Σ log kᵢ). Coi từng thùng là một món thì O(W · Σ kᵢ)."
+topics: [quy-hoach-dong]
+level: Chuẩn HSG
+files: { input: MUASAM.INP, output: MUASAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 10
+      2 10 2
+      5 12 1
+    out: |
+      32
+    note: "Hai thùng loại 1 và một thùng loại 2: 9 kg, giá trị 32. Nếu kho có vô hạn thùng loại 1 thì sẽ lấy 5 thùng."
+  - in: |
+      1 7
+      3 5 3
+    out: |
+      10
+  - in: |
+      1 50
+      7 3 3
+    out: |
+      9
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khonggioihan.cpp: { fail: [sub1, sub2, sub3] }
+  loi-motcai.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      W = 12, ba loại (wᵢ, vᵢ, kᵢ): (4, 9, 2), (3, 5, 3), (5, 11, 1). Tổng giá trị lớn nhất là bao nhiêu?
+    answer: "25"
+    verify: { input: "3 12\n4 9 2\n3 5 3\n5 11 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 5, W ≤ 50, kᵢ ≤ 3.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "5", "--maxW", "50", "--maxK", "3"]
+    time_limit_ms: 1000
+    hints:
+      - "Đệ quy chọn số thùng q = 0..kᵢ cho từng loại; vượt W thì dừng nhánh. Tối đa 4⁵ = 1024 trường hợp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi bộ số lượng: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** tổng các kᵢ không quá 2000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxSumK", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Coi mỗi thùng là một món riêng của bài cái túi 0/1 (Ba lô leo núi): lặp kᵢ lần phép cập nhật với c giảm dần."
+      - "Số món là Σkᵢ ≤ 2000: O(W · Σkᵢ) = 2·10⁸ phép đơn giản."
+    solution:
+      file: sub2.cpp
+      text: |
+        Từng thùng là một món 0/1: O(W · Σkᵢ).
+
+  - id: tach-goi
+    type: choice
+    title: Gom thùng thành gói
+    prompt: |
+      Một loại có k = 13 thùng. Muốn thay 13 món giống nhau bằng ít "gói" hơn (mỗi gói lấy cả gói hoặc không) mà vẫn ghép được mọi số lượng từ 0 tới 13. Cách chia nào đúng?
+    choices:
+      - "13 gói, mỗi gói 1 thùng"
+      - "Gói 1, 2, 4 và gói 6"
+      - "Gói 1, 2, 4, 8"
+      - "Một gói 13 thùng"
+    answer: 1
+    explain: "Các gói 1, 2, 4 ghép được mọi số 0..7; thêm gói phần dư 13 − 7 = 6 thì ghép được 0..13 và không vượt quá 13. Gói 1, 2, 4, 8 ghép được tới 15 — vượt số thùng có trong kho. Mỗi loại chỉ còn khoảng log₂ k gói, mỗi gói nặng q·w, giá trị q·v."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 100, W ≤ 10⁵, kᵢ ≤ 10⁴.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "for (p = 1; k > 0; p *= 2) { q = min(p, k); thêm món (q·w, q·v); k −= q; }"
+      - "Thêm món = cập nhật cái túi 0/1 với c giảm dần; bỏ qua gói nặng hơn W. Giá trị dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Tách nhị phân + cái túi 0/1: O(W · Σ log kᵢ).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Ba bài cái túi trong chủ đề (0/1, không giới hạn, có giới hạn) khác nhau ở đâu trong vòng lặp? Hãy viết ba dòng cập nhật tương ứng.

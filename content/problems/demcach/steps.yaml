@@ -1,0 +1,97 @@
+id: demcach
+title: Số cách trả tiền
+summary: "Đếm tổ hợp: f[0] = 1; vòng NGOÀI là các loại xu, vòng trong s tăng dần: f[s] += f[s − c]. Đổi thứ tự hai vòng thì đếm cả hoán vị; duyệt s giảm dần thì mỗi loại chỉ dùng một đồng. O(N · S), mod 10⁹ + 7."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: DEMCACH.INP, output: DEMCACH.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 4
+      1 2
+    out: |
+      3
+    note: "1 + 1 + 1 + 1, 1 + 1 + 2, 2 + 2. Cách 1 + 2 + 1 trùng với 1 + 1 + 2."
+  - in: |
+      2 7
+      2 4
+    out: |
+      0
+    note: "Mọi mệnh giá đều chẵn nên không trả được 7 đồng."
+  - in: |
+      3 10
+      2 5 3
+    out: |
+      4
+    note: "5 + 5, 2 + 3 + 5, 2 + 2 + 3 + 3, 2 + 2 + 2 + 2 + 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-hoanvi.cpp: { fail: [sub1, sub2] }
+  loi-motlan.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Mệnh giá 1, 3, 4; cần trả 8 đồng. Có bao nhiêu cách?
+    answer: "6"
+    verify: { input: "3 8\n1 3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** S ≤ 30, N ≤ 5.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxS", "30", "--maxN", "5"]
+    time_limit_ms: 1000
+    hints:
+      - "Một cách trả = một bộ số lượng (k₁, …, k_N). Đệ quy dem(i, s): chọn số đồng loại i là k = 0, 1, …, rồi gọi dem(i + 1, s − k·cᵢ)."
+      - "dem(N, s) = 1 nếu s = 0, ngược lại 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi bộ số lượng: lời giải trâu.
+
+  - id: thu-tu-vong
+    type: choice
+    title: Vòng nào ở ngoài?
+    prompt: |
+      Hai cách viết QHĐ với f[0] = 1. Cách nào đếm đúng số cách KHÔNG phân biệt thứ tự?
+    choices:
+      - "for s = 1..S: for mỗi loại xu c ≤ s: f[s] += f[s − c]"
+      - "for mỗi loại xu c: for s = c..S: f[s] += f[s − c]"
+      - "for mỗi loại xu c: for s = S..c (giảm dần): f[s] += f[s − c]"
+      - "Cả ba cách đều đúng"
+    answer: 1
+    explain: "Khi loại xu nằm ở vòng ngoài, f sau bước thứ i đếm các cách chỉ dùng i loại đầu: mỗi bộ số lượng được tạo đúng một lần. Vòng s ở ngoài thì f[s] đếm các dãy có thứ tự (ví dụ 1 ra 5 thay vì 3). Duyệt s giảm dần là cái túi 0/1: mỗi loại tối đa một đồng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** S ≤ 10⁵, N ≤ 100.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "f là mảng long long S + 1 phần tử, f[0] = 1."
+      - "Với mỗi mệnh giá c (vòng ngoài), for (s = c; s <= S; s++) f[s] = (f[s] + f[s − c]) % MOD."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ đếm tổ hợp: O(N · S).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này với "Leo cầu thang": ở đó 1 + 2 và 2 + 1 là hai cách khác nhau. Thứ tự hai vòng lặp phản ánh điều đó thế nào?

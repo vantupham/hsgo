@@ -1,0 +1,115 @@
+id: gopkenhau
+title: Gộp các đống kề nhau
+summary: "QHĐ trên đoạn: f[i][j] = min_k (f[i][k] + f[k+1][j]) + tổng đoạn i..j, tính theo độ dài đoạn tăng dần: O(N³). Tối ưu Knuth: điểm chia tốt nhất opt[i][j−1] ≤ opt[i][j] ≤ opt[i+1][j], tổng số lần thử trên mỗi đường chéo là O(N): O(N²)."
+topics: [quy-hoach-dong]
+level: Nâng cao
+files: { input: GOPKENHAU.INP, output: GOPKENHAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 2 3 4
+    out: |
+      19
+    note: "Gộp (1, 2) → 3, rồi (3, 3) → 6, rồi (6, 4) → 10: tổng 3 + 6 + 10 = 19."
+  - in: |
+      3
+      1 100 1
+    out: |
+      203
+    note: "Hai đống 1 không đứng cạnh nhau nên không gộp trực tiếp được."
+  - in: |
+      4
+      3 2 2 2
+    out: |
+      18
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-huffman.cpp: { fail: [sub1, sub2, sub3] }
+  loi-thamlam.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm đống 3 1 4 1 5. Tổng công nhỏ nhất là bao nhiêu?
+    answer: "32"
+    verify: { input: "5\n3 1 4 1 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Đệ quy: với dãy đống hiện tại, thử gộp mọi cặp kề nhau (i, i + 1), gọi đệ quy với dãy mới."
+      - "Có (N − 1)! thứ tự gộp — với N = 8 là 5040."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi thứ tự gộp: lời giải trâu.
+
+  - id: lan-gop-cuoi
+    type: choice
+    title: Lần gộp cuối cùng
+    prompt: |
+      Nhìn vào lần gộp CUỐI cùng của đoạn đống i..j: nó gộp hai đống, mỗi đống là kết quả của một đoạn con. Điều gì đúng?
+    choices:
+      - "Hai đống đó luôn là đống i và đoạn i+1..j"
+      - "Hai đống đó là đoạn i..k và đoạn k+1..j với một k nào đó; công lần cuối luôn bằng tổng cả đoạn i..j"
+      - "Hai đống đó là hai đống nhỏ nhất trong đoạn"
+      - "Lần cuối luôn gộp hai nửa bằng nhau"
+    answer: 1
+    explain: "Vì chỉ gộp đống kề nhau, mỗi đống trung gian luôn là một đoạn liên tiếp. Lần cuối ghép đoạn i..k với k+1..j và tốn đúng tổng a[i..j], không phụ thuộc k. Vậy f[i][j] = min_k (f[i][k] + f[k+1][j]) + S(i, j) — QHĐ trên đoạn, tính theo độ dài tăng dần. Gộp hai đống nhỏ nhất bất kỳ (ví dụ 2) là bài khác."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 300.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "300"]
+    time_limit_ms: 1000
+    hints:
+      - "Tổng tiền tố p để có S(i, j) = p[j] − p[i − 1]. f[i][i] = 0."
+      - "for len = 2..N: for i: j = i + len − 1: f[i][j] = min over k in [i, j) của f[i][k] + f[k+1][j], cộng S(i, j). O(N³)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ trên đoạn: O(N³).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lưu opt[i][j] = điểm chia k tốt nhất. Với hàm chi phí là tổng đoạn, có thể chứng minh opt[i][j − 1] ≤ opt[i][j] ≤ opt[i + 1][j] (tối ưu Knuth)."
+      - "Chỉ thử k trong khoảng đó (opt[i][i] = i). Trên mỗi đường chéo các khoảng nối tiếp nhau nên tổng là O(N) — cả bài O(N²). Bảng f là long long."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ trên đoạn + tối ưu Knuth: O(N²).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu các đống xếp thành VÒNG TRÒN (đống N kề đống 1), bạn sửa lời giải thế nào? Gợi ý: nhân đôi dãy.

@@ -1,0 +1,95 @@
+id: chiahet
+title: Dãy con chia hết
+summary: "QHĐ theo số dư: f[r] = số tập (kể cả rỗng) trong phần đã xét có tổng ≡ r (mod M), f[0] = 1. Thêm a: g = f; g[(r + a) % M] += f[r] — phải tính từ bản sao. Đáp án f[0] − 1. O(N · M)."
+topics: [quy-hoach-dong, so-hoc]
+level: Chuẩn HSG
+files: { input: CHIAHET.INP, output: CHIAHET.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 3
+      1 2 3 4
+    out: |
+      5
+    note: "{3}, {1, 2}, {2, 4}, {1, 2, 3}, {2, 3, 4}."
+  - in: |
+      3 5
+      5 5 5
+    out: |
+      7
+    note: "Mọi nhóm khác rỗng của ba vị trí đều đẹp: 2³ − 1 = 7."
+  - in: |
+      2 4
+      1 1
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lientiep.cpp: { fail: [sub1, sub2] }
+  loi-taicho.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      M = 4, các số 1 3 2 6 4. Có bao nhiêu nhóm đẹp?
+    answer: "7"
+    verify: { input: "5 4\n1 3 2 6 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi mặt nạ khác 0 trên N bit, tính tổng các phần tử được chọn, đếm tổng chia hết cho M."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập: O(2ᴺ · N).
+
+  - id: so-du
+    type: choice
+    title: Chỉ cần nhớ điều gì?
+    prompt: |
+      Khi xét lần lượt từng số, để biết sau này một nhóm có tổng chia hết cho M hay không, ta chỉ cần nhớ gì về nhóm đó?
+    choices:
+      - "Tổng chính xác của nhóm"
+      - "Số dư của tổng khi chia cho M"
+      - "Số phần tử trong nhóm"
+      - "Phần tử lớn nhất trong nhóm"
+    answer: 1
+    explain: "(tổng + a) mod M chỉ phụ thuộc tổng mod M. Nên gom các nhóm theo số dư: f[r] = số nhóm có số dư r. Thêm số a: mỗi nhóm cũ có thể không lấy a (giữ số dư) hoặc lấy a (số dư thành (r + a) mod M). Phải tính bảng mới từ bản sao của bảng cũ, nếu không a được cộng vào nhiều lần (sai ở ví dụ 3)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵, M ≤ 100.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "f[0] = 1 (nhóm rỗng). Với mỗi a: d = a % M; g = f; với mọi r: g[(r + d) % M] += f[r] (mod 10⁹ + 7); f = g."
+      - "Cuối cùng trừ nhóm rỗng: (f[0] − 1 + MOD) % MOD. O(N · M) = 10⁷."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ theo số dư: O(N · M).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề chỉ đếm các ĐOẠN liên tiếp có tổng chia hết cho M, bạn dùng kỹ thuật nào của chủ đề trước? Vì sao kỹ thuật đó không dùng được cho bài này?
