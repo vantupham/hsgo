@@ -1,0 +1,120 @@
+id: hopdong
+title: Nhận hợp đồng
+summary: "Chọn đoạn rời có trọng số: sắp theo thời điểm kết thúc; f[i] = max(f[i−1], pᵢ + f[j]) với j = số đơn kết thúc không muộn hơn sᵢ (upper_bound trên mảng thời điểm kết thúc). Tham lam theo giờ kết thúc hay theo tiền đều sai. O(N log N)."
+topics: [quy-hoach-dong, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: HOPDONG.INP, output: HOPDONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 3 5
+      2 5 6
+      4 6 5
+      6 7 4
+    out: |
+      14
+    note: "Nhận các đơn 1 – 3, 4 – 6 và 6 – 7."
+  - in: |
+      3
+      0 10 10
+      0 5 7
+      5 10 6
+    out: |
+      13
+    note: "Hai đơn nhỏ nối nhau (7 + 6) hơn một đơn to (10)."
+  - in: |
+      2
+      0 2 1
+      1 3 100
+    out: |
+      100
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-ketthuc.cpp: { fail: [sub1, sub2, sub3] }
+  loi-tien.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm đơn (sᵢ, eᵢ, pᵢ): (1, 4, 3), (3, 5, 2), (0, 6, 6), (4, 7, 4), (5, 9, 3). Tổng tiền lớn nhất là bao nhiêu?
+    answer: "7"
+    verify: { input: "5\n1 4 3\n3 5 2\n0 6 6\n4 7 4\n5 9 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập đơn. Sắp theo thời điểm bắt đầu; tập hợp lệ khi mỗi đơn bắt đầu không sớm hơn lúc đơn trước nó kết thúc."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Khác bài 'Lịch chiếu phim': mỗi đơn có giá trị riêng nên không tham lam được. Sắp theo thời điểm kết thúc."
+      - "g[i] = tiền lớn nhất khi đơn i là đơn cuối được nhận = pᵢ + max g[j] với eⱼ ≤ sᵢ. Đáp án max g[i]. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ theo đơn cuối, quét mọi đơn trước: O(N²).
+
+  - id: nhan-hay-bo
+    type: choice
+    title: Nhận hay bỏ đơn thứ i
+    prompt: |
+      Sắp theo thời điểm kết thúc, f[i] = tiền lớn nhất chỉ dùng i đơn đầu. Nếu nhận đơn i, phần còn lại tốt nhất là gì?
+    choices:
+      - "f[i − 1]"
+      - "f[j] với j = số đơn có thời điểm kết thúc ≤ sᵢ (chúng là một đoạn đầu của dãy đã sắp)"
+      - "f[i − 2]"
+      - "Tiền của đơn kết thúc gần sᵢ nhất"
+    answer: 1
+    explain: "Các đơn kết thúc không muộn hơn sᵢ chính là j đơn đầu trong dãy đã sắp theo thời điểm kết thúc — tìm j bằng upper_bound. f[i] = max(f[i − 1], pᵢ + f[j]). Vì f không giảm, f[j] là tốt nhất trong các đơn tương thích. Tham lam theo tiền sai ở ví dụ 2, theo thời điểm kết thúc sai ở ví dụ 3."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng e[] các thời điểm kết thúc đã sắp; j = upper_bound(e, e + N, sᵢ) − e (dùng ≤ vì kết thúc đúng lúc bắt đầu vẫn được)."
+      - "f[0] = 0; f[i] = max(f[i − 1], pᵢ + f[j]). Tổng tiền dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ + chặt nhị phân: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mọi pᵢ bằng nhau, bài này trở thành bài nào đã gặp ở chủ đề Tham lam? Vì sao khi có trọng số thì tham lam không còn đúng?

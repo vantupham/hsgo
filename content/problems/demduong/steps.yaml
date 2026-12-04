@@ -1,0 +1,105 @@
+id: demduong
+title: Đếm đường đi trong vườn
+summary: "QHĐ đếm trên lưới: f[1][1] = 1; ô lối đi f[i][j] = f[i−1][j] + f[i][j−1], ô luống rau f = 0; lấy dư sau mỗi phép cộng. Hàng/cột đầu không phải luôn bằng 1: một ô cấm chặn mọi ô phía sau nó. O(R·C)."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: DEMDUONG.INP, output: DEMDUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      ....
+      .#..
+      ....
+    out: |
+      4
+  - in: |
+      2 4
+      .#..
+      ....
+    out: |
+      1
+    note: "Luống rau ở hàng đầu chặn đường sang phải; chỉ có đường đi xuống trước rồi sang phải."
+  - in: |
+      2 2
+      .#
+      #.
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bien.cpp: { fail: [sub1, sub2] }
+  loi-mod.cpp: { pass: [sub1], fail: [sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 4 × 4:
+      ```
+      ....
+      ..#.
+      #...
+      ....
+      ```
+      Có bao nhiêu con đường?
+    answer: "7"
+    verify: { input: "4 4\n....\n..#.\n#...\n....\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C ≤ 10.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Đệ quy di(i, j) = số đường từ (i, j) tới đích: ra ngoài lưới hoặc gặp luống rau thì 0; tới đích thì 1; còn lại di(i + 1, j) + di(i, j + 1)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đệ quy không nhớ: số lời gọi tỉ lệ với số đường đi — tăng theo hàm mũ.
+
+  - id: bang-dem
+    type: choice
+    title: Bảng đếm
+    prompt: |
+      Gọi f[i][j] là số đường từ (1, 1) tới ô (i, j). Điều nào đúng?
+    choices:
+      - "Mọi ô ở hàng 1 và cột 1 có f = 1"
+      - "f[i][j] = f[i−1][j] + f[i][j−1] với ô lối đi, f = 0 với luống rau, f[1][1] = 1 (ngoài lưới coi là 0)"
+      - "f[i][j] = max(f[i−1][j], f[i][j−1]) + 1"
+      - "f[i][j] = C(i + j − 2, i − 1)"
+    answer: 1
+    explain: "Bước cuối vào (i, j) đến từ ô trên hoặc ô trái, nên cộng hai số đường. Hàng đầu không luôn bằng 1: ô phía sau một luống rau trên hàng đầu có f = 0 (ví dụ 2). Công thức tổ hợp chỉ đúng khi không có ô cấm. Số đường rất lớn nên lấy dư sau mỗi phép cộng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 2000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Một mảng f[0..C−1]: đọc từng hàng, duyệt j tăng dần; trước khi ghi, f[j] là ô phía trên, f[j − 1] đã là ô bên trái."
+      - "f[j] = (f[j] + f[j − 1]) % MOD với ô lối đi, f[j] = 0 với luống rau; ô (1, 1) đặt bằng 1."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ đếm một mảng: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này với "Nhặt vàng trên lưới": cùng một cách đi, một bài tính max, một bài đếm. Ô bị chặn được xử lý khác nhau thế nào trong hai bài?

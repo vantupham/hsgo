@@ -1,0 +1,114 @@
+id: boxau
+title: Bỏ một ngày xấu
+summary: "Hai trạng thái tại mỗi ngày i (giai đoạn kết thúc ở i): k = chưa bỏ ngày nào = max(k, 0) + aᵢ (Kadane); b = đã bỏ một ngày = max(b + aᵢ, k cũ) (k cũ: bỏ chính ngày i). Đáp án max mọi k, b. O(N)."
+topics: [quy-hoach-dong, tien-to]
+level: Chuẩn HSG
+files: { input: BOXAU.INP, output: BOXAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      2 -1 3 -10 4 5
+    out: |
+      13
+    note: "Chọn cả 6 ngày và bỏ ngày lỗ 10: 2 − 1 + 3 + 4 + 5 = 13."
+  - in: |
+      5
+      -100 6 -3 5 -1
+    out: |
+      11
+    note: "Giai đoạn 6, −3, 5, bỏ ngày −3. Bỏ ngày tệ nhất cả dãy (−100) thì chỉ được 8."
+  - in: |
+      3
+      -4 -2 -7
+    out: |
+      -2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khongxoa.cpp: { fail: [sub1, sub2, sub3] }
+  loi-xoamin.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lãi 7 ngày: 3 −2 4 −9 6 −1 2. Tổng lãi lớn nhất là bao nhiêu?
+    answer: "12"
+    verify: { input: "7\n3 -2 4 -9 6 -1 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 100.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi giai đoạn [l, r] và mọi ngày bỏ x trong đó (hoặc không bỏ); giai đoạn một ngày thì không được bỏ."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử hết: O(N³).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 8000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "8000"]
+    time_limit_ms: 1000
+    hints:
+      - "Nếu bỏ ngày x thì giai đoạn = (một đoạn kết thúc ở x − 1) + (một đoạn bắt đầu ở x + 1), mỗi phần có thể rỗng nhưng không cả hai."
+      - "Với mỗi x, tính tổng lớn nhất của đoạn kết thúc ở x − 1 và đoạn bắt đầu ở x + 1 bằng hai vòng lặp. Đừng quên trường hợp không bỏ ngày nào (Kadane). O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Thử từng ngày bỏ: O(N²).
+
+  - id: hai-trang-thai
+    type: choice
+    title: Thêm một trạng thái
+    prompt: |
+      Kadane giữ k = tổng lớn nhất của giai đoạn kết thúc ở ngày hiện tại. Thêm b = tổng lớn nhất của giai đoạn kết thúc ở ngày i và ĐÃ bỏ một ngày. Công thức của b là gì (k_cũ là giá trị k tại ngày i − 1)?
+    choices:
+      - "b = max(b, 0) + aᵢ"
+      - "b = max(b + aᵢ, k_cũ)"
+      - "b = k_cũ − aᵢ"
+      - "b = max(b, k_cũ) + aᵢ"
+    answer: 1
+    explain: "Ngày bỏ nằm trước ngày i (b + aᵢ: kéo dài giai đoạn đã bỏ), hoặc chính là ngày i (k_cũ: giai đoạn không bỏ kết thúc ở i − 1, giờ nhảy qua ngày i — giai đoạn vẫn khác rỗng). Cập nhật b trước khi đổi k. Bỏ ngày tệ nhất cả dãy là sai (ví dụ 2): ngày đáng bỏ phụ thuộc giai đoạn được chọn."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Khởi tạo k = b = một số rất nhỏ (không có giai đoạn nào). Mỗi ngày: nb = max(b + a, k); nk = max(k, 0) + a; rồi gán và cập nhật kết quả bằng cả k lẫn b."
+      - "Toàn số âm thì đáp án là ngày lớn nhất. Dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Kadane hai trạng thái: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu được bỏ tối đa K ngày (K nhỏ), bạn mở rộng hai trạng thái thành bao nhiêu trạng thái? Độ phức tạp là bao nhiêu?

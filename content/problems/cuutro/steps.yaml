@@ -1,0 +1,100 @@
+id: cuutro
+title: Hàng cứu trợ
+summary: "Cái túi đổi vai: W tới 10⁹ nhưng tổng giá trị ≤ 10⁵. g[t] = khối lượng nhỏ nhất để đạt đúng tổng giá trị t; thêm kiện (w, v): g[t] = min(g[t], g[t − v] + w), t giảm dần. Đáp án là t lớn nhất có g[t] ≤ W. O(N · Σv)."
+topics: [quy-hoach-dong]
+level: Chuẩn HSG
+files: { input: CUUTRO.INP, output: CUUTRO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 10
+      5 10
+      4 40
+      6 30
+    out: |
+      70
+    note: "Chở kiện 4 kg và kiện 6 kg."
+  - in: |
+      3 10
+      6 60
+      5 45
+      5 45
+    out: |
+      90
+    note: "Kiện 6 kg có tỉ lệ cao nhất nhưng chở nó thì không còn chỗ; hai kiện 5 kg tốt hơn."
+  - in: |
+      2 1000000000
+      600000000 5
+      500000000 4
+    out: |
+      5
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1] }
+  loi-tangdan.cpp: { fail: [sub1, sub2] }
+  loi-tile.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      W = 12, bốn kiện (wᵢ, vᵢ): (5, 7), (4, 5), (6, 9), (3, 4). Tổng mức cần thiết lớn nhất là bao nhiêu?
+    answer: "16"
+    verify: { input: "4 12\n5 7\n4 5\n6 9\n3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** W ≤ 10⁵.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxW", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đây đúng là bài Ba lô leo núi: f[c] = giá trị lớn nhất với khối lượng ≤ c, mỗi kiện cập nhật với c giảm dần."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cái túi theo khối lượng: O(N · W) — với W = 10⁹ thì mảng f quá lớn.
+
+  - id: doi-vai
+    type: choice
+    title: Đổi vai trò
+    prompt: |
+      W tới 10⁹ nên không lập bảng theo khối lượng được. Nhưng mỗi vᵢ ≤ 1000, N ≤ 100 nên tổng giá trị không quá 10⁵. Bảng nào nên lập?
+    choices:
+      - "f[c] = giá trị lớn nhất với khối lượng ≤ c, chỉ tính các c là bội của 1000"
+      - "g[t] = khối lượng NHỎ NHẤT để đạt đúng tổng giá trị t; đáp án là t lớn nhất có g[t] ≤ W"
+      - "g[t] = số kiện ít nhất đạt giá trị t"
+      - "Sắp theo tỉ lệ v/w rồi lấy dần"
+    answer: 1
+    explain: "Đổi vai trò khối lượng và giá trị: chiều của bảng là tổng giá trị (≤ 10⁵), giá trị trong ô là khối lượng nhỏ nhất. g[0] = 0, các ô khác vô cực; thêm kiện (w, v): g[t] = min(g[t], g[t − v] + w), t giảm dần để mỗi kiện dùng một lần. Tham lam theo tỉ lệ sai ở ví dụ 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** W ≤ 10⁹, wᵢ ≤ 10⁹, vᵢ ≤ 1000, N ≤ 100.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "V = tổng mọi vᵢ. g là mảng long long V + 1 phần tử, g[0] = 0, còn lại rất lớn."
+      - "Với mỗi kiện: for (t = V; t >= v; t−−) g[t] = min(g[t], g[t − v] + w). Duyệt t tìm giá trị lớn nhất có g[t] ≤ W."
+    solution:
+      file: full.cpp
+      text: |
+        Cái túi theo giá trị: O(N · Σv) = 10⁷.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Khi nào nên lập bảng theo khối lượng, khi nào theo giá trị? Nếu cả W lẫn tổng giá trị đều rất lớn nhưng N ≤ 40 thì có thể làm gì (gợi ý: chủ đề Chia để trị)?

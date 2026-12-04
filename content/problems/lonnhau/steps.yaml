@@ -1,0 +1,122 @@
+id: lonnhau
+title: Hộp lồng nhau
+summary: "Sắp theo w tăng dần, cùng w thì h GIẢM dần; khi đó dãy hộp lồng nhau chính là dãy con tăng NGẶT theo h (hai hộp cùng w không thể cùng nằm trong một dãy tăng). Dãy con tăng ngặt dài nhất bằng lower_bound: O(N log N)."
+topics: [quy-hoach-dong, sap-xep-tim-kiem]
+level: Nâng cao
+files: { input: LONNHAU.INP, output: LONNHAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      5 4
+      6 4
+      6 7
+      2 3
+      3 5
+    out: |
+      3
+    note: "Ví dụ (2, 3) trong (3, 5) trong (6, 7)."
+  - in: |
+      3
+      1 1
+      2 2
+      2 3
+    out: |
+      2
+    note: "Hai hộp rộng 2 không lồng được vào nhau."
+  - in: |
+      3
+      1 5
+      2 5
+      3 6
+    out: |
+      2
+    note: "Hai hộp dài 5 không lồng được vào nhau."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-cungw.cpp: { fail: [sub1, sub2, sub3] }
+  loi-khongchat.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sáu hộp (wᵢ, hᵢ): (4, 6), (2, 3), (5, 4), (3, 5), (6, 7), (3, 2). Dãy lồng nhau dài nhất có bao nhiêu hộp?
+    answer: "4"
+    verify: { input: "6\n4 6\n2 3\n5 4\n3 5\n6 7\n3 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập hộp; sắp tập đó theo w và kiểm tra mỗi hộp hẹp hơn hẳn và ngắn hơn hẳn hộp kế tiếp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp theo w. f[i] = độ dài dãy dài nhất có hộp ngoài cùng là hộp i = 1 + max f[j] với wⱼ < wᵢ và hⱼ < hᵢ. Giống bài Dãy con tăng dài nhất nhưng điều kiện có hai chiều. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ theo hộp ngoài cùng: O(N²).
+
+  - id: cung-rong
+    type: choice
+    title: Hai hộp cùng chiều rộng
+    prompt: |
+      Sắp theo w tăng dần rồi tìm dãy con tăng ngặt theo h. Với các hộp cùng w, nên sắp h theo chiều nào?
+    choices:
+      - "h tăng dần"
+      - "h giảm dần"
+      - "Giữ nguyên thứ tự trong file"
+      - "Chiều nào cũng được"
+    answer: 1
+    explain: "Nếu cùng w mà h tăng dần, dãy tăng theo h có thể chứa hai hộp cùng w — nhưng chúng không lồng được vào nhau (ví dụ 2 ra 3). Cùng w mà h giảm dần thì một dãy TĂNG theo h không chứa được hai hộp như vậy. Điều kiện h cũng phải tăng NGẶT (lower_bound), vì hai hộp cùng h không lồng được (ví dụ 3)."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "sort với hàm so sánh: w khác nhau thì w nhỏ trước, cùng w thì h LỚN trước."
+      - "Rồi chạy dãy con tăng ngặt dài nhất trên h: mảng d, lower_bound, thay thế hoặc nối thêm."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp khéo + dãy con tăng ngặt: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu được xoay hộp (đổi w và h cho nhau) trước khi xếp, bạn xử lý dữ liệu đầu vào thế nào để vẫn dùng được lời giải này?

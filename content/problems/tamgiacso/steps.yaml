@@ -1,0 +1,111 @@
+id: tamgiacso
+title: Tháp số
+summary: "QHĐ từ dưới lên: f[j] = a[i][j] + max(f[j], f[j+1]), bắt đầu từ hàng đáy; f[0] cuối cùng là đáp án. Tham lam chọn ô dưới lớn hơn, hay cộng số lớn nhất mỗi hàng, đều sai. O(N²)."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: TAMGIACSO.INP, output: TAMGIACSO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      5
+      8 3
+      1 6 7
+      9 2 4 4
+    out: |
+      23
+    note: "Ví dụ 5 → 8 → 1 → 9. Cộng số lớn nhất mỗi hàng được 5 + 8 + 7 + 9 = 29, nhưng các số đó không cùng nằm trên một đường."
+  - in: |
+      4
+      1
+      5 2
+      1 1 2
+      1 1 1 20
+    out: |
+      25
+    note: "Đi 1 → 2 → 2 → 20. Chọn số lớn hơn ở bước đầu (5) thì không bao giờ tới được số 20."
+  - in: |
+      3
+      -1
+      -5 -2
+      -3 -9 -1
+    out: |
+      -4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+  loi-maxhang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Tháp 5 hàng:
+      ```
+      6
+      2 5
+      9 1 4
+      3 8 2 7
+      4 1 6 3 5
+      ```
+      Điểm lớn nhất là bao nhiêu?
+    answer: "31"
+    verify: { input: "5\n6\n2 5\n9 1 4\n3 8 2 7\n4 1 6 3 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Đệ quy di(i, j) = điểm lớn nhất từ ô (i, j) xuống đáy = a[i][j] + max(di(i+1, j), di(i+1, j+1)); hàng đáy trả về chính số đó."
+      - "Không ghi nhớ thì có 2ᴺ⁻¹ đường — với N = 20 là khoảng nửa triệu, vẫn chạy kịp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đường: O(2ᴺ).
+
+  - id: duoi-len
+    type: choice
+    title: Ô nào được tính nhiều lần?
+    prompt: |
+      Trong lời giải đệ quy, di(i, j) được gọi từ di(i−1, j−1) và di(i−1, j) — cùng một ô bị tính lại rất nhiều lần. Cách nào tránh được?
+    choices:
+      - "Mỗi bước chọn ô dưới lớn hơn"
+      - "Tính f[i][j] = a[i][j] + max(f[i+1][j], f[i+1][j+1]) cho từng hàng, từ hàng đáy lên đỉnh; mỗi ô tính một lần"
+      - "Cộng số lớn nhất của mỗi hàng"
+      - "Sắp xếp các số của mỗi hàng"
+    answer: 1
+    explain: "Chỉ có N(N + 1)/2 ô, mỗi ô có đúng một giá trị di(i, j). Tính từ đáy lên thì khi tới ô (i, j), hai ô bên dưới đã có kết quả. Chỉ cần một mảng: f[j] = a[i][j] + max(f[j], f[j + 1]) với j tăng dần. Tham lam và 'max mỗi hàng' sai ở ví dụ 2 và ví dụ 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc cả tam giác vào vector<vector<long long>>. f = hàng đáy; với i từ N − 2 về 0, j từ 0 tới i: f[j] = a[i][j] + max(f[j], f[j + 1])."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ từ dưới lên: O(N²).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu tính từ đỉnh xuống (f[i][j] = điểm lớn nhất từ đỉnh tới ô (i, j)), đáp án nằm ở đâu? Cách nào cần ít bước xử lý cuối hơn?
