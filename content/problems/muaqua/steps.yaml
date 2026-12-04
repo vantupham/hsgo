@@ -1,0 +1,105 @@
+id: muaqua
+title: Mua quà với phiếu giảm giá
+summary: "Mua k món thì chọn k món rẻ nhất và dùng phiếu cho món đắt nhất trong đó: chi phí c_k = (tổng k − 1 món rẻ nhất) + ⌈a₍ₖ₎/2⌉, tăng theo k. Sắp xếp, tính c_k bằng tổng tiền tố, mỗi ngân sách upper_bound. O((N + Q) log N)."
+topics: [tham-lam, sap-xep-tim-kiem, tien-to]
+level: Nền tảng
+files: { input: MUAQUA.INP, output: MUAQUA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 3
+      20 2 7
+      5
+      6
+      19
+    out: |
+      1
+      2
+      3
+    note: "Ba món cần 2 + 7 + (20 − 10) = 19: phiếu dùng cho món 20 nghìn."
+  - in: |
+      1 2
+      5
+      2
+      3
+    out: |
+      0
+      1
+    note: "Món 5 nghìn dùng phiếu chỉ còn 5 − 2 = 3 nghìn."
+  - in: |
+      5 1
+      6 2 9 4 3
+      14
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-renhat.cpp: { fail: [sub1, sub2] }
+  loi-khongphieu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn món giá 10 4 7 1, ngân sách 10. Mua được nhiều nhất bao nhiêu món?
+    answer: "3"
+    verify: { input: "4 1\n10 4 7 1\n10\n" }
+
+  - id: chon-mon
+    type: choice
+    title: Mua những món nào?
+    prompt: |
+      Muốn mua đúng k món với ít tiền nhất. Cách nào đúng?
+    choices:
+      - "k món rẻ nhất, dùng phiếu cho món rẻ nhất"
+      - "k món rẻ nhất, dùng phiếu cho món đắt nhất trong k món"
+      - "k − 1 món rẻ nhất và món đắt nhất cửa hàng (dùng phiếu cho nó)"
+      - "Thử mọi tập k món"
+    answer: 1
+    explain: "Phiếu giảm một nửa giá nên có lợi nhất khi dùng cho món đắt nhất trong các món mua. Khi đó chi phí là (tổng k − 1 món còn lại) + ⌈giá món đắt nhất/2⌉. Thay một món bằng món đắt hơn thì cả hai phần đều không giảm, nên k món rẻ nhất là tốt nhất. Chi phí này tăng dần theo k."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 1000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp giá tăng dần. Với mỗi ngân sách, thử k = 1, 2, …: chi phí = (tổng k − 1 món đầu) + (a[k−1] + 1) / 2."
+      - "Dừng khi chi phí vượt ngân sách. O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng k cho mỗi câu hỏi: O(N · Q).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính sẵn c[k] cho k = 0..N (c[0] = 0) bằng tổng tiền tố. Dãy c tăng dần."
+      - "Đáp án = số k lớn nhất có c[k] ≤ B: upper_bound(c, B) − 1. Dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Tiền tố + chặt nhị phân: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu lớp có HAI phiếu giảm giá (mỗi món dùng tối đa một phiếu), cách tính c_k thay đổi thế nào?

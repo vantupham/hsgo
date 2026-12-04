@@ -1,0 +1,98 @@
+id: denmau
+title: Dây đèn màu
+summary: "Chia dây thành các khúc liền nhau cùng màu; mỗi khúc chỉ được giữ một bóng và giữ một bóng mỗi khúc là đủ. Giữ bóng có w lớn nhất: đáp án = Σ(tổng khúc − max khúc). Tổng tới 5·10¹⁴: long long. O(N)."
+topics: [tham-lam, xau]
+level: Nền tảng
+files: { input: DENMAU.INP, output: DENMAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      aabbba
+      3 5 5 1 5 1
+    out: |
+      9
+    note: "Khúc aa tháo bóng 3 phút; khúc bbb giữ một bóng 5 phút, tháo hai bóng 5 + 1; bóng a cuối giữ nguyên."
+  - in: |
+      3
+      aba
+      4 1 4
+    out: |
+      0
+  - in: |
+      4
+      zzzz
+      1 2 3 4
+    out: |
+      6
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-giudau.cpp: { fail: [sub1, sub2] }
+  loi-capmin.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dây đèn ccaccbb với thời gian tháo 2 6 3 1 8 5 5. Tổng thời gian ít nhất là bao nhiêu?
+    answer: "8"
+    verify: { input: "7\nccaccbb\n2 6 3 1 8 5 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập bóng giữ lại (2¹⁵ tập)."
+      - "Duyệt các bóng giữ lại theo thứ tự, nhớ màu bóng giữ lại ngay trước; trùng màu thì tập đó không hợp lệ. Lấy tổng công tháo nhỏ nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con: lời giải trâu.
+
+  - id: moi-khuc
+    type: choice
+    title: Mỗi khúc cùng màu
+    prompt: |
+      Một khúc gồm các bóng liền nhau cùng màu (hai đầu khúc là bóng khác màu hoặc hết dây). Kết luận nào đúng?
+    choices:
+      - "Mỗi khúc phải tháo hết, trừ bóng đầu khúc"
+      - "Mỗi khúc giữ đúng một bóng — bóng tốn công tháo nhiều nhất — và các khúc không ảnh hưởng nhau"
+      - "Với mỗi cặp bóng kề nhau cùng màu, tháo bóng rẻ hơn"
+      - "Có thể tháo cả một khúc để hai khúc hai bên nối lại, sẽ rẻ hơn"
+    answer: 1
+    explain: "Hai bóng giữ lại trong cùng một khúc sẽ đứng cạnh nhau sau khi tháo phần giữa, nên mỗi khúc giữ nhiều nhất một bóng; giữ đúng một bóng mỗi khúc thì hai bóng kề nhau thuộc hai khúc kề nhau, khác màu — luôn hợp lệ. Tháo cả khúc chỉ tốn thêm. Vậy mỗi khúc giữ bóng đắt nhất. Cộng min từng cặp sai ở khúc 5 1 5 (ví dụ 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Một vòng lặp, giữ tong và mx của khúc hiện tại; khi màu đổi thì cộng tong − mx vào đáp án và bắt đầu khúc mới."
+      - "Nhớ cộng khúc cuối cùng sau vòng lặp. Đáp án là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Một lượt quét theo khúc: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu dây đèn khép thành vòng (bóng cuối đứng cạnh bóng đầu), lời giải cần sửa ở đâu? Cẩn thận trường hợp cả dây cùng một màu.

@@ -1,0 +1,115 @@
+id: muaban
+title: Mua thấp bán cao
+summary: "Tham lam có hối hận: min-heap các giá có thể mua. Gặp giá p lớn hơn đỉnh q thì bán, lãi p − q, và đẩy p vào heap thêm một lần để sau này có thể 'đổi ý' bán ở giá cao hơn (q→p rồi p→r = q→r). Luôn đẩy p một lần cho khả năng mua. O(N log N). (QHĐ theo số cổ phần đang giữ: O(N²).)"
+topics: [tham-lam, ctdl-nang-cao]
+level: Nâng cao
+files: { input: MUABAN.INP, output: MUABAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      4 1 3 5 7
+    out: |
+      8
+    note: "Mua ở ngày giá 1 và 3, bán ở ngày giá 5 và 7: (5 − 1) + (7 − 3) = 8."
+  - in: |
+      4
+      1 2 3 4
+    out: |
+      4
+    note: "Mua hai ngày đầu, bán hai ngày cuối."
+  - in: |
+      3
+      5 4 3
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-tanglien.cpp: { fail: [sub1, sub2, sub3] }
+  loi-khonghoi.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Giá 6 ngày: 3 8 2 6 9 1. Lãi lớn nhất là bao nhiêu?
+    answer: "12"
+    verify: { input: "6\n3 8 2 6 9 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 10.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Đệ quy theo ngày, nhớ số cổ phần đang giữ và số tiền hiện có; mỗi ngày thử 3 lựa chọn."
+      - "Chỉ được bán khi đang giữ ít nhất một cổ phần. 3¹⁰ ≈ 59 nghìn trường hợp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi lựa chọn: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Trạng thái chỉ cần số cổ phần đang giữ: f[j] = số tiền lớn nhất khi đang giữ j cổ phần."
+      - "Mỗi ngày: g[j] = max(f[j], f[j − 1] − p, f[j + 1] + p). Đáp án f[0] sau ngày cuối. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ theo số cổ phần: O(N²).
+
+  - id: doi-y
+    type: choice
+    title: Bán rồi mà gặp giá cao hơn
+    prompt: |
+      Lời giải tham lam: mỗi ngày giá p, nếu có ngày trước giá q < p chưa dùng thì bán hôm nay, lãi p − q. Nhưng có thể sau đó giá còn lên r > p, và lẽ ra nên bán ở r. Làm sao để "đổi ý" được?
+    choices:
+      - "Không cần, bán sớm luôn tốt"
+      - "Sau khi bán ở p, đẩy p vào heap thêm một lần: nếu sau này 'mua ở p bán ở r' thì tổng lãi q→p cộng p→r đúng bằng q→r"
+      - "Chỉ bán ở ngày giá cao nhất"
+      - "Cộng mọi lần giá tăng giữa hai ngày liên tiếp"
+    answer: 1
+    explain: "(p − q) + (r − p) = r − q: giao dịch ảo 'mua lại ở p' biến cặp q→p thành q→r, và ngày p được giải phóng. Ngoài bản sao đó, p vẫn được đẩy một lần nữa cho khả năng mua thật ở ngày p. Không có bản sao (bán sớm) sai ở ví dụ 1; cộng mọi lần tăng giá thì phải vừa bán vừa mua trong cùng ngày — không được phép."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "priority_queue<long long, vector<long long>, greater<long long>>."
+      - "Với mỗi p: nếu heap khác rỗng và top() < p thì lai += p − top(), pop(), push(p). Sau đó luôn push(p)."
+    solution:
+      file: full.cpp
+      text: |
+        Tham lam có hối hận với min-heap: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Kỹ thuật "đẩy thêm một bản sao để có thể đổi ý" khác gì với các bài tham lam trước (chọn xong là không đổi)? Vì sao nó vẫn cho một kế hoạch mua bán thực hiện được?

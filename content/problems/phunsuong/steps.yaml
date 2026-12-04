@@ -1,0 +1,95 @@
+id: phunsuong
+title: Phun sương chống nóng
+summary: "Quét từ trái: tới ô i còn thiếu k lượt (các ô trước đã đủ) thì bật k lần phun bắt đầu ở min(i, N − L + 1) — xa nhất về bên phải mà vẫn phủ i. Mảng hiệu ghi chỗ các lần phun hết tác dụng, giữ số lần phun đang phủ ô hiện tại: O(N). Đáp án tới 5·10¹⁴: long long."
+topics: [tham-lam, tien-to]
+level: Chuẩn HSG
+files: { input: PHUNSUONG.INP, output: PHUNSUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 2
+      1 3 2 0 1
+    out: |
+      4
+    note: "Bật 1 lần ở đoạn 1–2, 2 lần ở đoạn 2–3, 1 lần ở đoạn 4–5."
+  - in: |
+      4 2
+      1 1 1 1
+    out: |
+      2
+  - in: |
+      3 1
+      2 1 3
+    out: |
+      6
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-giua.cpp: { fail: [sub1, sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, L = 3, nhu cầu 1 2 0 3 1 1. Cần bật máy ít nhất bao nhiêu lần?
+    answer: "4"
+    verify: { input: "6 3\n1 2 0 3 1 1\n" }
+
+  - id: dat-o-dau
+    type: choice
+    title: Bật máy ở đâu?
+    prompt: |
+      Đi từ trái sang, các ô 1..i − 1 đã đủ lượt, ô i còn thiếu k lượt. Phải bật thêm k lần phun phủ ô i. Mỗi lần nên bắt đầu ở đâu?
+    choices:
+      - "Bắt đầu ở ô i − L + 1, để đoạn phun kết thúc đúng ở ô i"
+      - "Nhận ô i làm tâm của đoạn phun"
+      - "Bắt đầu ở ô i (hoặc ở N − L + 1 nếu đoạn phun vượt quá cuối hành lang)"
+      - "Bắt đầu ở ô 1"
+    answer: 2
+    explain: "Các ô bên trái đã đủ, phần phun rơi vào đó là phí. Đoạn phun bắt đầu ở i phủ được nhiều ô bên phải nhất trong mọi đoạn phủ i, nên không tệ hơn mọi lựa chọn khác (hoán đổi). Gần cuối hành lang thì đoạn phải lùi về N − L + 1 để nằm trọn trong hành lang — vẫn phủ được i. Đặt tâm ở i sai ở ví dụ 2."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ mảng co[i] = số lượt ô i đã được phun. Đi từ trái sang; ô i thiếu k = c[i] − co[i] > 0 thì bật k lần bắt đầu ở bd = min(i, N − L + 1)."
+      - "Cộng k vào co[bd..bd + L − 1] bằng một vòng for. O(N · L)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng trực tiếp vào từng ô của đoạn phun: O(N · L).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Thay vì cộng từng ô, giữ biến dang = số lần phun đang phủ ô hiện tại, và mảng het[j] = số lần phun hết tác dụng từ ô j."
+      - "Tới ô i: dang −= het[i]; thiếu k thì dem += k, dang += k, het[bd + L] += k. Mọi biến đếm là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Tham lam + mảng hiệu: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu máy được phép phun "tràn" ra ngoài hành lang (đoạn phun bắt đầu ở bất kỳ ô nào, phần ngoài hành lang bỏ phí), đáp án có thay đổi không? Vì sao?

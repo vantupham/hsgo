@@ -1,0 +1,122 @@
+id: haidoi
+title: Chia hai đội
+summary: "Coi như mọi bạn vào đội B (tổng Σbᵢ), rồi chuyển N bạn sang đội A, mỗi bạn làm tổng đổi aᵢ − bᵢ: chọn N bạn có aᵢ − bᵢ lớn nhất. Sắp theo hiệu. Tổng tới 2·10¹⁴: long long. O(N log N). (QHĐ theo số bạn đội A: O(N²).)"
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: HAIDOI.INP, output: HAIDOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      10 20
+      9 1
+      8 2
+      1 1
+    out: |
+      38
+    note: "Bạn 1 giỏi Toán nhất nhưng còn giỏi Tin hơn: cho vào đội B. Đội A gồm bạn 2 và bạn 3."
+  - in: |
+      2
+      3 1
+      100 99
+      50 10
+      40 5
+    out: |
+      190
+    note: "Ai cũng thích đội A hơn, nhưng chuyển bạn 2 sang đội B chỉ mất 1 điểm."
+  - in: |
+      1
+      4 7
+      6 2
+    out: |
+      13
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-theoa.cpp: { fail: [sub1, sub2, sub3] }
+  loi-tuchon.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 3, sáu bạn (aᵢ, bᵢ): (5, 2), (3, 8), (6, 6), (7, 1), (2, 9), (4, 4). Tổng điểm lớn nhất là bao nhiêu?
+    answer: "39"
+    verify: { input: "3\n5 2\n3 8\n6 6\n7 1\n2 9\n4 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 8 (tối đa 16 bạn).
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi mặt nạ m trên 2N bit, chỉ xét mặt nạ có đúng N bit 1 (bit 1 = đội A)."
+      - "Tổng = Σ (bit i bật ? aᵢ : bᵢ). Lấy lớn nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi cách chia: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 1000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Quy hoạch động: f[j] = tổng lớn nhất sau khi xét một số bạn đầu, trong đó j bạn vào đội A."
+      - "Bạn tiếp theo vào A (f[j−1] + a) hoặc vào B (f[j] + b, khi đội B chưa đủ N). Duyệt j giảm dần để dùng một mảng. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ theo số bạn đội A: O(N²).
+
+  - id: hieu-so
+    type: choice
+    title: Ai vào đội A?
+    prompt: |
+      Cách chọn N bạn vào đội A nào luôn cho tổng lớn nhất?
+    choices:
+      - "N bạn có aᵢ lớn nhất"
+      - "Mỗi bạn chọn đội có lợi hơn cho mình; đội thừa người thì chuyển các bạn điểm thấp nhất đội đó sang đội kia"
+      - "N bạn có aᵢ − bᵢ lớn nhất"
+      - "N bạn có aᵢ + bᵢ lớn nhất"
+    answer: 2
+    explain: "Bắt đầu với mọi bạn ở đội B, tổng là Σbᵢ. Chuyển bạn i sang đội A làm tổng thay đổi aᵢ − bᵢ, và phải chuyển đúng N bạn — nên chọn N hiệu lớn nhất. Hoán đổi: nếu bạn x ở A có hiệu nhỏ hơn bạn y ở B, đổi chỗ x và y làm tổng tăng (hiệu y − hiệu x). Chọn theo aᵢ sai ở ví dụ 1; chuyển bạn điểm thấp nhất sai ở ví dụ 2."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "tong = Σ bᵢ; d[i] = aᵢ − bᵢ."
+      - "Sắp d giảm dần, cộng N phần tử đầu vào tong. Dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp theo hiệu aᵢ − bᵢ: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đội A cần đúng K bạn và đội B cần đúng 2N − K bạn (K tùy ý), lời giải thay đổi thế nào? Còn nếu có thêm lựa chọn "không đi thi" với 0 điểm?

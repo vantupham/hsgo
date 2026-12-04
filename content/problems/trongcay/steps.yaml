@@ -1,0 +1,115 @@
+id: trongcay
+title: Trồng cây dọc đường
+summary: "Tham lam có hối hận: K lần lấy nút có giá trị lớn nhất (max-heap); chọn i có hàng xóm l, r thì gộp ba nút thành một nút giá trị a_l + a_r − a_i (chọn nó sau này = bỏ i, lấy l và r). Danh sách liên kết hai chiều, hai đầu là lính canh rất nhỏ. O((N + K) log N). (QHĐ O(N·K).)"
+topics: [tham-lam, ctdl-nang-cao]
+level: Nâng cao
+files: { input: TRONGCAY.INP, output: TRONGCAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 2
+      5 6 5
+    out: |
+      10
+    note: "Trồng ở vị trí 1 và 3. Chọn vị trí điểm cao nhất (6) trước thì không trồng thêm được cây nào."
+  - in: |
+      3 2
+      -4 8 9
+    out: |
+      5
+    note: "Hai cây không kề nhau trong ba vị trí chỉ có thể ở vị trí 1 và 3."
+  - in: |
+      4 2
+      9 1 1 9
+    out: |
+      18
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-lonnhat.cpp: { fail: [sub1, sub2, sub3] }
+  loi-bien.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, K = 3, điểm 3 8 4 2 7 6. Tổng điểm lớn nhất là bao nhiêu?
+    answer: "16"
+    verify: { input: "6 3\n3 8 4 2 7 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi mặt nạ m trên N bit có đúng K bit 1."
+      - "Hai vị trí kề nhau cùng được chọn ⇔ (m & (m >> 1)) ≠ 0. Lấy tổng lớn nhất trong các mặt nạ hợp lệ."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "f[j] = tổng lớn nhất trên các vị trí đã xét, đã trồng j cây, vị trí cuối KHÔNG trồng; g[j] = như vậy nhưng vị trí cuối CÓ trồng."
+      - "Vị trí mới a: f'[j] = max(f[j], g[j]); g'[j] = f[j − 1] + a. Khởi tạo giá trị 'không thể' rất nhỏ (đáp án có thể âm). O(N · K)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ O(N · K).
+
+  - id: hoi-han
+    type: choice
+    title: Chọn rồi mà muốn đổi ý
+    prompt: |
+      Tham lam "mỗi lần lấy vị trí lớn nhất còn trồng được" sai ở ví dụ 1. Cách sửa nào cho phép đổi ý?
+    choices:
+      - "Sắp xếp giảm dần và lấy K vị trí đầu, bỏ qua vị trí kề nhau"
+      - "Khi lấy vị trí i (hàng xóm còn lại là l và r), thay ba vị trí bằng một nút có giá trị a_l + a_r − a_i; lấy nút đó về sau nghĩa là bỏ i và lấy cả l, r"
+      - "Lấy vị trí lớn nhất, nếu sau đó hết chỗ thì quay lui"
+      - "Chỉ xét các vị trí lẻ hoặc chỉ các vị trí chẵn"
+    answer: 1
+    explain: "Lấy nút gộp làm số cây tăng đúng 1 (bỏ i, thêm l và r) và tổng tăng đúng a_l + a_r − a_i, nên mỗi bước vẫn là 'lấy thêm một cây với lợi lớn nhất'. Nút gộp cũng có hai hàng xóm, nên có thể gộp tiếp nhiều tầng. Ở hai đầu dãy, hàng xóm không tồn tại phải mang giá trị rất nhỏ — cho bằng 0 sẽ 'lấy thêm' một vị trí không có thật (ví dụ 2)."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mảng L[i], R[i] làm danh sách liên kết với hai lính canh 0 và N + 1 có giá trị −10¹⁷. priority_queue<pair<giá trị, chỉ số>>; bản ghi đã cũ (nút bị xoá hoặc giá trị đã đổi) thì bỏ qua."
+      - "Lấy i: tong += v[i]; v[i] = v[L[i]] + v[R[i]] − v[i] (chặn dưới ở −10¹⁷); xoá L[i], R[i]; nối i với hàng xóm mới; đẩy lại i. Lặp đúng K lần."
+    solution:
+      file: full.cpp
+      text: |
+        Tham lam có hối hận trên danh sách liên kết: O((N + K) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này và bài "Mua thấp bán cao" đều cho phép "đổi ý" bằng một phần tử ảo. Hãy so sánh phần tử ảo trong hai bài.
