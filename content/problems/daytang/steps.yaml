@@ -1,0 +1,114 @@
+id: daytang
+title: Dãy con tăng dài nhất
+summary: "O(N²): f[i] = 1 + max f[j] với j < i, a[j] < a[i]. O(N log N): d[L] = giá trị cuối nhỏ nhất của dãy con tăng độ dài L + 1; mỗi x thay vào vị trí lower_bound(d, x) hoặc nối thêm. upper_bound cho dãy KHÔNG GIẢM — sai khi có số bằng nhau."
+topics: [quy-hoach-dong, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DAYTANG.INP, output: DAYTANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      5 2 8 6 3 6 9 7
+    out: |
+      4
+    note: "Ví dụ 2, 3, 6, 9 (hoặc 2, 3, 6, 7)."
+  - in: |
+      5
+      3 3 3 3 3
+    out: |
+      1
+    note: "Tăng ngặt: hai ngày cùng nhiệt độ không được chọn cùng nhau."
+  - in: |
+      6
+      1 9 2 8 3 7
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-upper.cpp: { fail: [sub1, sub2, sub3] }
+  loi-lientiep.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Nhiệt độ 7 ngày: 4 10 4 3 8 9 5. Chọn được nhiều nhất bao nhiêu ngày?
+    answer: "3"
+    verify: { input: "7\n4 10 4 3 8 9 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập ngày (2²⁰ mặt nạ), giữ những tập mà nhiệt độ theo thứ tự tăng ngặt."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi dãy con: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Gọi f[i] = độ dài dãy con tăng dài nhất KẾT THÚC ở ngày i. Ngày đứng ngay trước i trong dãy đó là ngày j nào?"
+      - "f[i] = 1 + max f[j] với j < i và a[j] < a[i] (không có j thì f[i] = 1). Đáp án max f[i]. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ theo phần tử cuối: O(N²).
+
+  - id: mang-d
+    type: choice
+    title: Mảng giá trị cuối nhỏ nhất
+    prompt: |
+      Giữ d[L] = giá trị cuối NHỎ NHẤT của một dãy con tăng ngặt độ dài L + 1 trong phần đã xét (d tăng ngặt). Gặp số x, cập nhật thế nào?
+    choices:
+      - "Tìm vị trí đầu tiên có d ≥ x (lower_bound) và ghi x vào đó; không có thì nối x vào cuối d"
+      - "Tìm vị trí đầu tiên có d > x (upper_bound) và ghi x vào đó; không có thì nối x vào cuối"
+      - "Nối x vào cuối d nếu x lớn hơn phần tử cuối, ngược lại bỏ qua x"
+      - "Sắp xếp lại d sau khi thêm x"
+    answer: 0
+    explain: "x nối được vào sau mọi dãy có giá trị cuối < x; dãy dài nhất như vậy có độ dài = số phần tử d nhỏ hơn x, nên x trở thành giá trị cuối của dãy dài hơn một — tức thay vào ô lower_bound(x) nếu x nhỏ hơn giá trị đang có. upper_bound cho phép hai số bằng nhau nối vào nhau (ví dụ 2 ra 5). Bỏ qua x thì mất cơ hội dãy mới bắt đầu thấp hơn."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "vector<long long> d; với mỗi x: it = lower_bound(d.begin(), d.end(), x); nếu it == d.end() thì push_back(x), ngược lại *it = x."
+      - "Đáp án là d.size(). Chú ý: d KHÔNG phải là một dãy con tăng thật, chỉ có độ dài là đúng."
+    solution:
+      file: full.cpp
+      text: |
+        Mảng giá trị cuối nhỏ nhất + chặt nhị phân: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề yêu cầu dãy con KHÔNG GIẢM (cho phép bằng nhau), bạn đổi đúng một từ nào trong lời giải? Nếu cần in ra chính dãy con đó, bạn lưu thêm gì?

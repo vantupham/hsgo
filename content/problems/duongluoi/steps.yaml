@@ -1,0 +1,115 @@
+id: duongluoi
+title: Nhặt vàng trên lưới
+summary: "QHĐ lưới: f[i][j] = a[i][j] + max(f[i−1][j], f[i][j−1]); ô đá và ô không tới được mang giá trị 'không tới được' (rất nhỏ), không phải 0. Chỉ cần một mảng một hàng. O(R·C)."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: DUONGLUOI.INP, output: DUONGLUOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      1 0 0 9
+      2 -1 0 0
+      3 4 1 5
+    out: |
+      16
+    note: "Đi 1 → 0 → 0 → 9 → 0 → 5 được 15; đi xuống trước 1 → 2 → 3 → 4 → 1 → 5 được 16."
+  - in: |
+      2 2
+      5 -1
+      -1 5
+    out: |
+      -1
+  - in: |
+      3 3
+      0 1 1
+      0 -1 1
+      50 50 0
+    out: |
+      100
+    note: "Ô bên phải (1 vàng) hấp dẫn hơn ô bên dưới (0) ở bước đầu, nhưng 100 vàng nằm ở hàng cuối."
+  - in: |
+      3 3
+      1 -1 9
+      1 -1 9
+      1 1 1
+    out: |
+      5
+    note: "Không được đi xuyên qua cột đá để lấy các ô 9."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+  loi-da0.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lưới 3 × 3:
+      ```
+      2  7  1
+      5 -1  3
+      4  6  2
+      ```
+      Robot nhặt được nhiều nhất bao nhiêu vàng?
+    answer: "19"
+    verify: { input: "3 3\n2 7 1\n5 -1 3\n4 6 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** R, C ≤ 10.
+    samples: [1, 2, 3, 4]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Đệ quy di(i, j, tong): gặp ô đá thì dừng; tới ô (R, C) thì cập nhật kết quả; còn lại gọi di sang phải và xuống dưới."
+      - "Lưới 10 × 10 có C(18, 9) = 48620 đường — thử hết được. Không đường nào tới đích thì in −1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi đường đi: số đường tăng rất nhanh theo kích thước lưới.
+
+  - id: bang
+    type: choice
+    title: Bảng QHĐ
+    prompt: |
+      Gọi f[i][j] là lượng vàng nhiều nhất khi robot tới ô (i, j). Với ô không phải đá, f[i][j] bằng gì? Còn ô đá?
+    choices:
+      - "a[i][j] + max(f[i−1][j], f[i][j−1]); ô đá có f = 0"
+      - "a[i][j] + max(f[i−1][j], f[i][j−1]); ô đá có f = 'không tới được', và max của hai ô 'không tới được' vẫn là 'không tới được'"
+      - "a[i][j] + f[i−1][j] + f[i][j−1]"
+      - "max(a[i−1][j], a[i][j−1]) + a[i][j]"
+    answer: 1
+    explain: "Bước cuối vào (i, j) đến từ ô trên hoặc ô trái, nên lấy ô tốt hơn rồi cộng vàng ô này. Nếu cho ô đá f = 0, robot như được đi xuyên qua đá (ví dụ 4 ra 20 thay vì 5) và không bao giờ in −1. Dùng một hằng rất nhỏ cho 'không tới được'. Phương án cuối là tham lam nhìn một bước — sai ở ví dụ 3."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** R, C ≤ 700.
+    samples: [1, 2, 3, 4]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt từng hàng, trong hàng duyệt từ trái sang. Một mảng f[0..C−1]: trước khi ghi đè, f[j] đang là giá trị ô phía trên, f[j − 1] đã là ô bên trái."
+      - "KHONG = LLONG_MIN / 4. Ô đầu có tr = 0; tr = KHONG thì ô này cũng KHONG. Cuối cùng f[C − 1] = KHONG thì in −1."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ lưới với một mảng: O(R·C).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu robot còn được đi chéo xuống phải, bạn sửa công thức thế nào? Nếu cần in ra cả đường đi, bạn lưu thêm gì?

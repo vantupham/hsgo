@@ -1,0 +1,99 @@
+id: caitui
+title: Ba lô leo núi
+summary: "Cái túi 0/1: f[c] = giá trị lớn nhất với khối lượng không quá c; thêm món (w, v): f[c] = max(f[c], f[c − w] + v), duyệt c GIẢM dần để mỗi món chỉ dùng một lần. Tham lam theo tỉ lệ v/w sai. O(N · W)."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: CAITUI.INP, output: CAITUI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2 4
+      2 5
+      3 6
+    out: |
+      6
+    note: "Không mang được cả hai món (5 kg). Món 2 kg có tỉ lệ cao hơn nhưng món 3 kg hữu ích hơn."
+  - in: |
+      3 10
+      5 10
+      4 7
+      6 11
+    out: |
+      18
+    note: "Mang món 4 kg và món 6 kg."
+  - in: |
+      1 3
+      3 100
+    out: |
+      100
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tangdan.cpp: { fail: [sub1, sub2] }
+  loi-tile.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      W = 7, bốn món (wᵢ, vᵢ): (3, 4), (4, 5), (2, 3), (5, 8). Tổng độ hữu ích lớn nhất là bao nhiêu?
+    answer: "11"
+    verify: { input: "4 7\n3 4\n4 5\n2 3\n5 8\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 20, W ≤ 1000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20", "--maxW", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi món mang hoặc không: 2²⁰ ≈ 10⁶ tập. Duyệt mặt nạ bit."
+      - "Với mỗi tập tính tổng khối lượng và tổng hữu ích; tập nào không quá W thì cập nhật kết quả."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con: O(2ᴺ · N).
+
+  - id: chieu-duyet
+    type: choice
+    title: Một mảng, duyệt chiều nào?
+    prompt: |
+      Dùng một mảng f[0..W], xét lần lượt từng món (w, v) và cập nhật f[c] = max(f[c], f[c − w] + v). Phải duyệt c theo chiều nào?
+    choices:
+      - "Tăng dần từ w tới W"
+      - "Giảm dần từ W xuống w"
+      - "Chiều nào cũng được"
+      - "Phải dùng hai mảng, một mảng không làm được"
+    answer: 1
+    explain: "Duyệt giảm dần thì khi tính f[c], ô f[c − w] (nhỏ hơn) chưa bị cập nhật với món này, nên nó là giá trị khi CHƯA có món đang xét — món chỉ được tính một lần. Duyệt tăng dần thì f[c − w] có thể đã chứa món này, món bị lấy lặp lại (đó là cái túi không giới hạn; ví dụ 1 ra 10 thay vì 6). Hai mảng cũng đúng nhưng không cần."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 100, W ≤ 10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "f là mảng long long W + 1 phần tử, ban đầu toàn 0 (chưa mang gì, giá trị 0 với mọi sức chứa)."
+      - "Với mỗi món: for (c = W; c >= w; c−−) f[c] = max(f[c], f[c − w] + v). Đáp án f[W]."
+    solution:
+      file: full.cpp
+      text: |
+        Cái túi 0/1 một mảng: O(N · W).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu W lên tới 10⁹ nhưng mọi vᵢ ≤ 1000, mảng f[0..W] quá lớn. Bạn có thể đổi vai trò khối lượng và giá trị trong trạng thái QHĐ như thế nào?

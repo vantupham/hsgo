@@ -1,0 +1,115 @@
+id: leothang
+title: Leo cầu thang
+summary: "f[0] = 1, f[i] = f[i−1] + … + f[i−K] (bậc mục thì f[i] = 0), modulo 10⁹ + 7. Giữ tổng trượt của K giá trị gần nhất: cộng f[i−1], trừ f[i−K−1] — cộng MOD trước khi lấy dư vì số âm % MOD vẫn âm. O(N)."
+topics: [quy-hoach-dong, tien-to]
+level: Nền tảng
+files: { input: LEOTHANG.INP, output: LEOTHANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 2
+      0
+    out: |
+      5
+    note: "1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2."
+  - in: |
+      6 3
+      2 2 4
+    out: |
+      4
+    note: "Bậc 2 và bậc 4 mục; các dãy bậc: 1-3-5-6, 1-3-6, 3-5-6, 3-6."
+  - in: |
+      5 1
+      1 3
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-hong.cpp: { fail: [sub1, sub2, sub3] }
+  loi-modam.cpp: { pass: [sub1], fail: [sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 7, K = 3, chỉ bậc 4 bị mục. Có bao nhiêu cách leo?
+    answer: "16"
+    verify: { input: "7 3\n1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Hàm đệ quy dem(i) = số cách đi từ bậc i lên bậc N. dem(N) = 1."
+      - "dem(i) = tổng dem(i + b) với b = 1..K, i + b ≤ N và bậc i + b không mục. Gọi dem(0)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đệ quy thử mọi cách: số lời gọi bằng số cách leo — tăng theo hàm mũ.
+
+  - id: trang-thai
+    type: choice
+    title: Ghi nhớ điều gì?
+    prompt: |
+      Lời giải đệ quy gọi dem(i) cho cùng một bậc i rất nhiều lần. Nếu đặt f[i] = số cách đi từ mặt đất tới đúng bậc i, công thức nào đúng?
+    choices:
+      - "f[i] = f[i − 1] + f[i − K]"
+      - "f[i] = f[i − 1] + f[i − 2] + … + f[i − K], và f[i] = 0 nếu bậc i mục"
+      - "f[i] = K · f[i − 1]"
+      - "f[i] = f[i − 1] · f[i − 2]"
+    answer: 1
+    explain: "Bước cuối cùng lên bậc i xuất phát từ một trong các bậc i − 1, …, i − K; mỗi cách tới bậc đó cho đúng một cách tới i. Đó là quy hoạch động: mỗi f[i] tính một lần từ các giá trị nhỏ hơn. Bậc mục không được đặt chân nên f = 0 (và vì thế không đóng góp cho các bậc sau)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "f[0] = 1; với i = 1..N: nếu bậc i mục thì f[i] = 0, ngược lại cộng f[i − b] với b = 1..min(K, i)."
+      - "Lấy dư cho 10⁹ + 7 sau mỗi phép cộng (dùng long long). O(N · K)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ cộng trực tiếp K số: O(N · K).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N, K ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tổng f[i − K..i − 1] chỉ thay đổi ở hai đầu khi i tăng: giữ biến cua, cộng f[i − 1], trừ f[i − K − 1]."
+      - "Phép trừ có thể ra số âm: viết cua = (cua − x + MOD) % MOD. Bậc mục vẫn cho f[i] = 0 nhưng cua vẫn cập nhật bình thường."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ với tổng trượt: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề hỏi "số bước ít nhất" thay vì "số cách", công thức QHĐ đổi thế nào? Tổng trượt còn dùng được không?

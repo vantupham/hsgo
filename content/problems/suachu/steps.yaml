@@ -1,0 +1,96 @@
+id: suachu
+title: Sửa chữ
+summary: "Khoảng cách chỉnh sửa: f[i][j] cho i ký tự đầu của A và j ký tự đầu của B; f[i][0] = i, f[0][j] = j; ký tự cuối bằng nhau thì f[i−1][j−1], khác thì 1 + min(xoá f[i−1][j], chèn f[i][j−1], thay f[i−1][j−1]). Hai hàng là đủ. O(|A|·|B|)."
+topics: [quy-hoach-dong, xau]
+level: Chuẩn HSG
+files: { input: SUACHU.INP, output: SUACHU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      tieng
+      tien
+    out: |
+      1
+    note: "Xoá chữ g."
+  - in: |
+      hoc
+      hot
+    out: |
+      1
+    note: "Thay c bằng t — một phép, không phải xoá rồi chèn."
+  - in: |
+      xay
+      ay
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khongthay.cpp: { fail: [sub1, sub2] }
+  loi-khoitao0.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      A = dulich, B = duhoc. Cần ít nhất bao nhiêu phép sửa?
+    answer: "3"
+    verify: { input: "dulich\nduhoc\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** mỗi xâu dài không quá 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "d(i, j) = số phép biến phần A[i..] thành B[j..]. Hết A thì phải chèn phần còn lại của B; hết B thì phải xoá phần còn lại của A."
+      - "A[i] = B[j] thì d(i + 1, j + 1); ngược lại 1 + min(d(i + 1, j), d(i, j + 1), d(i + 1, j + 1))."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đệ quy không nhớ: mỗi lời gọi rẽ ba nhánh — chỉ chạy được với xâu rất ngắn.
+
+  - id: bang
+    type: choice
+    title: Hàng đầu và cột đầu
+    prompt: |
+      Dựng bảng f[i][j] = số phép biến i ký tự đầu của A thành j ký tự đầu của B. Hàng f[0][j] và cột f[i][0] bằng bao nhiêu?
+    choices:
+      - "Tất cả bằng 0"
+      - "f[0][j] = j và f[i][0] = i"
+      - "f[0][j] = 1 và f[i][0] = 1"
+      - "Không cần, bắt đầu từ f[1][1]"
+    answer: 1
+    explain: "Biến xâu rỗng thành j ký tự cần đúng j phép chèn; biến i ký tự thành xâu rỗng cần đúng i phép xoá. Để 0 là cho phép bỏ qua phần đầu của một xâu miễn phí (ví dụ 3 ra 0). Các ô còn lại: ký tự cuối bằng nhau thì f[i−1][j−1]; khác nhau thì 1 + min của ba ô (xoá, chèn, thay)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** mỗi xâu dài tới 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi hàng chỉ phụ thuộc hàng ngay trên: giữ hai mảng truoc và nay (|B| + 1 phần tử), đổi chỗ sau mỗi hàng."
+      - "nay[0] = i; nay[j] = A[i−1] == B[j−1] ? truoc[j−1] : 1 + min(truoc[j], nay[j−1], truoc[j−1]). O(|A|·|B|) = 2,5·10⁷."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ khoảng cách chỉnh sửa với hai hàng: O(|A|·|B|).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu chỉ được chèn và xoá (không có phép thay), số phép ít nhất liên hệ thế nào với độ dài xâu con chung dài nhất của A và B?
