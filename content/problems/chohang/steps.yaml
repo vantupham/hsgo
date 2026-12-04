@@ -1,0 +1,101 @@
+id: chohang
+title: Xe chở trái cây
+summary: "Cái túi phân số: sắp các lô theo giá mỗi kg giảm dần, lấy hết lô đắt nhất rồi tới lô kế tiếp, lô cuối lấy vừa đủ chỗ còn lại. Không xét tổng tiền của lô. Tiền tới cỡ 10¹⁸ nên dùng long long. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: CHOHANG.INP, output: CHOHANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 50
+      10 6
+      20 5
+      30 4
+    out: |
+      240
+    note: "Lấy hết 10 kg giá 6 và 20 kg giá 5, thêm 20 kg của lô giá 4: 60 + 100 + 80."
+  - in: |
+      2 10
+      100 2
+      5 20
+    out: |
+      110
+    note: "Lô đầu có tổng tiền lớn hơn (200 so với 100) nhưng mỗi kg rẻ hơn: lấy hết 5 kg giá 20 trước."
+  - in: |
+      2 100
+      3 7
+      4 1
+    out: |
+      25
+    note: "Xe đủ chỗ cho mọi lô."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tongtien.cpp: { fail: [sub1, sub2] }
+  loi-nguyenlo.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      W = 6, ba lô (aᵢ, pᵢ): (4, 3), (5, 8), (2, 6). Số tiền lớn nhất là bao nhiêu?
+    answer: "46"
+    verify: { input: "3 6\n4 3\n5 8\n2 6\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 100, W ≤ 10⁵, aᵢ ≤ 10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "100", "--maxW", "100000", "--maxA", "100000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chất từng kg một: kg tiếp theo nên lấy từ lô nào? Từ lô còn hàng có giá mỗi kg cao nhất."
+      - "Lặp W lần, mỗi lần quét N lô tìm lô đắt nhất còn hàng; hết hàng thì dừng sớm. O(W · N) ≤ 10⁷."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chất từng kg: đúng nhưng W tới 10¹⁸ thì không thể lặp từng kg.
+
+  - id: thu-tu
+    type: choice
+    title: Ưu tiên lô nào?
+    prompt: |
+      Cách chất từng kg ở subtask 1 thật ra lấy các lô theo thứ tự nào?
+    choices:
+      - "Tổng tiền aᵢ · pᵢ giảm dần"
+      - "Số kg aᵢ tăng dần, để lấy được nhiều lô"
+      - "Giá mỗi kg pᵢ giảm dần, lấy hết lô này rồi mới sang lô sau"
+      - "Thứ tự trong file"
+    answer: 2
+    explain: "Mỗi lần đều chọn lô đắt nhất còn hàng, nên lô đắt nhất bị lấy hết trước, rồi tới lô đắt nhì… Vậy chỉ cần sắp xếp theo pᵢ giảm dần và lấy cả lô một lúc: min(W còn lại, aᵢ) kg. Ví dụ 2 cho thấy tổng tiền của lô đánh lừa; nhầm thành chỉ lấy nguyên lô (bài cái túi 0/1) sẽ bỏ phí chỗ trống."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, W ≤ 10¹⁸, aᵢ ≤ 10⁹.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lưu cặp (pᵢ, aᵢ), sắp xếp giảm dần theo pᵢ."
+      - "Với mỗi lô: lay = min(W, aᵢ); tiền += lay · pᵢ; W −= lay. W, lay, tiền đều là long long (tiền tới 2·10¹⁸)."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp theo giá mỗi kg giảm dần: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi lô phải mua nguyên lô hoặc không mua (không được mua một phần), cách tham lam theo giá mỗi kg còn đúng không? Hãy tìm một ví dụ hai, ba lô.

@@ -1,0 +1,115 @@
+id: thuyen
+title: Thuyền cứu hộ
+summary: "Sắp xếp tăng dần, hai con trỏ: người nặng nhất luôn xuống thuyền; nếu đi chung được với người nhẹ nhất thì ghép, không thì đi một mình (người nặng nhất không ghép được với ai). Hoán đổi bạn đi chung với người nhẹ nhất không làm hỏng phương án. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem, tien-to]
+level: Nền tảng
+files: { input: THUYEN.INP, output: THUYEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 10
+      1 5 5 9
+    out: |
+      2
+    note: "Ghép (1, 9) và (5, 5). Ghép hai người đứng cạnh nhau sau khi sắp xếp, (1, 5), sẽ tốn 3 thuyền."
+  - in: |
+      5 100
+      60 70 80 50 40
+    out: |
+      4
+    note: "Chỉ ghép được (40, 60); ba người còn lại mỗi người một thuyền."
+  - in: |
+      1 7
+      7
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-kenhau.cpp: { fail: [sub1, sub2, sub3] }
+  loi-contro.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      W = 10, sáu người nặng 2 3 7 8 5 5. Cần ít nhất bao nhiêu thuyền?
+    answer: "3"
+    verify: { input: "6 10\n2 3 7 8 5 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 10.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Quay lui: lấy người đầu tiên chưa có thuyền; cho người đó đi một mình, hoặc đi cùng một người chưa có thuyền khác (nếu tổng ≤ W)."
+      - "Với N ≤ 10, số cách ghép rất nhỏ (không quá vài chục nghìn). Ghi lại số thuyền ít nhất khi mọi người đã có thuyền."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quay lui thử mọi cách ghép: lời giải trâu để đối chiếu.
+
+  - id: ai-di-mot-minh
+    type: choice
+    title: Ai đi một mình?
+    prompt: |
+      Đã sắp xếp tăng dần. Người nhẹ nhất (còn lại) và người nặng nhất (còn lại) **không** đi chung được vì tổng vượt W. Kết luận nào đúng?
+    choices:
+      - "Người nhẹ nhất phải đi một mình"
+      - "Người nặng nhất không đi chung được với ai, nên đi một mình"
+      - "Phải bỏ cả hai sang một thuyền riêng mỗi người"
+      - "Chưa kết luận được, phải thử mọi khả năng"
+    answer: 1
+    explain: "Nếu người nặng nhất không đi được với người nhẹ nhất thì càng không đi được với ai nặng hơn — người đó chắc chắn một mình một thuyền. Còn người nhẹ nhất vẫn có thể ghép với người khác (ví dụ 2: 40 ghép được với 60). Khi người nặng nhất đi CHUNG được với người nhẹ nhất, hoán đổi cho thấy ghép họ với nhau không bao giờ thiệt."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp xếp tăng dần. Duyệt người từ nặng tới nhẹ; ai chưa có thuyền thì xuống một thuyền mới."
+      - "Tìm người nhẹ nhất chưa có thuyền (quét từ đầu mảng); nếu tổng hai người ≤ W thì cho đi cùng. O(N²) là đủ cho subtask này."
+    solution:
+      file: sub2.cpp
+      text: |
+        Tham lam đúng nhưng quét lại từ đầu mỗi lần: O(N²).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Người nhẹ nhất chưa có thuyền chỉ dịch dần sang phải: dùng hai con trỏ nhe = 0, nang = N − 1."
+      - "Trong khi nhe ≤ nang: nếu nhe < nang và a[nhe] + a[nang] ≤ W thì nhe++; luôn nang−− và tăng số thuyền."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ trên mảng đã sắp xếp: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi thuyền chở được tối đa BA người thì cách ghép người nặng nhất với người nhẹ nhất còn đúng không? Hãy thử tìm một ví dụ nhỏ.

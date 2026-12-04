@@ -1,0 +1,117 @@
+id: motlandoi
+title: Một lần đổi chỗ
+summary: "Tham lam theo hàng: tìm vị trí i đầu tiên mà phía sau có chữ số lớn hơn sᵢ, đổi sᵢ với chữ số lớn nhất phía sau — lần xuất hiện CUỐI của nó. Tính sẵn vị trí lớn nhất của mỗi hậu tố bằng một lượt quét từ phải: O(N)."
+topics: [tham-lam, xau]
+level: Nền tảng
+files: { input: MOTLANDOI.INP, output: MOTLANDOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2736
+    out: |
+      7236
+  - in: |
+      1993
+    out: |
+      9913
+    note: "Đổi chữ số 1 với chữ số 9 thứ hai được 9913, lớn hơn 9193 (đổi với chữ số 9 thứ nhất)."
+  - in: |
+      9915
+    out: |
+      9951
+    note: "Hai chữ số đầu đã là 9; đổi 1 với 5."
+  - in: |
+      98765
+    out: |
+      98765
+    note: "Các chữ số đã giảm dần, đổi chỗ nào cũng làm số nhỏ đi."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-dautien.cpp: { fail: [sub1, sub2, sub3] }
+  loi-lonnhat.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Thẻ ghi số 915559. Số lớn nhất nhận được là bao nhiêu?
+    answer: "995551"
+    verify: { input: "915559\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** S có không quá 100 chữ số.
+    samples: [1, 2, 3, 4]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Đọc S vào một std::string. Thử mọi cặp vị trí i < j: đổi chỗ, so với kết quả tốt nhất hiện có."
+      - "Hai xâu chữ số cùng độ dài thì so sánh xâu (t > best) chính là so sánh số. Nhớ tính cả trường hợp không đổi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cặp: O(N³). Lời giải trâu để đối chiếu.
+
+  - id: chon-vi-tri
+    type: choice
+    title: Đổi với chữ số nào?
+    prompt: |
+      Đã biết phải đổi chữ số 1 ở đầu số 18989 với một chữ số 9. Nên chọn chữ số 9 nào?
+    choices:
+      - "Chữ số 9 đầu tiên (vị trí 3), để đổi càng gần càng tốt"
+      - "Chữ số 9 cuối cùng (vị trí 5), để chữ số 1 bị đẩy về vị trí thấp nhất"
+      - "Chọn chữ số nào cũng được vì đều là 9"
+      - "Không nên đổi với 9 mà đổi với 8 ngay sau chữ số 1"
+    answer: 1
+    explain: "Đổi với 9 thứ nhất được 98189, với 9 cuối được 98981 — lớn hơn. Chữ số 9 nào lên đầu cũng như nhau; khác nhau ở chỗ chữ số 1 nhỏ rơi xuống đâu: càng thấp càng ít thiệt. Vị trí cần đổi là vị trí ĐẦU TIÊN mà phía sau có chữ số lớn hơn nó (các chữ số cao hơn đã không thể tăng được)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** S có không quá 10⁴ chữ số.
+    samples: [1, 2, 3, 4]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "10000"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt i từ trái sang. Quét phần phía sau i tìm chữ số lớn nhất, dùng >= để giữ lần xuất hiện cuối."
+      - "Nếu chữ số đó lớn hơn s[i] thì đổi và dừng; không thì sang i + 1. Trường hợp xấu nhất O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mỗi vị trí quét lại cả phần sau: O(N²) khi số gần như giảm dần.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** S có tới 10⁶ chữ số.
+    samples: [1, 2, 3, 4]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Tính trước vt[i] = vị trí của chữ số lớn nhất trong s[i..N−1] (bằng nhau thì lấy vị trí sau), bằng một vòng lặp từ phải sang trái."
+      - "vt[i] = (s[vt[i+1]] >= s[i]) ? vt[i+1] : i. Sau đó tìm i đầu tiên có s[vt[i+1]] > s[i] rồi đổi. Đọc bằng scanf vào mảng char tĩnh."
+    solution:
+      file: full.cpp
+      text: |
+        Vị trí lớn nhất của mỗi hậu tố: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề yêu cầu số NHỎ nhất (và số sau khi đổi không được bắt đầu bằng chữ số 0), cách làm thay đổi ở những chỗ nào?

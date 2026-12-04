@@ -1,0 +1,129 @@
+id: tuoivuon
+title: Vòi tưới vườn
+summary: "Phủ đoạn: cur = điểm xa nhất đã tưới liên tục từ 0; trong các vòi có a ≤ cur chọn vòi có b LỚN NHẤT, không vòi nào vượt cur thì in -1. Sắp theo a, con trỏ đi một chiều qua các vòi: O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: TUOIVUON.INP, output: TUOIVUON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 10
+      0 4
+      3 7
+      2 5
+      6 10
+    out: |
+      3
+    note: "Bật các vòi [0, 4], [3, 7], [6, 10]."
+  - in: |
+      3 10
+      0 5
+      1 8
+      5 10
+    out: |
+      2
+    note: "Vòi [1, 8] dài nhất nhưng sau [0, 5] thì [5, 10] mới là vòi vươn xa nhất."
+  - in: |
+      2 10
+      0 4
+      5 10
+    out: |
+      -1
+    note: "Đoạn từ 4 đến 5 không được tưới."
+  - in: |
+      2 6
+      0 3
+      3 6
+    out: |
+      2
+    note: "Hai đoạn chạm nhau ở điểm 3 vẫn nối liền."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khe.cpp: { fail: [sub1, sub2, sub3] }
+  loi-dainhat.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      L = 12, năm vòi: [0, 5], [4, 9], [2, 6], [8, 12], [6, 11]. Cần bật ít nhất bao nhiêu vòi?
+    answer: "3"
+    verify: { input: "5 12\n0 5\n4 9\n2 6\n8 12\n6 11\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3, 4]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập con vòi (2¹⁵ tập). Kiểm tra một tập có tưới kín [0, L] không: sắp các vòi theo a, đi từ cur = 0."
+      - "Gặp vòi có a > cur là có khe hở; không thì cur = max(cur, b). Tập hợp lệ khi cuối cùng cur ≥ L. Không tập nào hợp lệ thì in -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con: lời giải trâu để đối chiếu.
+
+  - id: chon-voi
+    type: choice
+    title: Bật vòi nào tiếp theo?
+    prompt: |
+      Đã tưới kín đoạn [0, cur]. Trong các vòi có a ≤ cur (nối tiếp được với phần đã tưới), nên bật vòi nào?
+    choices:
+      - "Vòi dài nhất (b − a lớn nhất)"
+      - "Vòi có b lớn nhất"
+      - "Vòi có a lớn nhất"
+      - "Vòi có a nhỏ nhất"
+    answer: 1
+    explain: "Chỉ phần vượt quá cur mới có ích, nên vòi tốt nhất là vòi vươn xa nhất. Hoán đổi: vòi tiếp theo trong một phương án tối ưu bất kỳ cũng có a ≤ cur, thay nó bằng vòi có b lớn nhất thì phần đã tưới chỉ dài thêm, các vòi sau vẫn nối tiếp được. Vòi dài nhất có thể nằm gần như trọn trong phần đã tưới (ví dụ 2). Nếu không vòi nào có b > cur thì có khe hở: in -1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3, 4]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lặp: cur = 0, đếm = 0. Mỗi lượt quét cả N vòi, tìm b lớn nhất trong các vòi có a ≤ cur."
+      - "Nếu b lớn nhất đó không vượt cur thì in -1; ngược lại cur = b, đếm++. Dừng khi cur ≥ L. Mỗi lượt O(N), tối đa N lượt."
+    solution:
+      file: sub2.cpp
+      text: |
+        Tham lam đúng nhưng mỗi lượt quét lại cả N vòi: O(N²) khi cần bật rất nhiều vòi.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3, 4]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp các vòi theo a tăng dần. Khi cur tăng, tập vòi có a ≤ cur chỉ thêm vào chứ không bớt đi."
+      - "Giữ con trỏ i: trong mỗi lượt, while (i < N và a[i] ≤ cur) cập nhật xa = max(xa, b[i]), i++. Con trỏ chỉ đi tới nên tổng cộng O(N)."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp theo a + một con trỏ: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề đổi thành "hai đoạn phải chồng lên nhau một khoảng dương mới được coi là nối liền" (chạm nhau ở đầu mút không tính), bạn sửa chỗ nào trong lời giải?

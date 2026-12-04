@@ -1,0 +1,140 @@
+id: suamay
+title: Sửa máy
+summary: "Hoán đổi hai máy kề nhau: i trước j tốt hơn khi tᵢ·wⱼ < tⱼ·wᵢ. Sắp xếp với hàm so sánh nhân chéo (không chia nguyên, không số thực), rồi cộng dồn thời điểm xong. Tổng tới cỡ 4·10¹⁷: long long. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: SUAMAY.INP, output: SUAMAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      4 1
+      10 5
+      1 2
+    out: |
+      72
+    note: "Sửa máy 3, máy 2 rồi máy 1: xong ở phút 1, 11, 15; thiệt hại 2·1 + 5·11 + 1·15 = 72."
+  - in: |
+      3
+      5 1
+      1 1
+      3 1
+    out: |
+      14
+    note: "Mọi wᵢ = 1: sửa máy nhanh trước, xong ở phút 1, 4, 9."
+  - in: |
+      2
+      4 5
+      3 5
+    out: |
+      50
+    note: "Cùng mức thiệt hại: sửa máy 3 phút trước, 5·3 + 5·7 = 50."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3, sub4] }
+  sub1.cpp: { pass: [sub1], fail: [sub3] }
+  sub2.cpp: { pass: [sub2], fail: [sub1, sub3, sub4] }
+  sub3.cpp: { pass: [sub1, sub3], fail: [sub4] }
+  loi-chiaw.cpp: { pass: [sub2], fail: [sub1, sub3, sub4] }
+  loi-thiethai.cpp: { fail: [sub1, sub2, sub3, sub4] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn máy (tᵢ, wᵢ): (2, 1), (10, 6), (3, 3), (1, 1). Tổng thiệt hại nhỏ nhất là bao nhiêu?
+    answer: "113"
+    verify: { input: "4\n2 1\n10 6\n3 3\n1 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Có 8! = 40320 thứ tự. Dùng mảng chỉ số p = 0, 1, …, N−1 và next_permutation để duyệt hết."
+      - "Với mỗi thứ tự: thời gian tg cộng dần tᵢ, tổng cộng dần wᵢ · tg. Lấy nhỏ nhất (long long)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi hoán vị: lời giải trâu để đối chiếu các cách sắp xếp.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, mọi wᵢ = 1 — tức là cần tổng các thời điểm sửa xong nhỏ nhất.
+    samples: [2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--w1"]
+    time_limit_ms: 1000
+    hints:
+      - "Máy sửa đầu tiên làm chậm TẤT CẢ các máy sau. Máy nào nên chịu ít \"người chờ\" nhất?"
+      - "Sửa máy nhanh trước: sắp tᵢ tăng dần. Máy thứ k trong thứ tự bị cộng tᵢ vào N − k + 1 thời điểm xong."
+    solution:
+      file: sub2.cpp
+      text: |
+        Sắp theo t tăng dần — đúng khi mọi w bằng nhau, nhưng sai khi w khác nhau (ví dụ 1).
+
+  - id: hoan-doi
+    type: choice
+    title: Hoán đổi hai máy kề nhau
+    prompt: |
+      Trong một thứ tự sửa, máy i đứng ngay trước máy j. Đổi chỗ hai máy này thì thời điểm xong của các máy KHÁC không đổi. Khi nào để i trước j **không tệ hơn** để j trước i?
+    choices:
+      - "Khi tᵢ ≤ tⱼ"
+      - "Khi wᵢ ≥ wⱼ"
+      - "Khi tᵢ · wⱼ ≤ tⱼ · wᵢ"
+      - "Khi tᵢ · wᵢ ≤ tⱼ · wⱼ"
+    answer: 2
+    explain: "Gọi T là lúc bắt đầu sửa cặp này. i trước j: wᵢ(T + tᵢ) + wⱼ(T + tᵢ + tⱼ). j trước i: wⱼ(T + tⱼ) + wᵢ(T + tⱼ + tᵢ). Trừ hai vế còn tᵢ·wⱼ so với tⱼ·wᵢ. Vậy sắp theo tỉ số tᵢ/wᵢ tăng dần — nhưng so sánh bằng NHÂN CHÉO: chia nguyên làm 3/5 và 4/5 đều thành 0, số thực có thể sai số. Một thứ tự còn cặp kề 'ngược' thì đổi cặp đó không làm tệ đi, nên thứ tự đã sắp là tối ưu."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi bước chọn trong các máy còn lại máy có tᵢ/wᵢ nhỏ nhất, so sánh bằng tᵢ · w_b < t_b · wᵢ."
+      - "Đánh dấu máy đã sửa, cộng dồn thời gian và thiệt hại. N bước, mỗi bước quét N máy: O(N²)."
+    solution:
+      file: sub3.cpp
+      text: |
+        Chọn lần lượt máy có tỉ số nhỏ nhất: đúng, O(N²).
+
+  - id: sub4
+    type: code
+    title: Subtask 4 · 35%
+    weight: 35
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 4, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "sort với hàm so sánh: return a.t * b.w < b.t * a.w; (tích ≤ 10⁷, nhưng cứ dùng long long cho chắc)."
+      - "Sau khi sắp: tg += t, tong += w * tg. tong có thể tới cỡ 4·10¹⁷ nên phải là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp theo tỉ số t/w bằng nhân chéo: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lập luận "đổi chỗ hai phần tử kề nhau" đã cho ta hàm so sánh. Hãy kể một bài khác (trong các bài đã làm) cũng giải bằng cách tìm hàm so sánh như vậy.
