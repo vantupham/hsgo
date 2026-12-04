@@ -1,0 +1,95 @@
+id: makhoa
+title: Mã khoá theo tổng chữ số
+summary: "Lớn nhất: từ trái sang, mỗi chữ số lấy min(9, tổng còn lại). Nhỏ nhất: từ phải sang, mỗi chữ số lấy min(9, còn lại − 1) để chừa ít nhất 1 cho chữ số đầu, chữ số đầu nhận phần còn lại. Vô nghiệm khi S > 9N hoặc S = 0 mà N > 1. O(N)."
+topics: [tham-lam, xau]
+level: Nền tảng
+files: { input: MAKHOA.INP, output: MAKHOA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 9
+    out: |
+      108
+      900
+    note: "Số nhỏ nhất không được là 009 vì có số 0 ở đầu."
+  - in: |
+      1 0
+    out: |
+      0
+      0
+  - in: |
+      2 19
+    out: |
+      -1
+    note: "Hai chữ số có tổng lớn nhất là 18."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-so0.cpp: { fail: [sub1, sub2] }
+  loi-s0.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, S = 20. Mã NHỎ nhất là số nào?
+    answer: "1199"
+    verify: { input: "4 20\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 6.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "6"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi số từ 10ᴺ⁻¹ tới 10ᴺ − 1 (với N = 1 thì từ 0 tới 9), tính tổng chữ số."
+      - "Số đầu tiên có tổng S là số nhỏ nhất, số cuối cùng là số lớn nhất; không có thì in -1."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi số: lời giải trâu để đối chiếu.
+
+  - id: chu-so-dau
+    type: choice
+    title: Số nhỏ nhất
+    prompt: |
+      Muốn số nhỏ nhất, chữ số ở hàng cao phải nhỏ nhất có thể. Cách dựng nào đúng?
+    choices:
+      - "Từ trái sang, mỗi chữ số lấy nhỏ nhất có thể là 0"
+      - "Từ phải sang, mỗi chữ số lấy min(9, phần tổng còn lại), chữ số đầu nhận phần còn lại"
+      - "Từ phải sang, mỗi chữ số (trừ chữ số đầu) lấy min(9, phần còn lại − 1), chữ số đầu nhận phần còn lại (ít nhất 1)"
+      - "Lấy số lớn nhất rồi đảo ngược"
+    answer: 2
+    explain: "Dồn tổng về các hàng thấp thì hàng cao nhỏ đi. Nhưng chữ số đầu phải ≥ 1 (khi N > 1), nên phải chừa lại 1 cho nó; quên chừa sẽ ra 009. Đảo ngược số lớn nhất (900 → 009) cũng gặp đúng lỗi đó."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 10⁶.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đáp án có tới 10⁶ chữ số: dựng bằng std::string, không dùng kiểu số."
+      - "Xét trường hợp vô nghiệm trước: S > 9N, hoặc S = 0 với N > 1 (N = 1, S = 0 thì đáp án là 0)."
+    solution:
+      file: full.cpp
+      text: |
+        Dựng từng chữ số: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thêm điều kiện "các chữ số đôi một khác nhau", cách dựng tham lam thay đổi thế nào? N lớn nhất có thể là bao nhiêu?

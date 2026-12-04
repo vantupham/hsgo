@@ -1,0 +1,96 @@
+id: vuotdoc
+title: Vượt dốc
+summary: "Trên đoạn đường đã đi, trợ lực nên dành cho K dốc cao nhất. Giữ min-heap các dốc đang dùng trợ lực; vượt quá K thì dốc thấp nhất trong heap chuyển sang trả bằng năng lượng; năng lượng âm thì dừng. O(N log K). (Cũng có thể chặt nhị phân mốc đích + sắp xếp.)"
+topics: [tham-lam, ctdl-nang-cao]
+level: Chuẩn HSG
+files: { input: VUOTDOC.INP, output: VUOTDOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5 1
+      0 2 1 9
+    out: |
+      4
+    note: "Dốc 2 mét trả bằng năng lượng, dốc 8 mét dùng trợ lực."
+  - in: |
+      6 7 1
+      0 6 0 2 0 5
+    out: |
+      6
+    note: "Trợ lực cho dốc 6 mét, trả 2 + 5 = 7 năng lượng cho hai dốc còn lại."
+  - in: |
+      3 0 0
+      5 3 1
+    out: |
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-kdau.cpp: { fail: [sub1, sub2] }
+  loi-nangluong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 7, E = 5, K = 1, độ cao 2 5 4 4 10 8 11. Tới được mốc xa nhất là mốc số mấy?
+    answer: "6"
+    verify: { input: "7 5 1\n2 5 4 4 10 8 11\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Có tới được mốc j không? Lấy mọi dốc trên đường từ mốc 1 tới mốc j. Trợ lực nên dùng cho những dốc nào?"
+      - "Dùng K lượt trợ lực cho K dốc cao nhất, các dốc còn lại cộng lại phải ≤ E. Thử j = 2, 3, … tới khi không được. O(N² log N)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Kiểm tra từng mốc bằng cách sắp các dốc: O(N² log N).
+
+  - id: luc-nao
+    type: choice
+    title: Dùng trợ lực lúc nào?
+    prompt: |
+      Đi tới đâu thì quyết định tới đó rất khó, vì chưa biết dốc phía sau cao thế nào. Cách nào luôn đúng?
+    choices:
+      - "Dùng trợ lực cho K dốc đầu tiên, sau đó trả bằng năng lượng"
+      - "Còn đủ năng lượng thì trả bằng năng lượng, thiếu mới dùng trợ lực"
+      - "Quyết định muộn: coi như K dốc cao nhất đã qua dùng trợ lực, các dốc còn lại trả bằng năng lượng; thêm dốc mới thì cập nhật lại"
+      - "Dùng trợ lực cho dốc nào cao hơn E"
+    answer: 2
+    explain: "Việc đã đi qua dốc nào bằng cách nào chỉ quan trọng ở tổng năng lượng đã tiêu, nên ta được 'đổi ý' về quá khứ: K dốc cao nhất dùng trợ lực, phần còn lại tốn ít năng lượng nhất. Giữ K dốc đó trong min-heap; dốc mới làm heap có K + 1 phần tử thì dốc thấp nhất phải trả bằng năng lượng. Hai cách đầu đều sai (ví dụ 1 và ví dụ 2)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "priority_queue<long long, vector<long long>, greater<long long>> chứa các dốc đang dùng trợ lực."
+      - "Gặp dốc d > 0: push(d); nếu size() > K thì E −= top(), pop(); nếu E < 0 thì mốc hiện tại là xa nhất. E dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Min-heap K dốc cao nhất: O(N log K).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài "Đổ xăng dọc đường" cũng dùng ý "quyết định muộn" (ghé trạm hồi tố). Hai bài giống và khác nhau ở đâu?

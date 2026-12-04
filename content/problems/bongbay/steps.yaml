@@ -1,0 +1,103 @@
+id: bongbay
+title: Bắn bóng bay
+summary: "Sắp theo đầu phải tăng dần; quả bóng chưa nổ (l > vị trí mũi tên cuối) thì bắn mũi tên mới đúng tại đầu phải r của nó. Bóng kết thúc sớm nhất buộc phải bị bắn ở một điểm ≤ r, bắn tại r trúng nhiều nhất. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: BONGBAY.INP, output: BONGBAY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 6
+      2 8
+      7 12
+      10 16
+    out: |
+      2
+    note: "Bắn ở x = 6 (nổ hai bóng đầu) và x = 12 (nổ hai bóng sau)."
+  - in: |
+      3
+      1 3
+      3 5
+      5 7
+    out: |
+      2
+    note: "Mũi tên ở x = 3 trúng cả hai bóng đầu vì chạm mép vẫn nổ."
+  - in: |
+      3
+      0 10
+      1 2
+      5 6
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-trai.cpp: { fail: [sub1, sub2] }
+  loi-mep.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm quả bóng: [−3, 1], [0, 4], [2, 2], [3, 9], [5, 6]. Cần ít nhất bao nhiêu mũi tên?
+    answer: "3"
+    verify: { input: "5\n-3 1\n0 4\n2 2\n3 9\n5 6\n" }
+
+  - id: ban-o-dau
+    type: choice
+    title: Mũi tên đầu tiên
+    prompt: |
+      Xét quả bóng có đầu phải r **nhỏ nhất**. Chắc chắn phải có một mũi tên bắn ở toạ độ ≤ r để làm nổ nó. Nên bắn mũi tên đó ở đâu?
+    choices:
+      - "Ở đầu trái của quả bóng đó"
+      - "Ở chính giữa quả bóng đó"
+      - "Đúng tại r"
+      - "Ở đầu trái nhỏ nhất trong mọi quả bóng"
+    answer: 2
+    explain: "Mọi quả bóng khác đều có đầu phải ≥ r. Một quả bóng bị trúng ở điểm x ≤ r (x vẫn trong quả bóng đầu tiên) thì có l ≤ x ≤ r ≤ đầu phải của nó, nên cũng bị trúng ở r. Vậy bắn ở r không tệ hơn mọi lựa chọn khác. Bỏ các bóng đã nổ rồi lặp lại: sắp theo đầu phải và quét một lượt."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lặp: tìm bóng chưa nổ có đầu phải nhỏ nhất, bắn tại đầu phải đó."
+      - "Đánh dấu nổ mọi bóng có l ≤ x ≤ r. Hết bóng chưa nổ thì dừng. O(N²)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng mũi tên: O(N²).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp theo đầu phải. Giữ ten = vị trí mũi tên cuối (ban đầu rất nhỏ)."
+      - "Duyệt: nếu l > ten thì bóng chưa nổ — bắn mới, ten = r. Chú ý dấu: l = ten vẫn nổ."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp theo đầu phải, quét một lượt: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này và bài "Lịch chiếu phim" (chọn nhiều đoạn rời nhau nhất) có cùng thứ tự sắp xếp. Thử giải thích vì sao số mũi tên ít nhất luôn bằng số đoạn rời nhau nhiều nhất (coi chạm nhau là giao).

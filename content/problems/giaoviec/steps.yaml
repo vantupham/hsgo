@@ -1,0 +1,103 @@
+id: giaoviec
+title: Giao việc cho thợ
+summary: "Xét thợ theo tay nghề tăng dần; mở dần các việc có độ khó ≤ tay nghề vào max-heap tiền công; mỗi thợ lấy việc nhiều tiền nhất trong heap. Hoặc: xét việc theo tiền giảm dần, giao cho thợ yếu nhất làm được (multiset lower_bound). O((N + M) log)."
+topics: [tham-lam, ctdl-nang-cao, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: GIAOVIEC.INP, output: GIAOVIEC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 2
+      1 10
+      10 9
+      5 3
+      5 10
+    out: |
+      19
+    note: "Thợ tay nghề 5 làm việc độ khó 1 (10 nghìn), thợ tay nghề 10 làm việc độ khó 10 (9 nghìn)."
+  - in: |
+      2 3
+      4 7
+      8 5
+      1 2 3
+    out: |
+      0
+  - in: |
+      3 1
+      2 5
+      2 8
+      3 1
+      9
+    out: |
+      8
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khonhat.cpp: { fail: [sub1, sub2] }
+  loi-gioitruoc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn việc (dᵢ, pᵢ): (2, 4), (6, 9), (3, 7), (9, 3); ba thợ tay nghề 3, 6, 10. Tổng tiền công lớn nhất là bao nhiêu?
+    answer: "20"
+    verify: { input: "4 3\n2 4\n6 9\n3 7\n9 3\n3 6 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, M ≤ 1000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Xét việc theo tiền công giảm dần: việc nhiều tiền nên được ưu tiên có thợ."
+      - "Giao việc cho thợ rảnh YẾU nhất làm được nó (sắp thợ tăng dần, quét tìm thợ đầu tiên đủ tay nghề) — để dành thợ giỏi cho việc khó. O(N · M)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Việc nhiều tiền trước, giao cho thợ yếu nhất làm được: O(N · M).
+
+  - id: tho-nao
+    type: choice
+    title: Thợ nào chọn trước?
+    prompt: |
+      Một cách khác: cho từng thợ lần lượt chọn một việc. Thứ tự và cách chọn nào luôn đúng?
+    choices:
+      - "Thợ giỏi nhất chọn trước, lấy việc nhiều tiền nhất mình làm được"
+      - "Thợ yếu nhất chọn trước, lấy việc khó nhất mình làm được"
+      - "Thợ yếu nhất chọn trước, lấy việc nhiều tiền nhất mình làm được"
+      - "Thợ theo thứ tự trong file, lấy việc nhiều tiền nhất mình làm được"
+    answer: 2
+    explain: "Mọi việc thợ yếu nhất làm được thì các thợ khác cũng làm được, nên cho nó lấy việc giá trị nhất trong phần của nó không làm hại ai (hoán đổi). Thợ giỏi chọn trước có thể lấy mất việc dễ mà thợ yếu cũng làm được, bỏ lại việc khó không ai làm (ví dụ 1). Chọn việc khó nhất thì bỏ qua tiền công. Khi xét thợ tăng dần, tập việc làm được chỉ lớn thêm: dùng max-heap."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, M ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp việc theo độ khó, thợ theo tay nghề. Con trỏ i trên dãy việc: với mỗi thợ, đẩy tiền công mọi việc có d ≤ a vào priority_queue."
+      - "Heap khác rỗng thì cộng top() và pop(). Tổng dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Thợ tăng dần + max-heap: O((N + M) log).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hai cách (việc nhiều tiền trước giao cho thợ yếu nhất làm được; thợ yếu trước lấy việc nhiều tiền nhất) đều đúng. Hãy chọn một cách và giải thích bằng lập luận hoán đổi.

@@ -1,0 +1,121 @@
+id: caothap
+title: Xếp hàng theo chiều cao
+summary: "Xếp từ người thấp nhất: người cao hơn/bằng sẽ lấp các ô trống còn lại, nên người đang xét đứng ở ô trống thứ k + 1; cùng chiều cao thì k lớn trước. Tìm ô trống thứ k bằng Fenwick + nhảy nhị phân: O(N log N). (Xếp từ người cao nhất và chèn vào vị trí k: O(N²).)"
+topics: [tham-lam, ctdl-nang-cao]
+level: Nâng cao
+files: { input: CAOTHAP.INP, output: CAOTHAP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      7 0
+      4 4
+      7 1
+      5 0
+      6 1
+      5 2
+    out: |
+      4 1 6 5 2 3
+    note: "Hàng cũ có chiều cao 5 7 5 6 4 7. Bạn số 6 (cao 5) thấy hai bạn cao 5 và 7 phía trước."
+  - in: |
+      3
+      2 0
+      2 1
+      2 2
+    out: |
+      1 2 3
+  - in: |
+      1
+      10 0
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-caotruoc.cpp: { fail: [sub1, sub2, sub3] }
+  loi-thaptruoc.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn bạn (hᵢ, kᵢ): (3, 2), (6, 0), (4, 1), (5, 0). Ghi số thứ tự các bạn từ đầu hàng, cách nhau một dấu cách.
+    answer: "4 3 1 2"
+    verify: { input: "4\n3 2\n6 0\n4 1\n5 0\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi thứ tự (next_permutation trên các số 0..N−1)."
+      - "Với mỗi thứ tự, đếm lại cho từng bạn số bạn đứng trước cao hơn hoặc bằng; khớp hết với kᵢ là đáp án."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi hoán vị: lời giải trâu.
+
+  - id: cao-truoc
+    type: choice
+    title: Xếp ai trước?
+    prompt: |
+      Xếp lần lượt từng bạn vào hàng đang dựng, sao cho mỗi bạn đặt vào là có thể xác định ngay vị trí. Cách nào đúng?
+    choices:
+      - "Theo số thứ tự trong file, chèn vào vị trí kᵢ"
+      - "Từ bạn CAO nhất; cùng chiều cao thì k nhỏ trước; chèn vào vị trí kᵢ của hàng hiện tại"
+      - "Từ bạn THẤP nhất; cùng chiều cao thì k nhỏ trước; chèn vào vị trí kᵢ của hàng hiện tại"
+      - "Từ bạn cao nhất; cùng chiều cao thì k lớn trước"
+    answer: 1
+    explain: "Khi xếp từ cao xuống, những bạn đã có trong hàng đều cao hơn hoặc bằng bạn đang xét, còn các bạn thấp hơn xếp sau không làm đổi số kᵢ của bạn ấy. Vậy bạn đó đứng đúng sau kᵢ người đang có: chèn vào vị trí kᵢ. Cùng chiều cao thì người k nhỏ đứng trước nên phải xếp trước; làm ngược lại sai ở ví dụ 2. Chèn vào giữa vector tốn O(N) nên cả thuật toán là O(N²)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp theo (−h, k) tăng dần."
+      - "hang.insert(hang.begin() + k, chỉ số). O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Xếp từ cao xuống, chèn vào vị trí k: O(N²).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đảo cách nhìn: xếp từ bạn THẤP nhất vào một hàng N ô trống. Các ô còn trống sẽ do bạn cao hơn/bằng lấp, nên bạn đang xét đứng ở ô trống thứ k + 1. Cùng chiều cao thì k LỚN trước."
+      - "Fenwick lưu 1 ở mỗi ô trống. Tìm ô trống thứ t bằng nhảy nhị phân trên cây Fenwick (từ bước lớn nhất là lũy thừa 2 ≤ N), rồi đặt ô đó về 0."
+    solution:
+      file: full.cpp
+      text: |
+        Xếp từ thấp lên + tìm ô trống thứ k bằng Fenwick: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao khi xếp từ người thấp nhất, cùng chiều cao lại phải xét người có k LỚN trước, ngược với khi xếp từ người cao nhất?

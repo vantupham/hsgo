@@ -1,0 +1,93 @@
+id: locchu
+title: Lọc chữ trùng
+summary: "Ngăn xếp tham lam: duyệt S, chữ đã có trong ngăn xếp thì bỏ qua; ngược lại, khi đỉnh lớn hơn chữ mới VÀ đỉnh còn xuất hiện ở phía sau thì bật đỉnh, rồi đẩy chữ mới. Đếm số lần còn lại của mỗi chữ trước. O(N)."
+topics: [tham-lam, ngan-xep-hang-doi, xau]
+level: Chuẩn HSG
+files: { input: LOCCHU.INP, output: LOCCHU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      cbacb
+    out: |
+      acb
+    note: "Giữ a ở vị trí 3, c ở vị trí 4, b ở vị trí 5."
+  - in: |
+      cadbc
+    out: |
+      adbc
+    note: "Chữ c đầu tiên bỏ được vì còn chữ c ở cuối."
+  - in: |
+      zzazz
+    out: |
+      az
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dautien.cpp: { fail: [sub1, sub2] }
+  loi-khongkiem.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = bacdab. Xâu kết quả là gì?
+    answer: "acdb"
+    verify: { input: "bacdab\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** S có không quá 15 ký tự.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi dãy con (2¹⁵ cách chọn vị trí giữ lại)."
+      - "Dãy con hợp lệ khi không có chữ nào lặp và có đủ mọi chữ của S (so sánh mặt nạ bit 26 chữ). Giữ dãy hợp lệ nhỏ nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi dãy con: lời giải trâu để đối chiếu.
+
+  - id: bat-dinh
+    type: choice
+    title: Khi nào được bỏ chữ đã chọn?
+    prompt: |
+      Đang dựng kết quả từ trái sang (trong ngăn xếp), gặp chữ c chưa có trong kết quả. Đỉnh ngăn xếp là chữ x > c. Khi nào nên bỏ x ra để c đứng sớm hơn?
+    choices:
+      - "Luôn bỏ, vì c nhỏ hơn x"
+      - "Không bao giờ bỏ, vì x đã được chọn"
+      - "Chỉ khi x còn xuất hiện ở phía sau vị trí hiện tại"
+      - "Chỉ khi x xuất hiện nhiều lần trong cả xâu S"
+    answer: 2
+    explain: "Đưa c lên trước x làm xâu nhỏ hơn, nhưng x vẫn phải có mặt đúng một lần: nếu phía sau không còn x thì bỏ x là mất hẳn chữ đó (sai ở ví dụ 2: bỏ chữ d sẽ mất d). Nếu còn thì lấy lại x sau. Lặp với đỉnh mới cho tới khi không bỏ được nữa."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** S có tới 10⁶ ký tự.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đếm trước con[c] = số lần chữ c xuất hiện; khi đi qua một ký tự thì giảm con của nó — con[x] > 0 nghĩa là phía sau còn x."
+      - "Mảng co[c] đánh dấu chữ đang có trong ngăn xếp (std::string). Chữ đã có thì bỏ qua; bật đỉnh thì xoá dấu."
+    solution:
+      file: full.cpp
+      text: |
+        Ngăn xếp tham lam: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này giống bài "Xoá K chữ số" ở chủ đề ngăn xếp ở điểm nào? Điều kiện "được bật đỉnh" khác nhau thế nào?
