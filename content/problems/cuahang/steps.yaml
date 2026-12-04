@@ -1,0 +1,117 @@
+id: cuahang
+title: Mở rộng chuỗi cửa hàng
+summary: "Cái túi trên cây: d[u][k] = lợi nhuận lớn nhất khi mở k địa điểm trong cây con của u (có u). Gộp con c: d[u][a + b] = max(d[u][a] + d[c][b]), chỉ duyệt a ≤ kích thước phần đã gộp, b ≤ kích thước cây con c — tổng O(N²). Tính từ lá lên theo BFS ngược."
+topics: [quy-hoach-dong, do-thi]
+level: Nâng cao
+files: { input: CUAHANG.INP, output: CUAHANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 3
+      5 -2 4 10 1
+      0 1 1 2 3
+    out: |
+      13
+    note: "Mở 1, 2, 4: địa điểm 2 lỗ 2 nhưng mở đường tới địa điểm 4 lời 10."
+  - in: |
+      1 1
+      -7
+      0
+    out: |
+      -7
+  - in: |
+      4 2
+      1 2 3 4
+      0 1 2 3
+    out: |
+      3
+    note: "Muốn mở địa điểm 4 phải mở cả 2 và 3; với K = 2 chỉ mở được 1 và 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-thamlam.cpp: { fail: [sub1, sub2, sub3] }
+  loi-topk.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, K = 4, lợi nhuận 3 −1 2 6 −4 5, cha của các địa điểm 2..6 lần lượt là 1 1 2 3 3. Tổng lợi nhuận lớn nhất là bao nhiêu?
+    answer: "10"
+    verify: { input: "6 4\n3 -1 2 6 -4 5\n0 1 1 2 3 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập đúng K địa điểm có chứa địa điểm 1; tập hợp lệ khi mọi địa điểm i ≥ 2 trong tập có pᵢ cũng trong tập."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 300.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "300"]
+    time_limit_ms: 1000
+    hints:
+      - "d[u][k] = lợi nhuận lớn nhất khi mở k địa điểm trong cây con của u, bắt buộc có u. Ban đầu d[u][1] = vᵤ, các ô khác rất nhỏ."
+      - "Lần lượt gộp từng con c: nd[a + b] = max(nd[a + b], d[u][a] + d[c][b]) — như ghép hai cái túi. Tính con trước cha (BFS rồi duyệt ngược). O(N · K²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Cái túi trên cây, mỗi lần gộp duyệt tới K: O(N · K²).
+
+  - id: kich-thuoc
+    type: choice
+    title: Gộp nhanh hơn
+    prompt: |
+      Khi gộp cây con c vào u, ta duyệt a (số đỉnh lấy ở phần đã gộp của u) và b (số đỉnh lấy trong cây con c). Thay vì cho a, b chạy tới K, ta giới hạn chúng thế nào để tổng chi phí chỉ còn O(N²)?
+    choices:
+      - "a ≤ số con của u, b ≤ số con của c"
+      - "a ≤ kích thước phần cây của u đã gộp, b ≤ kích thước cây con c"
+      - "a, b ≤ √K"
+      - "Không giới hạn được, O(N · K²) là tốt nhất"
+    answer: 1
+    explain: "Không thể lấy nhiều đỉnh hơn số đỉnh có. Với giới hạn đó, mỗi cặp đỉnh (x ở phần đã gộp, y ở cây con c) chỉ được 'đếm' đúng một lần — ở lần gộp mà x và y gặp nhau lần đầu tại đỉnh chung thấp nhất. Có N² cặp nên tổng chi phí O(N²)."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Giữ sz[u]; d[u] là vector độ dài min(K, sz[u]) + 1. Gộp con c: vector mới độ dài min(K, sz[u] + sz[c]) + 1, a chạy tới min(K, sz[u]), b tới sz[c]."
+      - "Giải phóng d[c] sau khi gộp để tiết kiệm bộ nhớ. Không dùng DFS đệ quy (cây có thể là đường dài)."
+    solution:
+      file: full.cpp
+      text: |
+        Cái túi trên cây gộp theo kích thước: O(N²).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề cho mở TỐI ĐA K cửa hàng (không nhất thiết đúng K), đáp án lấy từ đâu trong bảng d[1]?

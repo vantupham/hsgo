@@ -1,0 +1,95 @@
+id: dencam
+title: Đèn chiếu cổng trường
+summary: "QHĐ ba trạng thái tại cột i (mọi cột trước đã sáng): A = đèn i bật, B = đèn i tắt nhưng đã sáng nhờ đèn i − 1, C = đèn i tắt và chưa sáng (đèn i + 1 phải bật). A = cᵢ + min(A, B, C) cũ; B = A cũ; C = B cũ. Đáp án min(A, B) ở cột N. O(N)."
+topics: [quy-hoach-dong]
+level: Chuẩn HSG
+files: { input: DENCAM.INP, output: DENCAM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      3 4 3 4 3
+    out: |
+      7
+    note: "Bật đèn 1 và đèn 4: 3 + 4 = 7. Mỗi lần chọn đèn rẻ hơn cho cột tối đầu tiên thì phải trả 9."
+  - in: |
+      7
+      9 1 9 9 9 1 9
+    out: |
+      11
+    note: "Bật đèn 2, 6 và một đèn giữa (cột 4 còn tối)."
+  - in: |
+      1
+      8
+    out: |
+      8
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thamlam.cpp: { fail: [sub1, sub2] }
+  loi-cachba.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sáu cột với giá 2 9 4 3 8 5. Số tiền ít nhất là bao nhiêu?
+    answer: "10"
+    verify: { input: "6\n2 9 4 3 8 5\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi tập đèn bật m. Các cột được chiếu sáng là m | (m << 1) | (m >> 1); cần đủ N bit thấp."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập đèn: lời giải trâu.
+
+  - id: trang-thai
+    type: choice
+    title: Cần nhớ gì về cột vừa xét?
+    prompt: |
+      Đi từ trái sang. Khi xét xong cột i, các cột trước i phải đã sáng. Để quyết định cho cột i + 1, cần biết gì về cột i?
+    choices:
+      - "Chỉ cần biết đèn i có bật không"
+      - "Đèn i bật; hoặc đèn i tắt nhưng cột i đã sáng; hoặc đèn i tắt và cột i còn tối (khi đó đèn i + 1 bắt buộc bật)"
+      - "Tổng tiền đã bật"
+      - "Số đèn đã bật"
+    answer: 1
+    explain: "Đèn i bật thì cột i + 1 tự sáng. Đèn i tắt: cột i có thể đã sáng (nhờ đèn i − 1) hoặc còn tối — trường hợp sau chỉ còn đèn i + 1 cứu được. Ba trạng thái A, B, C, mỗi trạng thái giữ tiền ít nhất. Tham lam (ví dụ 1) và bật đều đặn cách hai đèn (ví dụ 2) đều sai."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Cột đầu: A = c₁, B = vô cực (không có đèn 0), C = 0."
+      - "Mỗi cột sau: nA = c + min(A, B, C); nB = A; nC = B. Cuối cùng in min(A, B) — C nghĩa là cột N còn tối."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ ba trạng thái: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi đèn chiếu sáng được 2 cột về mỗi phía (i − 2 … i + 2), bạn cần bao nhiêu trạng thái? Hãy mô tả chúng.

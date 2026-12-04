@@ -1,0 +1,94 @@
+id: banthep
+title: Bán thép cắt khúc
+summary: "f[x] = tiền nhiều nhất từ thanh dài x = max_{k=1..x} (pₖ + f[x − k]) (khúc đầu dài k, phần còn lại cắt tối ưu); f[0] = 0. Tham lam theo giá mỗi mét hay chỉ cắt một nhát đều sai. O(L²)."
+topics: [quy-hoach-dong]
+level: Nền tảng
+files: { input: BANTHEP.INP, output: BANTHEP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 6 10 11
+    out: |
+      12
+    note: "Cắt thành hai khúc 2 mét: 6 + 6. Khúc 3 mét có giá mỗi mét cao nhất, nhưng lấy nó thì thừa 1 mét chỉ bán được 1."
+  - in: |
+      1
+      7
+    out: |
+      7
+  - in: |
+      6
+      3 5 8 9 10 11
+    out: |
+      18
+    note: "Cắt thành sáu khúc 1 mét: 6 · 3 = 18 — cần cắt nhiều nhát."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tile.cpp: { fail: [sub1, sub2] }
+  loi-motnhat.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      L = 5, bảng giá 2 5 7 8 10 (cho khúc dài 1, 2, 3, 4, 5 mét). Bán được nhiều nhất bao nhiêu?
+    answer: "12"
+    verify: { input: "5\n2 5 7 8 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** L ≤ 20.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20"]
+    time_limit_ms: 1000
+    hints:
+      - "Có L − 1 chỗ có thể cắt; mỗi chỗ cắt hoặc không: 2ᴸ⁻¹ cách. Duyệt mặt nạ bit, cộng giá các khúc."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi cách cắt: O(2ᴸ · L).
+
+  - id: khuc-dau
+    type: choice
+    title: Khúc đầu tiên
+    prompt: |
+      Gọi f[x] là số tiền nhiều nhất từ một thanh dài x. Nhìn vào khúc đầu tiên (tính từ một đầu thanh), công thức nào đúng?
+    choices:
+      - "f[x] = p_x"
+      - "f[x] = max_{k=1..x} (pₖ + f[x − k])"
+      - "f[x] = max_{k=1..x−1} (pₖ + p_{x−k})"
+      - "f[x] = f[x − 1] + p₁"
+    answer: 1
+    explain: "Khúc đầu dài k thì phần còn lại dài x − k, và phần đó cắt thế nào là việc riêng của nó — tốt nhất là f[x − k]. Thử mọi k (k = x là để nguyên). Phương án thứ ba chỉ cắt đúng một nhát (sai ở ví dụ 3)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** L ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "f[0] = 0; với x = 1..L, với k = 1..x: f[x] = max(f[x], p[k] + f[x − k]). Dùng long long. O(L²) = 2,5·10⁷."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ cắt thanh: O(L²).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài này giống bài cái túi nào trong chủ đề? (Gợi ý: khúc dài k là một "món" có khối lượng k và giá trị pₖ, được dùng bao nhiêu lần?)

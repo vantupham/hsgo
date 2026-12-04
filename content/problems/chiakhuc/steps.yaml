@@ -1,0 +1,114 @@
+id: chiakhuc
+title: Chia khúc hành trình
+summary: "f[0] = 1, f[i] = Σ f[j] với mọi j mà a[j+1] + … + a[i] ≤ S. Vì aᵢ ≥ 0, các j hợp lệ là đoạn [lo, i − 1] với lo chỉ tăng: hai con trỏ + tổng cửa sổ của f (trừ thì cộng MOD trước khi lấy dư). O(N)."
+topics: [quy-hoach-dong, tien-to]
+level: Chuẩn HSG
+files: { input: CHIAKHUC.INP, output: CHIAKHUC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4 5
+      2 3 1 4
+    out: |
+      5
+    note: "(2 3)(1 4), (2 3)(1)(4), (2)(3 1)(4), (2)(3)(1 4), (2)(3)(1)(4)."
+  - in: |
+      3 3
+      1 2 3
+    out: |
+      2
+    note: "(1 2)(3) và (1)(2)(3): ngày có đúng 3 km vẫn được."
+  - in: |
+      2 1
+      5 0
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-chat.cpp: { fail: [sub1, sub2, sub3] }
+  loi-modam.cpp: { pass: [sub1], fail: [sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = 6, các chặng 2 1 3 2 4. Có bao nhiêu cách chia?
+    answer: "11"
+    verify: { input: "5 6\n2 1 3 2 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữa hai chặng liền nhau có thể ngắt ngày hoặc không: 2ᴺ⁻¹ cách. Kiểm tra mỗi ngày không quá S."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi cách đặt chỗ ngắt: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "f[i] = số cách chia i chặng đầu. Ngày cuối là các chặng j + 1..i, nên f[i] = Σ f[j] với tổng a[j+1..i] ≤ S; f[0] = 1."
+      - "Lùi j từ i − 1, cộng dồn tổng ngày cuối, dừng khi vượt S. O(N²) trong trường hợp xấu."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ cộng trực tiếp: O(N²) khi S lớn.
+
+  - id: cua-so
+    type: choice
+    title: Các j hợp lệ
+    prompt: |
+      Với mọi aᵢ ≥ 0, khi i tăng thêm 1 thì tập các j hợp lệ (tổng a[j+1..i] ≤ S) thay đổi thế nào?
+    choices:
+      - "Thay đổi tuỳ ý, phải duyệt lại từ đầu"
+      - "Là một đoạn [lo, i − 1]; khi i tăng, đầu phải thêm i − 1 và đầu trái lo chỉ có thể tăng"
+      - "Luôn gồm mọi j < i"
+      - "Chỉ có đúng một j"
+    answer: 1
+    explain: "Tổng a[j+1..i] giảm khi j tăng (vì các số không âm), nên các j hợp lệ liền nhau và kết thúc ở i − 1. Khi i tăng, tổng chỉ tăng nên lo không lùi. Giữ tổng cửa sổ cua = f[lo] + … + f[i − 1]: thêm f[i − 1], bớt f[lo] khi lo tăng — nhớ (cua − f[lo] + MOD) % MOD."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Biến tong = a[lo+1] + … + a[i] (long long), cua = f[lo] + … + f[i−1] (mod)."
+      - "Mỗi i: tong += a[i], cua += f[i−1]; trong khi tong > S thì bớt a[lo+1] và f[lo], lo++. f[i] = cua."
+    solution:
+      file: full.cpp
+      text: |
+        Hai con trỏ + tổng cửa sổ: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu một số chặng có độ dài ÂM (đổ dốc được "bù" quãng đường), cách hai con trỏ còn đúng không? Vì sao?

@@ -1,0 +1,113 @@
+id: demdaytang
+title: Đếm dãy con tăng
+summary: "f[i] = 1 + Σ f[j] (j < i, a_j < a_i), đáp án Σ f[i]. Tổng theo điều kiện a_j < a_i là tổng tiền tố trên trục giá trị: nén giá trị (sort + unique, số bằng nhau cùng hạng), cây Fenwick lưu f theo hạng, hỏi tổng các hạng nhỏ hơn hẳn. O(N log N)."
+topics: [quy-hoach-dong, ctdl-nang-cao]
+level: Nâng cao
+files: { input: DEMDAYTANG.INP, output: DEMDAYTANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 3 2 4
+    out: |
+      11
+    note: "4 chuỗi một số; (1,3), (1,2), (1,4), (3,4), (2,4); (1,3,4), (1,2,4)."
+  - in: |
+      3
+      2 2 2
+    out: |
+      3
+    note: "Chỉ các chuỗi một số: hai số bằng nhau không tạo thành chuỗi tăng ngặt."
+  - in: |
+      3
+      3 2 1
+    out: |
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-khonggiam.cpp: { fail: [sub1, sub2, sub3] }
+  loi-nen.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các số đo 1 2 2 3 1. Có bao nhiêu chuỗi tiến bộ?
+    answer: "12"
+    verify: { input: "5\n1 2 2 3 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi mặt nạ khác 0, kiểm tra các số được chọn tăng ngặt."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi dãy con: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 5000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "f[i] = số chuỗi kết thúc ở lần đo i = 1 (chỉ mình nó) + Σ f[j] với j < i, a_j < a_i. Đáp án Σ f[i]. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ cộng trực tiếp: O(N²).
+
+  - id: fenwick
+    type: choice
+    title: Tổng theo giá trị
+    prompt: |
+      Khi tới lần đo i, cần nhanh tổng f[j] của mọi lần đo trước có giá trị nhỏ hơn hẳn aᵢ. Cách nào đúng?
+    choices:
+      - "Nén giá trị: sắp các giá trị khác nhau, mỗi số có hạng là vị trí của nó (số bằng nhau cùng hạng); cây Fenwick theo hạng, hỏi tổng các hạng < hạng của aᵢ rồi cộng f[i] vào hạng của aᵢ"
+      - "Như trên nhưng hỏi tổng các hạng ≤ hạng của aᵢ"
+      - "Sắp các cặp (giá trị, vị trí), lấy thứ tự trong dãy đã sắp làm hạng"
+      - "Dùng tổng tiền tố trên vị trí j < i"
+    answer: 0
+    explain: "Điều kiện a_j < a_i là điều kiện trên giá trị, nên tổng tiền tố phải lấy trên trục giá trị (đã nén). Xét theo thứ tự vị trí, Fenwick chỉ chứa các j < i. Hỏi '≤' hoặc cho hai số bằng nhau hai hạng khác nhau đều đếm cả chuỗi có hai số bằng nhau (ví dụ 2 ra 7 thay vì 3)."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "b = bản sao của a, sort + unique; hạng r = lower_bound(b, x) − b + 1."
+      - "f = 1 + tong(r − 1); cong(r, f); đáp án cộng f. Mọi phép cộng lấy dư 10⁹ + 7."
+    solution:
+      file: full.cpp
+      text: |
+        QHĐ + Fenwick trên giá trị nén: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu chỉ đếm các chuỗi tiến bộ có độ dài ĐÚNG BẰNG 3, bạn cần bao nhiêu cây Fenwick? Mô tả cách cập nhật.
