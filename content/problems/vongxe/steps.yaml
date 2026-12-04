@@ -1,0 +1,99 @@
+id: vongxe
+title: Xe buýt vòng tròn
+summary: "Một lượt quét: cộng dồn dᵢ = gᵢ − cᵢ từ điểm xuất phát bd; tổng âm tại i thì mọi trạm từ bd tới i đều hỏng, đặt bd = i + 1, tổng về 0. Tổng cả vòng âm thì -1, ngược lại bd là trạm nhỏ nhất đi được. O(N)."
+topics: [tham-lam, tien-to]
+level: Chuẩn HSG
+files: { input: VONGXE.INP, output: VONGXE.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      4 1 6 0 1
+      1 2 1 4 3
+    out: |
+      1
+    note: "Xuất phát ở trạm 1, lượng điện sau mỗi đoạn: 3, 2, 7, 3, 1. Trạm 3 sạc nhiều nhất nhưng trạm 1 có số thứ tự nhỏ hơn."
+  - in: |
+      3
+      2 3 4
+      3 4 3
+    out: |
+      -1
+    note: "Tổng điện sạc được 9, tổng điện cần 10: không trạm nào đi trọn vòng."
+  - in: |
+      5
+      1 3 0 5 2
+      2 1 3 3 2
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-maxd.cpp: { fail: [sub1, sub2] }
+  loi-tong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, g = 1 7 0 2 5 4, c = 3 2 4 3 2 4. Trạm xuất phát nhỏ nhất là trạm nào?
+    answer: "2"
+    verify: { input: "6\n1 7 0 2 5 4\n3 2 4 3 2 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử từng trạm s = 1, 2, …: đi N đoạn, trạm thứ k là (s + k) mod N; cộng gᵢ − cᵢ, âm thì dừng."
+      - "Trạm đầu tiên đi trọn vòng là đáp án; không có thì -1. Lượng điện dùng long long. O(N²)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử từng điểm xuất phát: O(N²).
+
+  - id: bo-qua
+    type: choice
+    title: Hỏng giữa đường
+    prompt: |
+      Xuất phát ở trạm a, xe đi được tới trạm b rồi thiếu điện cho đoạn b → b + 1. Kết luận nào đúng?
+    choices:
+      - "Chỉ trạm a là không xuất phát được; phải thử tiếp trạm a + 1"
+      - "Mọi trạm từ a tới b đều không xuất phát được; thử tiếp từ trạm b + 1"
+      - "Không trạm nào xuất phát được"
+      - "Trạm b + 1 chắc chắn xuất phát được"
+    answer: 1
+    explain: "Xuất phát ở a, mọi đoạn đầu a → k (k < b) đều kết thúc với điện không âm. Xuất phát ở k + 1 nằm giữa nghĩa là bỏ mất phần điện không âm đó, nên càng không qua nổi đoạn b → b + 1. Vậy nhảy thẳng tới b + 1 với pin rỗng: mỗi trạm được xét đúng một lần. Cuối cùng, nếu tổng mọi gᵢ − cᵢ không âm thì điểm xuất phát còn lại đi trọn vòng, và nó là trạm nhỏ nhất vì mọi trạm trước đã bị loại."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Một vòng for i = 0..N−1: tong += d; cur += d; nếu cur < 0 thì bd = i + 1, cur = 0."
+      - "Hết vòng: tong < 0 thì in -1, ngược lại in bd + 1 (đánh số từ 1). tong, cur là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Một lượt quét: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao khi tổng cả vòng không âm thì điểm xuất phát cuối cùng của lượt quét chắc chắn đi được cả phần vòng từ trạm N quay về trước nó?

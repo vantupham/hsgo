@@ -1,0 +1,96 @@
+id: doidau
+title: Đổi dấu K lần
+summary: "Mỗi lượt đổi dấu số nhỏ nhất: sắp tăng dần, đổi dấu các số âm (âm nhất trước) khi còn lượt; lượt dư chỉ quan trọng chẵn hay lẻ — lẻ thì trừ 2·min|aᵢ| (tính SAU khi đã đổi dấu). Tổng tới 2·10¹⁴: long long. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: DOIDAU.INP, output: DOIDAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 4
+      -5 2 -1
+    out: |
+      8
+    note: "Đổi dấu −5 và −1, hai lượt còn lại đổi dấu cùng một số hai lần (không thay đổi gì)."
+  - in: |
+      2 2
+      -5 1
+    out: |
+      4
+    note: "Đổi dấu −5 thành 5; lượt thứ hai phải đổi dấu một số: đổi 1 thành −1 thiệt ít nhất."
+  - in: |
+      3 5
+      1 2 3
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-chanle.cpp: { fail: [sub1, sub2] }
+  loi-dau0.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bảng có các số −4 −3 0 2 và K = 3. Điểm lớn nhất là bao nhiêu?
+    answer: "9"
+    verify: { input: "4 3\n-4 -3 0 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 1000, K ≤ 1000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "1000", "--maxK", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi lượt, đổi dấu số nào làm tổng tăng nhiều nhất (hoặc giảm ít nhất)? Đổi dấu x làm tổng thay đổi −2x."
+      - "Vậy mỗi lượt chọn số NHỎ NHẤT hiện có. Mô phỏng K lượt, mỗi lượt quét N số: O(K · N)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng từng lượt: đúng nhưng K tới 10⁹ thì quá chậm.
+
+  - id: luot-du
+    type: choice
+    title: Hết số âm mà vẫn còn lượt
+    prompt: |
+      Đã đổi dấu hết các số âm, vẫn còn r lượt. Điều gì đúng?
+    choices:
+      - "Dừng lại, các lượt còn lại không cần dùng"
+      - "Nếu r chẵn thì tổng giữ nguyên; nếu r lẻ thì phải đổi dấu số có trị tuyệt đối nhỏ nhất một lần"
+      - "Đổi dấu số nhỏ nhất của dãy ban đầu"
+      - "Nếu r lẻ thì đổi dấu số lớn nhất"
+    answer: 1
+    explain: "Phải dùng đủ K lượt, nhưng hai lượt cùng một số triệt tiêu nhau, nên chỉ còn lại r mod 2. Nếu r lẻ, đúng một số bị đổi dấu thêm: chọn số có |x| nhỏ nhất sau khi đã đổi dấu (có số 0 thì không mất gì). Số nhỏ nhất ban đầu có thể đã thành số dương lớn (ví dụ 2: −5 thành 5)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, K ≤ 10⁹.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp tăng dần; đi từ đầu, gặp số âm mà còn lượt thì đổi dấu, K−−."
+      - "Tính tổng và min|aᵢ| trên dãy đã đổi dấu; K còn lẻ thì trừ 2·min. Tổng dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp xếp + xét chẵn lẻ phần dư: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi số chỉ được đổi dấu NHIỀU NHẤT một lần (và vẫn phải dùng đúng K lượt, K ≤ N), cách làm thay đổi thế nào?

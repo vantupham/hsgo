@@ -1,0 +1,121 @@
+id: viecthem
+title: Nhận việc làm thêm
+summary: "Xét việc theo hạn tăng dần, tạm nhận vào min-heap tiền công; số việc đã nhận vượt quá hạn của việc vừa xét thì bỏ việc ít tiền nhất. Hoặc: xét theo tiền giảm dần, xếp vào ngày trống muộn nhất ≤ hạn (lùi từng ngày là O(N²)). O(N log N)."
+topics: [tham-lam, ctdl-nang-cao, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: VIECTHEM.INP, output: VIECTHEM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      1 10
+      1 20
+      2 5
+      2 30
+    out: |
+      50
+    note: "Ngày 1 làm việc 20 nghìn, ngày 2 làm việc 30 nghìn."
+  - in: |
+      3
+      3 4
+      3 2
+      3 1
+    out: |
+      7
+  - in: |
+      2
+      5 100
+      1 1
+    out: |
+      101
+    note: "Việc 100 nghìn có hạn muộn, để sang ngày 2; ngày 1 làm việc hạn ngày 1."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-somnhat.cpp: { fail: [sub1, sub2, sub3] }
+  loi-khongthay.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm việc (dᵢ, pᵢ): (2, 6), (1, 4), (2, 5), (3, 3), (3, 8). Tổng tiền công lớn nhất là bao nhiêu?
+    answer: "19"
+    verify: { input: "5\n2 6\n1 4\n2 5\n3 3\n3 8\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập việc. Một tập xếp được lịch khi nào? Làm theo thứ tự hạn tăng dần là tốt nhất."
+      - "Sắp theo hạn; tập hợp lệ khi việc thứ k trong tập (đếm từ 1) có hạn ≥ k. Lấy tổng tiền lớn nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con: lời giải trâu.
+
+  - id: ngay-nao
+    type: choice
+    title: Xếp việc vào ngày nào?
+    prompt: |
+      Xét việc theo tiền công giảm dần; việc đang xét có hạn d. Nên xếp nó vào ngày nào (nếu còn ngày trống trong 1..d)?
+    choices:
+      - "Ngày trống sớm nhất, làm càng sớm càng tốt"
+      - "Ngày trống muộn nhất không quá d"
+      - "Đúng ngày d, nếu ngày d đã bận thì bỏ việc"
+      - "Ngày nào cũng được"
+    answer: 1
+    explain: "Ngày sớm là tài nguyên quý: chỉ ngày sớm mới dùng được cho việc hạn sớm. Xếp vào ngày trống muộn nhất ≤ d để dành ngày sớm cho việc khác. Xếp sớm nhất sai ở ví dụ 1: việc 30 nghìn chiếm ngày 1, việc 20 nghìn hạn ngày 1 mất chỗ. Cách khác cùng ý: xét theo hạn, giữ min-heap các việc đã nhận, thiếu ngày thì bỏ việc rẻ nhất."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần xét ngày 1..N (không thể làm quá N việc): hạn lớn hơn N coi như N."
+      - "Sắp tiền giảm dần; với mỗi việc lùi ngày từ min(d, N) xuống tới khi gặp ngày trống. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Xếp vào ngày trống muộn nhất bằng cách lùi từng ngày: O(N²).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 45%
+    weight: 45
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp theo hạn tăng dần. Duyệt, đẩy tiền công vào priority_queue với greater<> (min-heap), cộng vào tổng."
+      - "Nếu kích thước heap > hạn của việc vừa xét thì trừ top() khỏi tổng và pop(). Tổng là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Theo hạn + min-heap: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      So sánh bài này với bài "Kịp hạn nộp" (bỏ việc dài nhất). Hai bài giống nhau ở ý tưởng nào, khác nhau ở tiêu chí bỏ nào?

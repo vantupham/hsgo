@@ -1,0 +1,96 @@
+id: muaba
+title: Mua ba tính hai
+summary: "Sắp giá giảm dần và gom từng bộ ba liền nhau: món thứ 3, 6, 9, … (đếm từ 1) được miễn phí. Hoán đổi: món miễn phí thứ k không thể đắt hơn món thứ 3k trong dãy giảm dần, và cách gom này đạt đúng giới hạn đó. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: MUABA.INP, output: MUABA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      5 1 8 3 9 2 7
+    out: |
+      26
+    note: "Hoá đơn (9, 8, 7) miễn phí món 7, hoá đơn (5, 3, 2) miễn phí món 2, món 1 trả riêng: 35 − 7 − 2 = 26."
+  - in: |
+      5
+      100 90 1 2 3
+    out: |
+      193
+    note: "Gom hai món đắt với món 3. Gom ba món rẻ (1, 2, 3) chỉ được miễn phí món 1."
+  - in: |
+      2
+      4 6
+    out: |
+      10
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tangdan.cpp: { fail: [sub1, sub2] }
+  loi-chiso.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sáu món giá 4 4 7 1 9 3. Lan phải trả ít nhất bao nhiêu?
+    answer: "23"
+    verify: { input: "6\n4 4 7 1 9 3\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 9.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "9"]
+    time_limit_ms: 1000
+    hints:
+      - "Hoá đơn nhiều hơn 3 món không được giảm, tách ra cũng không thiệt; nên chỉ cần xét hoá đơn 1, 2 hoặc 3 món."
+      - "Quay lui: lấy món đầu tiên chưa xếp, cho đi một mình, đi cùng 1 món hoặc cùng 2 món khác chưa xếp. Hoá đơn 3 món thì trừ món rẻ nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cách chia hoá đơn: lời giải trâu để kiểm tra cách gom.
+
+  - id: gom-bo
+    type: choice
+    title: Gom món nào với món nào?
+    prompt: |
+      Cách gom nào luôn cho số tiền ít nhất?
+    choices:
+      - "Sắp tăng dần, gom từng bộ ba từ món rẻ nhất"
+      - "Sắp giảm dần, gom từng bộ ba từ món đắt nhất; món thứ 3 của mỗi bộ được miễn phí"
+      - "Gom món đắt nhất với hai món rẻ nhất"
+      - "Gom ngẫu nhiên, miễn là đủ bộ ba"
+    answer: 1
+    explain: "Muốn món được miễn phí thật đắt, nhưng món miễn phí phải là món rẻ nhất trong hoá đơn của nó, tức cần hai món đắt hơn đi kèm. Trong dãy giảm dần, món miễn phí thứ nhất không thể đắt hơn món thứ 3, món miễn phí thứ hai không thể đắt hơn món thứ 6, … Gom liền từng bộ ba từ món đắt nhất đạt đúng các giới hạn đó. Gom từ món rẻ (ví dụ 2) thì chỉ được miễn phí món 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "sort(p.rbegin(), p.rend()) để sắp giảm dần."
+      - "Cộng mọi món trừ các món ở chỉ số 2, 5, 8, … (đếm từ 0). Tổng tới 2·10¹⁴: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp giảm dần, miễn phí mỗi món thứ ba: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu chương trình đổi thành "mua K tính K − 1" (hoá đơn đúng K món thì miễn phí món rẻ nhất), lời giải thay đổi ở đâu?

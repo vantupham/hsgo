@@ -1,0 +1,120 @@
+id: xepthung
+title: Chồng thùng hàng
+summary: "Hoán đổi hai thùng kề nhau cho quy tắc: thùng có wᵢ + sᵢ nhỏ hơn đặt ở trên. Sắp theo w + s tăng dần từ trên xuống rồi tính max(khối lượng phía trên − sᵢ). Đáp án có thể âm; tổng khối lượng tới 2·10¹⁴: long long. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Nâng cao
+files: { input: XEPTHUNG.INP, output: XEPTHUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      10 3
+      2 5
+      3 3
+    out: |
+      2
+    note: "Từ trên xuống: (3, 3), (2, 5), (10, 3). Độ quá tải: −3, 3 − 5 = −2, 5 − 3 = 2."
+  - in: |
+      2
+      10 0
+      1 20
+    out: |
+      0
+    note: "Thùng nặng 10 kg không chịu được gì nên để trên cùng; thùng nhẹ mà chắc ở dưới."
+  - in: |
+      3
+      4 4
+      4 1
+      4 6
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub2], fail: [sub1, sub3] }
+  loi-nang.cpp: { pass: [sub2], fail: [sub1, sub3] }
+  loi-hieu.cpp: { pass: [sub2], fail: [sub1, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn thùng (wᵢ, sᵢ): (3, 1), (2, 6), (6, 2), (1, 4). Độ quá tải lớn nhất nhỏ nhất là bao nhiêu?
+    answer: "4"
+    verify: { input: "4\n3 1\n2 6\n6 2\n1 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi thứ tự từ trên xuống bằng next_permutation. Đi từ trên xuống, giữ tren = tổng khối lượng các thùng đã đặt phía trên."
+      - "Mỗi thùng: quá tải = tren − s; cập nhật max, rồi tren += w. Lấy max nhỏ nhất trong mọi thứ tự."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi hoán vị: lời giải trâu để thử các quy tắc sắp xếp.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, mọi thùng nặng như nhau.
+    samples: [3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--cungw"]
+    time_limit_ms: 1000
+    hints:
+      - "Khi mọi thùng nặng như nhau, thùng ở tầng thứ k (từ trên) luôn bị đè bởi cùng một khối lượng, dù là thùng nào."
+      - "Thùng phải chịu nhiều hơn nên là thùng chịu tốt hơn: sắp theo s tăng dần từ trên xuống."
+    solution:
+      file: sub2.cpp
+      text: |
+        Sắp theo sức chịu — đúng khi mọi thùng nặng như nhau, sai khi khối lượng khác nhau (ví dụ 1).
+
+  - id: hoan-doi
+    type: choice
+    title: Đổi chỗ hai thùng kề nhau
+    prompt: |
+      Thùng i nằm ngay trên thùng j; phía trên cả hai nặng W. Quá tải của hai thùng là W − sᵢ và W + wᵢ − sⱼ. Nếu đổi chỗ thì là W − sⱼ và W + wⱼ − sᵢ. Khi nào để i ở trên không tệ hơn?
+    choices:
+      - "Khi wᵢ ≤ wⱼ"
+      - "Khi sᵢ ≤ sⱼ"
+      - "Khi wᵢ + sᵢ ≤ wⱼ + sⱼ"
+      - "Khi sᵢ − wᵢ ≤ sⱼ − wⱼ"
+    answer: 2
+    explain: "Nếu wᵢ + sᵢ ≤ wⱼ + sⱼ thì W + wᵢ − sⱼ ≤ W + wⱼ − sᵢ, và W − sᵢ ≤ W + wⱼ − sᵢ: cả hai giá trị khi i ở trên đều không vượt W + wⱼ − sᵢ, nên max không tăng. Các thùng khác không đổi độ quá tải. Vậy sắp theo w + s tăng dần từ trên xuống. Chỉ theo w hoặc chỉ theo s đều sai ở ví dụ 1 hoặc 2."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "sort với hàm so sánh a.w + a.s < b.w + b.s (dùng long long)."
+      - "Khởi tạo kết quả bằng LLONG_MIN (đáp án có thể âm), rồi tính như subtask 1 trên thứ tự đã sắp."
+    solution:
+      file: full.cpp
+      text: |
+        Sắp theo w + s: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Trong chủ đề này đã có ba bài dùng "đổi chỗ hai phần tử kề nhau" để tìm hàm so sánh (Sửa máy, Xưởng hai công đoạn, bài này). Hãy viết lại các bước chung của kỹ thuật đó.

@@ -1,0 +1,98 @@
+id: tramsac
+title: Robot về trạm sạc
+summary: "Sắp cả hai dãy, ghép robot thứ k từ trái với trạm thứ k từ trái. Hoán đổi: hai cặp bắt chéo nhau đổi trạm cho nhau thì tổng không tăng, nên có phương án tối ưu không bắt chéo — chính là ghép theo thứ tự. Tổng tới 4·10¹⁴: long long. O(N log N)."
+topics: [tham-lam, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: TRAMSAC.INP, output: TRAMSAC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      2
+      2 3
+      3 0
+    out: |
+      2
+    note: "Robot ở 2 về trạm 0, robot ở 3 về trạm 3. Nếu robot ở 2 chọn trạm gần nhất (3) thì robot kia phải chạy 3 mét."
+  - in: |
+      3
+      1 5 9
+      10 2 6
+    out: |
+      3
+  - in: |
+      4
+      -3 0 0 7
+      0 -1 8 0
+    out: |
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-gannhat.cpp: { fail: [sub1, sub2] }
+  loi-quensx.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Robot ở 4, −2, 7; trạm sạc ở 0, 5, 1. Tổng quãng đường nhỏ nhất là bao nhiêu?
+    answer: "7"
+    verify: { input: "3\n4 -2 7\n0 5 1\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Một cách phân trạm là một hoán vị của các trạm: robot i nhận trạm thứ p[i]."
+      - "Sắp dãy trạm rồi dùng next_permutation thử cả 8! = 40320 hoán vị, giữ tổng nhỏ nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi cách ghép: lời giải trâu để kiểm tra.
+
+  - id: bat-cheo
+    type: choice
+    title: Hai cặp bắt chéo
+    prompt: |
+      Robot A ở bên trái robot B, nhưng A được phân trạm nằm bên phải trạm của B (hai đường đi "bắt chéo"). Đổi trạm của A và B cho nhau thì tổng quãng đường…
+    choices:
+      - "luôn tăng"
+      - "không bao giờ tăng"
+      - "có thể tăng hoặc giảm tùy vị trí"
+      - "luôn giữ nguyên"
+    answer: 1
+    explain: "Xét bốn điểm trên một đường thẳng: ghép 'trái với trái, phải với phải' không bao giờ dài hơn ghép chéo (vẽ ra sẽ thấy phần chung bị đi hai lần khi ghép chéo). Lặp lại việc gỡ các cặp bắt chéo, ta được phương án ghép robot thứ k từ trái với trạm thứ k từ trái mà không tệ hơn. Chọn trạm gần nhất cho từng robot thì có thể tạo ra cặp bắt chéo (ví dụ 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp cả dãy robot lẫn dãy trạm."
+      - "Cộng llabs(x[i] − y[i]); tổng dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Ghép theo thứ tự sau khi sắp xếp: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có nhiều trạm hơn robot (M > N trạm, mỗi trạm nhận tối đa một robot), ghép theo thứ tự còn đúng không? Hãy thử với robot 5, trạm 0 và 4 và 100.
