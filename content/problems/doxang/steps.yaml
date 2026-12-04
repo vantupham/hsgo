@@ -1,0 +1,126 @@
+id: doxang
+title: Đổ xăng dọc đường
+summary: "Đổ xăng muộn: chạy tới điểm xa nhất với tới được, cho xăng của mọi trạm đã chạy qua (x ≤ điểm đó) vào max-heap; chưa tới kho thì 'ghé hồi tố' trạm nhiều xăng nhất trong heap, heap rỗng thì -1. Sắp trạm theo vị trí. O(N log N)."
+topics: [tham-lam, ctdl-nang-cao, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DOXANG.INP, output: DOXANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 25 10
+      10 10
+      20 5
+      5 20
+    out: |
+      1
+    note: "Ghé trạm ở cây số 5 (20 lít) là đủ chạy tới cây số 30."
+  - in: |
+      3 100 10
+      5 50
+      10 5
+      55 50
+    out: |
+      2
+    note: "Ghé trạm ở cây số 5 và cây số 55. Nếu đợi tới trạm cuối cùng trước khi cạn (cây số 10, chỉ 5 lít) thì phải ghé 3 lần."
+  - in: |
+      1 100 10
+      50 1000
+    out: |
+      -1
+  - in: |
+      2 30 10
+      10 10
+      20 10
+    out: |
+      2
+    note: "Xe tới mỗi trạm đúng lúc cạn xăng, vẫn đổ được."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-xanhat.cpp: { fail: [sub1, sub2, sub3] }
+  loi-cham.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      D = 50, F = 15, bốn trạm (xᵢ, gᵢ): (10, 5), (15, 20), (30, 10), (40, 30). Cần ghé ít nhất bao nhiêu trạm?
+    answer: "3"
+    verify: { input: "4 50 15\n10 5\n15 20\n30 10\n40 30\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3, 4]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập trạm sẽ ghé (2¹⁵ tập). Sắp trạm theo vị trí; với một tập, đi lần lượt các trạm trong tập."
+      - "Giữ `toi` = cây số xa nhất xe với tới (ban đầu F). Trạm trong tập có x > toi thì tập đó hỏng; không thì toi += g. Tập hợp lệ khi cuối cùng toi ≥ D."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con: lời giải trâu để đối chiếu.
+
+  - id: ghe-tram-nao
+    type: choice
+    title: Khi sắp cạn xăng
+    prompt: |
+      Xe chạy tới điểm xa nhất với tới được mà chưa tới kho, nên chắc chắn phải ghé thêm ít nhất một trạm nằm trên đoạn đã đi qua. Nên chọn trạm nào?
+    choices:
+      - "Trạm xa nhất (gần chỗ cạn xăng nhất)"
+      - "Trạm gần điểm xuất phát nhất"
+      - "Trạm có nhiều xăng nhất trong các trạm đã đi qua mà chưa ghé"
+      - "Trạm đầu tiên phía trước, vì trạm phía sau đã đi qua rồi"
+    answer: 2
+    explain: "Xe đi qua trạm nào cũng có thể 'quyết định muộn' là đã ghé trạm đó: số lần ghé chỉ phụ thuộc tập trạm, không phụ thuộc lúc quyết định. Đằng nào cũng tốn một lần ghé, nên chọn trạm cho nhiều xăng nhất — đi được xa nhất. Trạm xa nhất có thể chỉ có rất ít xăng (ví dụ 2). Các trạm đã đi qua nằm trong max-heap; heap rỗng mà chưa tới kho thì không thể tới."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3, 4]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lặp khi toi < D: quét mọi trạm, chọn trạm chưa ghé có x ≤ toi và g lớn nhất."
+      - "Không có trạm nào như vậy thì in -1; có thì đánh dấu, toi += g, tăng số lần ghé. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Tham lam đúng nhưng quét lại mọi trạm mỗi lần: O(N²).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 45%
+    weight: 45
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3, 4]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp trạm theo vị trí. Một con trỏ i: khi toi tăng, đẩy g của mọi trạm có x ≤ toi vào priority_queue<long long> (max-heap)."
+      - "Trong khi toi < D: đẩy trạm mới; heap rỗng thì -1; không thì toi += top(), pop(), đếm++. toi có thể vượt 10⁹ nhiều lần: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Max-heap các trạm đã đi qua: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải "ghé hồi tố" một trạm đã đi qua nghe có vẻ gian lận. Hãy giải thích vì sao nó vẫn cho ra một lịch ghé trạm thật sự thực hiện được.

@@ -1,0 +1,122 @@
+id: dunghan
+title: Kịp hạn nộp
+summary: "Moore–Hodgson: xét bài theo hạn tăng dần, tạm nhận từng bài; nếu tổng thời gian vượt hạn bài vừa nhận thì bỏ bài DÀI NHẤT đã nhận (max-heap). Tập đã nhận làm theo thứ tự hạn luôn kịp. O(N log N)."
+topics: [tham-lam, ctdl-nang-cao, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DUNGHAN.INP, output: DUNGHAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      5 5
+      2 6
+      2 6
+      2 7
+    out: |
+      3
+    note: "Bỏ bài 5 ngày, làm ba bài 2 ngày: xong ở ngày 2, 4, 6."
+  - in: |
+      3
+      1 10
+      1 10
+      3 3
+    out: |
+      3
+    note: "Làm bài hạn ngày 3 trước, hai bài ngắn sau."
+  - in: |
+      3
+      4 3
+      1 1
+      2 2
+    out: |
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-boqua.cpp: { fail: [sub1, sub2, sub3] }
+  loi-nganhat.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm bài (tᵢ, dᵢ): (2, 3), (1, 2), (3, 6), (2, 7), (4, 8). Minh nộp kịp nhiều nhất bao nhiêu bài?
+    answer: "3"
+    verify: { input: "5\n2 3\n1 2\n3 6\n2 7\n4 8\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 25%
+    weight: 25
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Thử mọi tập bài (2¹⁵ tập). Một tập có làm kịp hết không? Thử làm theo thứ tự HẠN tăng dần."
+      - "Nếu làm theo thứ tự hạn mà có bài trễ thì thứ tự nào cũng có bài trễ (đổi chỗ hai bài kề nhau bị ngược hạn không làm tệ đi). Lấy tập hợp lệ đông nhất."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con, kiểm tra theo thứ tự hạn: lời giải trâu.
+
+  - id: bo-bai-nao
+    type: choice
+    title: Trễ hạn thì bỏ bài nào?
+    prompt: |
+      Xét bài theo hạn tăng dần và tạm nhận. Vừa nhận bài X thì tổng thời gian vượt quá hạn của X — phải bỏ đúng một bài trong các bài đã nhận (kể cả X). Bỏ bài nào?
+    choices:
+      - "Bỏ chính bài X vừa xét"
+      - "Bỏ bài có hạn sớm nhất"
+      - "Bỏ bài tốn nhiều thời gian nhất trong các bài đã nhận"
+      - "Bỏ bài nhận đầu tiên"
+    answer: 2
+    explain: "Bỏ bài nào thì số bài cũng giảm 1, nhưng bỏ bài dài nhất trả lại nhiều thời gian nhất cho các bài sau. Sau khi bỏ, tổng thời gian không lớn hơn trước khi nhận X, nên mọi bài còn lại vẫn kịp. Bỏ chính X (cách bỏ qua) sai ở ví dụ 1: giữ bài 5 ngày làm mất hai bài 2 ngày."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sắp bài theo hạn. Giữ danh sách thời gian các bài đã nhận và tổng tg."
+      - "Nhận bài mới; nếu tg > hạn của nó thì quét danh sách tìm bài dài nhất, bỏ ra. Đáp án là số bài còn trong danh sách. O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Moore–Hodgson, tìm bài dài nhất bằng cách quét: O(N²).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 45%
+    weight: 45
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Danh sách các bài đã nhận chỉ cần lấy ra phần tử lớn nhất: priority_queue<long long>."
+      - "Với mỗi bài theo hạn: push(t), tg += t; nếu tg > d thì tg −= top(), pop(). Đáp án = size(). tg dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Max-heap: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi bài còn có điểm số khác nhau và cần tổng điểm lớn nhất (thay vì số bài), cách "bỏ bài dài nhất" còn đúng không? Thử nghĩ một ví dụ nhỏ.

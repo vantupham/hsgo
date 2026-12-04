@@ -1,0 +1,115 @@
+id: gopsoi
+title: Gộp đống sỏi
+summary: "Huffman: luôn gộp hai đống nhỏ nhất hiện có (đống đã gộp quay lại cùng so sánh), dùng priority_queue với greater<> làm min-heap. Sắp một lần rồi gộp lần lượt là sai. Tổng công cỡ 10¹⁶: long long. O(N log N)."
+topics: [tham-lam, ctdl-nang-cao]
+level: Chuẩn HSG
+files: { input: GOPSOI.INP, output: GOPSOI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      4
+      4 3 2 6
+    out: |
+      29
+    note: "Gộp 2 + 3 = 5, rồi 4 + 5 = 9, rồi 6 + 9 = 15; tổng công 5 + 9 + 15 = 29."
+  - in: |
+      5
+      1 2 3 100 100
+    out: |
+      321
+  - in: |
+      4
+      5 5 5 5
+    out: |
+      40
+    note: "Gộp thành hai đống 10 rồi gộp hai đống đó: 10 + 10 + 20. Gộp dồn vào một đống tốn 10 + 15 + 20 = 45."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-motlan.cpp: { fail: [sub1, sub2, sub3] }
+  loi-capdoi.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm đống sỏi: 2 2 3 3 4. Tổng công nhỏ nhất là bao nhiêu?
+    answer: "32"
+    verify: { input: "5\n2 2 3 3 4\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 8.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "8"]
+    time_limit_ms: 1000
+    hints:
+      - "Đệ quy: với danh sách đống hiện tại, thử gộp mọi cặp (i, j), gọi đệ quy với danh sách mới (bớt hai đống, thêm đống tổng)."
+      - "Khi còn một đống thì cập nhật kết quả nhỏ nhất. Với N = 8 có 28 · 21 · 15 · 10 · 6 · 3 · 1 ≈ 1,6 triệu cách — đủ nhanh."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi thứ tự gộp: lời giải trâu để kiểm tra ý tưởng tham lam.
+
+  - id: hai-nho-nhat
+    type: choice
+    title: Gộp hai đống nào?
+    prompt: |
+      Mỗi viên sỏi bị tính công một lần mỗi khi đống chứa nó được gộp. Cách chọn nào luôn cho tổng công nhỏ nhất?
+    choices:
+      - "Sắp xếp một lần, gộp dồn từ đống nhỏ nhất sang lớn dần"
+      - "Mỗi lần gộp hai đống nhỏ nhất đang có (kể cả các đống vừa được tạo ra)"
+      - "Mỗi lần gộp đống nhỏ nhất với đống lớn nhất"
+      - "Ghép từng cặp như đấu loại: (1, 2), (3, 4), … rồi lặp lại"
+    answer: 1
+    explain: "Đống nhỏ nên bị gộp nhiều lần, đống lớn ít lần. Hoán đổi: trong một cách gộp tối ưu, hai đống bị gộp 'sâu' nhất có thể đổi chỗ với hai đống nhỏ nhất mà công không tăng, nên luôn có phương án tối ưu bắt đầu bằng việc gộp hai đống nhỏ nhất; đống mới lại tham gia so sánh như mọi đống khác. Gộp dồn sai ở ví dụ 3 (45 so với 40), đấu loại sai ở ví dụ 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lặp N − 1 lần: quét mảng tìm đống nhỏ nhất, bỏ nó ra; quét lần nữa tìm đống nhỏ nhất còn lại; cộng hai đống."
+      - "Đống tổng thay vào chỗ đống thứ hai. Mỗi lần O(N), tổng O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Tìm hai đống nhỏ nhất bằng cách quét: O(N²).
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "priority_queue<long long, vector<long long>, greater<long long>> cho ra phần tử NHỎ nhất ở top()."
+      - "Trong khi còn hơn một đống: lấy hai đống nhỏ nhất, cộng vào tổng công, đẩy đống tổng trở lại. Mọi biến là long long."
+    solution:
+      file: full.cpp
+      text: |
+        Min-heap: O(N log N). (Cũng làm được O(N) sau khi sắp xếp, bằng hai hàng đợi: các đống mới tạo ra có tổng không giảm.)
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề bắt buộc chỉ được gộp hai đống ĐỨNG CẠNH nhau (theo thứ tự dọc bờ), cách tham lam "gộp hai đống nhỏ nhất" còn dùng được không? Thử với 3 đống 1 100 1.

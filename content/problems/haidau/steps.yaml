@@ -1,0 +1,115 @@
+id: haidau
+title: Hai đầu dãy thẻ
+summary: "Rút thẻ nhỏ hơn ở hai đầu; khi hai đầu bằng nhau thì so sánh S[l..r] với xâu đảo của nó và rút ở bên nhỏ hơn. So sánh trực tiếp tốn O(N) mỗi lần (O(N²) với xâu như AAA…A); dùng băm + chặt nhị phân tìm phần chung dài nhất: O(N log N)."
+topics: [tham-lam, xau]
+level: Chuẩn HSG
+files: { input: HAIDAU.INP, output: HAIDAU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      ABCABA
+    out: |
+      AABABC
+    note: "Hai đầu đều là A. Đọc từ phải sang được ABACBA, từ trái sang được ABCABA; chỗ khác nhau đầu tiên là A < C, nên rút bên phải."
+  - in: |
+      4
+      CBAC
+    out: |
+      CABC
+  - in: |
+      6
+      CBDABC
+    out: |
+      CBACBD
+    note: "Hai đầu C = C, cặp tiếp theo B = B, cặp thứ ba D > A: nên rút bên phải."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-hoadau.cpp: { fail: [sub1, sub2, sub3] }
+  loi-motbuoc.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      S = BAABCAB. Xâu T nhỏ nhất là gì?
+    answer: "BAABABC"
+    verify: { input: "7\nBAABCAB\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 15.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "15"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi lượt có 2 lựa chọn (trái/phải): có 2ᴺ dãy lựa chọn. Dùng bit thứ i của số m cho lượt thứ i."
+      - "Với mỗi m, dựng T bằng hai chỉ số l, r rồi giữ xâu nhỏ nhất (so sánh std::string bằng <)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Thử mọi dãy lựa chọn: lời giải trâu để kiểm tra trường hợp hoà.
+
+  - id: khi-hoa
+    type: choice
+    title: Hai đầu bằng nhau
+    prompt: |
+      Hai đầu của phần còn lại có cùng chữ cái. Rút bên nào?
+    choices:
+      - "Bên nào cũng được, vì T nhận cùng một chữ"
+      - "Luôn rút bên trái"
+      - "So sánh phần còn lại đọc từ trái sang với phần còn lại đọc từ phải sang; rút ở phía cho xâu nhỏ hơn"
+      - "Nhìn thêm đúng một cặp ký tự kế tiếp; nếu vẫn bằng thì rút bên trái"
+    answer: 2
+    explain: "Chữ vừa rút như nhau, nhưng phía còn lại lộ ra chữ khác nhau. Đọc S[l..r] từ trái và từ phải, chữ đầu tiên khác nhau quyết định: bên nào đưa chữ nhỏ hơn ra sớm hơn thì tốt hơn. Cặp quyết định có thể nằm rất sâu (ví dụ 3 ở cặp thứ ba), nên nhìn một cặp là không đủ. Nếu hai cách đọc giống hệt nhau thì rút bên nào cũng được."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ l, r. Tìm k nhỏ nhất mà s[l + k] ≠ s[r − k] (dừng khi l + k ≥ r − k)."
+      - "Nếu s[l + k] ≤ s[r − k] thì rút trái, ngược lại rút phải. Mỗi lượt O(N): tổng O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        So sánh từng ký tự khi hoà: đúng, nhưng O(N²) với xâu kiểu AAA…A.
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Băm tiền tố cho S và cho xâu đảo R của S. Đoạn đọc ngược từ s[r] chính là R bắt đầu tại vị trí N − 1 − r."
+      - "Chặt nhị phân độ dài k lớn nhất mà băm S[l..l+k) bằng băm R[N−1−r..N−1−r+k). Dùng hai modulo cho chắc; mỗi lượt O(log N)."
+    solution:
+      file: full.cpp
+      text: |
+        Tham lam + băm và chặt nhị phân phần chung: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Hãy giải thích vì sao khi S[l..r] đọc xuôi và đọc ngược giống hệt nhau thì rút bên nào cũng cho cùng một T cuối cùng.

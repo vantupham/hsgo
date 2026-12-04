@@ -1,0 +1,115 @@
+id: datduong
+title: Đắp nền đường
+summary: "Đi từ trái sang, các lớp đang đắp ở đoạn i − 1 kéo dài sang đoạn i miễn phí; chỉ phải mở thêm max(0, hᵢ − hᵢ₋₁) lớp mới (h₀ = 0). Đáp án = tổng các bậc đi lên, tới 5·10¹⁴ nên dùng long long. O(N)."
+topics: [tham-lam, chia-de-tri]
+level: Nền tảng
+files: { input: DATDUONG.INP, output: DATDUONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      1 2 3 2 1
+    out: |
+      3
+    note: "Đắp cả 5 đoạn, rồi đoạn 2–4, rồi đoạn 3."
+  - in: |
+      6
+      2 0 3 1 4 0
+    out: |
+      8
+    note: "Đoạn 2 và đoạn 6 không được đắp, nên ba khúc 1, 3–5 phải đắp riêng: 2 + 3 + 3 = 8."
+  - in: |
+      3
+      0 0 0
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  loi-maxh.cpp: { fail: [sub1, sub2, sub3] }
+  loi-daudau.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 7, độ cao thiết kế 3 1 4 1 5 9 2. Cần ít nhất bao nhiêu lần đắp?
+    answer: "14"
+    verify: { input: "7\n3 1 4 1 5 9 2\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 100, hᵢ ≤ 100.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "100", "--maxH", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Xét từng lớp k = 1, 2, …, max h. Ở lớp k, những đoạn có hᵢ ≥ k cần được đắp; chúng chia thành mấy khúc liền nhau?"
+      - "Mỗi khúc liền nhau ở lớp k cần đúng một lần đắp. Đầu một khúc là đoạn i có hᵢ ≥ k mà đoạn trước nó thấp hơn k (hoặc i là đoạn đầu)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm từng lớp: O(N · max h).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 5000, hᵢ ≤ 10⁹.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "5000"]
+    time_limit_ms: 1000
+    hints:
+      - "Chia để trị: trên một khúc, đắp một lần cả khúc tới độ cao thấp nhất m của khúc đó (tốn m − nền sẵn có lần)."
+      - "Sau đó những đoạn cao đúng m đã xong, chúng cắt khúc thành các khúc nhỏ hơn — giải tiếp từng khúc. Trường hợp xấu O(N²)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Chia theo phần tử nhỏ nhất: O(N²) khi dãy tăng dần.
+
+  - id: bac-len
+    type: choice
+    title: Nhìn từ trái sang phải
+    prompt: |
+      Đi lần lượt từ đoạn 1 đến đoạn N. Các lớp đang đắp ở đoạn i − 1 có thể kéo dài sang đoạn i. Ở đoạn i cần mở thêm bao nhiêu lớp **mới**?
+    choices:
+      - "hᵢ"
+      - "|hᵢ − hᵢ₋₁|"
+      - "max(0, hᵢ − hᵢ₋₁)"
+      - "hᵢ − min(h₁, …, hᵢ)"
+    answer: 2
+    explain: "Đoạn i cần hᵢ lớp, có min(hᵢ, hᵢ₋₁) lớp kéo dài được từ đoạn trước, nên phải mở thêm max(0, hᵢ − hᵢ₋₁). Khi đường đi xuống thì một số lớp dừng lại, không tốn gì. Không cách nào tốt hơn được: mỗi bậc đi lên của dãy bắt buộc có từng ấy lớp bắt đầu đúng tại đó. Nhớ coi h₀ = 0."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Một vòng lặp: giữ truoc = độ cao đoạn trước (ban đầu 0); nếu h > truoc thì cộng h − truoc."
+      - "Đáp án có thể tới 5·10⁵ · 10⁹: dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Tổng các bậc đi lên: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải subtask 2 (chia theo chỗ thấp nhất) và công thức cuối cùng đếm cùng một thứ. Hãy giải thích bằng lời vì sao chúng luôn ra cùng một số.
