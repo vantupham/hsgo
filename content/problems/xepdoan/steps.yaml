@@ -1,0 +1,99 @@
+id: xepdoan
+title: Xếp đoàn lên xe
+summary: "Cây phân đoạn lưu số chỗ trống lớn nhất của mỗi đoạn xe. Tìm xe số nhỏ nhất đủ chỗ bằng cách đi từ gốc xuống: con trái đủ chỗ thì xuống trái, không thì xuống phải; trừ chỗ ở lá rồi cập nhật ngược lên. O(log N) mỗi đoàn."
+topics: [ctdl-nang-cao, mo-phong]
+level: Nâng cao
+files: { input: XEPDOAN.INP, output: XEPDOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6
+      4 10 3 7 5
+      3 6 4 7 8 1
+    out: |
+      1
+      2
+      2
+      4
+      0
+      1
+    note: "Đoàn 3 (4 người): xe 1 chỉ còn 1 chỗ, xe 2 còn 4 chỗ — vừa khít, nên lên xe 2. Đoàn 5 (8 người): các xe còn 1 0 3 0 5 chỗ, không xe nào đủ."
+  - in: |
+      3 4
+      5 5 5
+      5 6 2 3
+    out: |
+      1
+      0
+      2
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-nghiemngat.cpp: { fail: [sub1, sub2] }
+  loi-nhieucho.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn xe còn 2 6 3 6 chỗ trống. Bốn đoàn lần lượt có 3, 3, 2, 5 người. Đoàn thứ tư lên xe số mấy?
+    answer: "4"
+    verify: { input: "4 4\n2 6 3 6\n3 3 2 5\n", line: 4 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Với mỗi đoàn, duyệt xe từ 1 đến N, dừng ở xe đầu tiên có cᵢ ≥ gⱼ và trừ chỗ. Chú ý dấu ≥: xe vừa khít vẫn nhận được đoàn."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt tuần tự các xe: O(N · M).
+
+  - id: di-xuong
+    type: choice
+    title: Tìm xe đầu tiên đủ chỗ
+    prompt: |
+      Cây phân đoạn lưu mx = số chỗ trống lớn nhất trên mỗi đoạn xe. Đang ở một nút có mx ≥ g, làm sao đi xuống để tới xe có số NHỎ NHẤT còn ít nhất g chỗ?
+    choices:
+      - "Đi xuống con có mx lớn hơn"
+      - "Nếu con trái có mx ≥ g thì đi xuống con trái, ngược lại đi xuống con phải"
+      - "Nếu con phải có mx ≥ g thì đi xuống con phải, ngược lại đi xuống con trái"
+      - "Chặt nhị phân trên số thứ tự xe, mỗi bước hỏi max một đoạn [1, mid]"
+    answer: 1
+    explain: "Con trái chứa các xe số nhỏ hơn. Nếu trong đó có xe đủ chỗ thì đáp án nằm bên trái; nếu không thì nằm bên phải (và chắc chắn có, vì mx của nút ≥ g). Mỗi bước xuống một tầng nên mất O(log N). Chặt nhị phân với truy vấn max cũng đúng nhưng tốn O(log² N). Đi theo con có mx lớn hơn sẽ bỏ qua xe số nhỏ hơn đã đủ chỗ."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Nếu mx của gốc < g thì in 0. Ngược lại gọi hàm đệ quy xep(id, l, r, g): ở lá thì trừ g và trả về l; ở nút trong chọn con như bước trước, rồi cập nhật mx[id] = max hai con."
+      - "Số chỗ có thể lớn tới 10⁹; mảng mx dùng kích thước 4N."
+    solution:
+      file: full.cpp
+      text: |
+        Cây phân đoạn max, đi xuống tìm xe: O((N + M) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề đổi thành "đoàn lên xe CÒN ÍT CHỖ NHẤT mà vẫn đủ chỗ" (không quan tâm số thứ tự xe), em sẽ dùng cấu trúc dữ liệu nào thay cho cây phân đoạn?

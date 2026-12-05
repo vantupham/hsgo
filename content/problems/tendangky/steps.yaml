@@ -1,0 +1,140 @@
+id: tendangky
+title: Đặt tên tài khoản
+summary: "Bảng băm chứa mọi tên đã cấp (cả tên ghép tên+k). Mỗi tên gốc nhớ k đã thử tới đâu: các k nhỏ hơn chắc chắn đã bị dùng vì tên không bao giờ bị xoá, nên tổng số lần thử là O(N)."
+topics: [ctdl-nang-cao, xu-ly-xau]
+level: Nền tảng
+files: { input: TENDANGKY.INP, output: TENDANGKY.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      an
+      an1
+      an
+      an
+      binh
+      an2
+      an
+    out: |
+      an
+      an1
+      an2
+      an3
+      binh
+      an21
+      an4
+    note: "Lượt 3: \"an\" và \"an1\" đều đã có nên cấp \"an2\". Lượt 6: \"an2\" đã được cấp ở lượt 3, nên tên gốc lúc này là \"an2\" và được cấp \"an21\"."
+  - in: |
+      4
+      a
+      a
+      a1
+      a1
+    out: |
+      a
+      a1
+      a11
+      a12
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  loi-demso.cpp: { fail: [sub1, sub2, sub3] }
+  loi-khongluu.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Năm lượt đăng ký lần lượt gõ: lan, lan1, lan, lan11, lan1. Lượt thứ năm được cấp tên gì?
+    answer: "lan12"
+    verify: { input: "5\nlan\nlan1\nlan\nlan11\nlan1\n", line: 5 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu các tên đã cấp vào một vector. Muốn biết một tên đã dùng chưa thì duyệt cả vector."
+      - "Thử k = 1, 2, 3, … cho tới khi sᵢ + k chưa có trong vector. Dùng to_string(k) để ghép số vào tên."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tìm tuần tự trong danh sách tên đã cấp: mỗi lần kiểm tra tốn O(N).
+
+  - id: bang-bam
+    type: choice
+    title: Kiểm tra nhanh một tên
+    prompt: |
+      Cần trả lời rất nhiều câu hỏi "tên t đã được cấp chưa?" và thêm tên mới vào tập. Cấu trúc nào phù hợp nhất?
+    choices:
+      - "Một vector, mỗi lần duyệt từ đầu"
+      - "unordered_set<string> (hoặc set<string>): thêm và kiểm tra gần như O(độ dài tên)"
+      - "Một mảng đánh dấu đánh chỉ số theo tên"
+      - "Một hàng đợi"
+    answer: 1
+    explain: "Bảng băm (hoặc cây cân bằng) cho phép thêm và tra một tên rất nhanh. Phải thêm TÊN ĐƯỢC CẤP (kể cả tên ghép như \"an1\"), không phải tên gõ vào — nếu không, một học sinh gõ trực tiếp \"an1\" sẽ được cấp trùng tên."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, mỗi tên xuất hiện không quá 10 lần.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxRepeat", "10"]
+    time_limit_ms: 1000
+    hints:
+      - "Thay vector bằng unordered_set<string>. Vẫn thử k từ 1 trở đi."
+      - "Đọc nhanh: ios::sync_with_stdio(false); cin.tie(nullptr);"
+    solution:
+      file: sub2.cpp
+      text: |
+        Bảng băm + thử k từ 1: một tên gốc lặp M lần tốn O(M²) lần tra, chấp nhận được khi M ≤ 10.
+
+  - id: nho-k
+    type: choice
+    title: Một tên lặp lại 2·10⁵ lần
+    prompt: |
+      Nếu cả N lượt đều gõ "a", mỗi lượt lại thử k từ 1 thì tổng số lần tra bảng khoảng bao nhiêu, và sửa thế nào?
+    choices:
+      - "Khoảng N lần; không cần sửa"
+      - "Khoảng N²/2 lần; nhớ cho mỗi tên gốc giá trị k đã thử tới đâu và lần sau thử tiếp từ đó"
+      - "Khoảng N log N lần; dùng set thay cho unordered_set"
+      - "Khoảng N²/2 lần; không thể làm nhanh hơn"
+    answer: 1
+    explain: "Lượt thứ j phải thử qua j − 1 tên đã có. Vì tên đã cấp không bao giờ bị xoá, mọi tên gốc + k với k nhỏ hơn giá trị đã thử tới đều vẫn đang bị dùng, nên chỉ cần thử tiếp từ k đã nhớ (map<string,int>). Mỗi lần thử thất bại làm k của tên gốc đó tăng vĩnh viễn, tổng số lần thử chỉ còn O(N)."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "unordered_map<string,int> nxt: nxt[s] là k nhỏ nhất CÓ THỂ còn trống cho tên gốc s (ban đầu 1)."
+      - "Nếu s đã dùng: k = nxt[s]; while (used chứa s + k) k++; cấp s + k; nxt[s] = k + 1. Luôn thêm tên được cấp vào used."
+    solution:
+      file: full.cpp
+      text: |
+        Bảng băm tên đã cấp + nhớ k cho từng tên gốc: tổng số lần thử O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu hệ thống cho phép xoá tài khoản (tên được giải phóng và có thể cấp lại), cách "nhớ k đã thử tới đâu" còn đúng không? Em sẽ sửa thế nào?

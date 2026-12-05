@@ -1,0 +1,120 @@
+id: tichdiem
+title: Tích điểm thành viên
+summary: "Cộng đoạn, hỏi tổng đoạn bằng hai cây Fenwick trên mảng hiệu d: tổng phần cộng thêm của 1..x bằng (x + 1)·Σ d[i] − Σ i·d[i]. O(log N) mỗi thao tác."
+topics: [ctdl-nang-cao, tien-to]
+level: Chuẩn HSG
+files: { input: TICHDIEM.INP, output: TICHDIEM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4
+      3 1 4 1 5
+      2 2 4
+      1 2 5 10
+      2 1 3
+      2 5 5
+    out: |
+      6
+      28
+      15
+    note: "Sau thao tác thứ hai, điểm của các thành viên là 3 11 14 11 15."
+  - in: |
+      3 4
+      0 0 0
+      1 1 3 2
+      1 2 2 5
+      2 1 3
+      2 2 2
+    out: |
+      11
+      7
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  loi-congthuc.cpp: { fail: [sub1, sub2, sub3] }
+  loi-quenr1.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, điểm ban đầu 1 2 3 4. Sau hai thao tác `1 1 4 1` và `1 2 3 5`, thao tác `2 2 4` cho kết quả bao nhiêu?
+    answer: "22"
+    verify: { input: "4 3\n1 2 3 4\n1 1 4 1\n1 2 3 5\n2 2 4\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Làm đúng như đề: thao tác 1 cộng v vào từng phần tử, thao tác 2 cộng dồn các phần tử."
+      - "Tổng có thể vượt 4·10¹⁶: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng trực tiếp: O(N) mỗi thao tác.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵, mọi thao tác loại 1 đứng trước mọi thao tác loại 2.
+    samples: [2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--congTruoc"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng hiệu d: cộng v trên [l, r] chỉ cần d[l] += v, d[r + 1] −= v."
+      - "Khi gặp câu hỏi đầu tiên, cộng dồn d để được phần điểm cộng thêm của từng người, rồi dựng mảng tổng tiền tố P. Mỗi câu hỏi là P[r] − P[l − 1]."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mảng hiệu rồi tổng tiền tố, dựng một lần: O(N + Q).
+
+  - id: cong-thuc
+    type: choice
+    title: Tổng tiền tố từ mảng hiệu
+    prompt: |
+      Khi cộng và hỏi xen kẽ nhau, không thể dựng lại tổng tiền tố mỗi lần. Gọi d là mảng hiệu của phần điểm cộng thêm. Tổng phần cộng thêm của các thành viên 1..x bằng biểu thức nào?
+    choices:
+      - "x · Σ_{i≤x} d[i] − Σ_{i≤x} i·d[i]"
+      - "(x + 1) · Σ_{i≤x} d[i] − Σ_{i≤x} i·d[i]"
+      - "Σ_{i≤x} d[i]"
+      - "x · Σ_{i≤x} d[i]"
+    answer: 1
+    explain: "Phần cộng thêm của thành viên j là d[1] + … + d[j], nên tổng trên 1..x là Σ_{i≤x} d[i]·(x − i + 1) = (x + 1)·Σ d[i] − Σ i·d[i]. Giữ hai cây Fenwick: một cho d[i], một cho i·d[i]; mỗi lần cộng đoạn sửa cả hai cây tại l và r + 1. Thiếu '+1' thì mỗi thành viên bị thiếu một lần phần cộng thêm của chính mình."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Cộng v trên [l, r]: B1 cộng v tại l, −v tại r + 1; B2 cộng v·l tại l, −v·(r + 1) tại r + 1 (bỏ qua nếu r + 1 > N)."
+      - "Tổng điểm 1..x = P[x] + (x + 1)·B1.lay(x) − B2.lay(x), với P là tổng tiền tố của điểm ban đầu. Câu hỏi [l, r] lấy hiệu hai tiền tố."
+    solution:
+      file: full.cpp
+      text: |
+        Hai cây Fenwick trên mảng hiệu: O(log N) mỗi thao tác.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cây phân đoạn có lan truyền lười (lazy) cũng giải được bài này. So với hai cây Fenwick, cách nào ngắn hơn khi cài đặt, và cách nào mở rộng được nếu đề hỏi điểm cao nhất trong đoạn thay vì tổng?

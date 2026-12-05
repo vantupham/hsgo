@@ -1,0 +1,117 @@
+id: diemmuagiai
+title: Điểm xếp hạng mùa giải
+summary: "Min-heap giữ K điểm cao nhất cùng tổng của chúng: điểm mới lớn hơn đỉnh heap thì thay chỗ đỉnh. O(N log K)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: DIEMMUAGIAI.INP, output: DIEMMUAGIAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      5 9 2 9 1 7
+    out: |
+      5
+      14
+      16
+      23
+      23
+      25
+    note: "Sau vòng 4, ba điểm cao nhất là 9, 9, 5. Sau vòng 6 là 9, 9, 7."
+  - in: |
+      4 4
+      3 0 8 1
+    out: |
+      3
+      3
+      11
+      12
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  loi-maxheap.cpp: { fail: [sub1, sub2, sub3] }
+  loi-thaydinh.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5, K = 2, điểm các vòng là 4 1 6 3 5. Điểm xếp hạng sau vòng 5 là bao nhiêu?
+    answer: "11"
+    verify: { input: "5 2\n4 1 6 3 5\n", line: 5 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Sau mỗi vòng, chép các điểm đã có ra một mảng phụ, sắp giảm dần rồi cộng K số đầu (hoặc cả mảng nếu chưa đủ K)."
+      - "Tổng có thể tới 2·10¹⁴: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Sắp xếp lại sau mỗi vòng: O(N² log N).
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵, K ≤ 50.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxK", "50"]
+    time_limit_ms: 1000
+    hints:
+      - "Chỉ cần nhớ K điểm cao nhất, giữ chúng trong một mảng sắp giảm dần, cùng tổng của chúng."
+      - "Điểm mới x: nếu đã đủ K và x không lớn hơn phần tử cuối thì bỏ qua; ngược lại bỏ phần tử cuối (nếu đủ K) rồi chèn x vào đúng chỗ như sắp xếp chèn. O(K) mỗi vòng."
+    solution:
+      file: sub2.cpp
+      text: |
+        Mảng K phần tử sắp giảm dần, chèn từng điểm: O(N · K).
+
+  - id: heap-nao
+    type: choice
+    title: Heap nào?
+    prompt: |
+      Khi K lớn, thay mảng sắp xếp bằng một priority_queue chứa K điểm đang được tính. Điểm mới cần so sánh với phần tử nào, và heap phải có đỉnh là gì?
+    choices:
+      - "So với điểm lớn nhất trong nhóm; dùng priority_queue<long long> mặc định (đỉnh lớn nhất)"
+      - "So với điểm nhỏ nhất trong nhóm; dùng priority_queue<long long, vector<long long>, greater<long long>> (đỉnh nhỏ nhất)"
+      - "So với điểm vừa thêm gần nhất; dùng queue"
+      - "Không cần so sánh: luôn bỏ đỉnh rồi thêm điểm mới"
+    answer: 1
+    explain: "Điểm mới chỉ vào được nhóm K điểm cao nhất nếu nó lớn hơn điểm THẤP NHẤT của nhóm, và khi đó điểm thấp nhất bị đẩy ra. Vì vậy cần lấy nhanh phần tử nhỏ nhất: min-heap. Dùng heap đỉnh lớn sẽ bỏ nhầm điểm cao nhất; luôn bỏ đỉnh mà không so sánh thì điểm mới thấp vẫn bị thay vào."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Heap chưa đủ K phần tử: push(x), tong += x."
+      - "Đã đủ K: nếu x > pq.top() thì tong += x − pq.top(); pop(); push(x). In tong sau mỗi vòng."
+    solution:
+      file: full.cpp
+      text: |
+        Min-heap kích thước K: O(N log K).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu ban tổ chức cho phép huỷ kết quả của một vòng đã thi (xoá điểm aⱼ bất kỳ), một heap còn đủ dùng không? Em sẽ dùng cấu trúc dữ liệu nào?

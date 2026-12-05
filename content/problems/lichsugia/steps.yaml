@@ -1,0 +1,107 @@
+id: lichsugia
+title: Lịch sử giá
+summary: "map<thời điểm, giá>: cập nhật bằng m[t] = v (ghi đè); hỏi tại t thì upper_bound(t) là mốc đầu tiên > t, mốc cần tìm đứng ngay trước nó. O(Q log Q)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: LICHSUGIA.INP, output: LICHSUGIA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      1 5 100
+      2 4
+      2 5
+      1 10 80
+      2 12
+      1 5 120
+      2 7
+      2 10
+    out: |
+      0
+      100
+      80
+      120
+      80
+    note: "Thời điểm 4 chưa có mốc nào nên giá là 0. Thao tác thứ sáu sửa giá ở mốc 5 thành 120, nên giá tại thời điểm 7 là 120."
+  - in: |
+      5
+      1 20 50
+      1 3 30
+      2 19
+      2 2
+      2 25
+    out: |
+      30
+      0
+      50
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-insert.cpp: { fail: [sub1, sub2] }
+  loi-lowerbound.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các thao tác: `1 10 7`, `1 4 9`, `1 10 8`, rồi `2 10`. Câu trả lời của thao tác `2 10` là bao nhiêu?
+    answer: "8"
+    verify: { input: "5\n1 10 7\n1 4 9\n1 10 8\n2 10\n2 9\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu các mốc trong một vector các cặp (t, v). Khi đặt mốc, nếu đã có cặp cùng t thì sửa v, không thì thêm cặp mới."
+      - "Khi hỏi, duyệt hết vector, chọn cặp có t lớn nhất mà vẫn ≤ thời điểm hỏi."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt tuần tự các mốc: O(Q) mỗi thao tác.
+
+  - id: tim-moc
+    type: choice
+    title: Tìm mốc lớn nhất không vượt quá t
+    prompt: |
+      Các mốc được lưu trong `map<int,int> m` (khoá là thời điểm). Cách nào lấy đúng mốc có thời điểm lớn nhất ≤ t?
+    choices:
+      - "it = m.lower_bound(t); nếu it khác m.begin() thì lấy prev(it)"
+      - "it = m.upper_bound(t); nếu it khác m.begin() thì lấy prev(it)"
+      - "it = m.lower_bound(t); lấy chính it"
+      - "it = m.upper_bound(t); lấy chính it"
+    answer: 1
+    explain: "upper_bound(t) trỏ tới mốc đầu tiên có thời điểm > t, nên mốc ngay trước nó là mốc lớn nhất ≤ t. lower_bound(t) trỏ tới mốc đầu tiên ≥ t: khi có mốc đúng bằng t, lùi một bước sẽ bỏ qua chính mốc đó. Nhớ thêm: m.insert({t, v}) không ghi đè khi t đã có trong map, phải viết m[t] = v."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "map<int,int> m; đặt mốc: m[t] = v."
+      - "Hỏi: auto it = m.upper_bound(t); in 0 nếu it == m.begin(), ngược lại in prev(it)->second."
+    solution:
+      file: full.cpp
+      text: |
+        map và upper_bound: O(log Q) mỗi thao tác.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu biết trước toàn bộ Q thao tác (ngoại tuyến), có cách nào làm bài này chỉ bằng sắp xếp và mảng, không cần map không? Khó khăn nằm ở đâu khi mốc giá có thể bị sửa sau khi đã có câu hỏi?
