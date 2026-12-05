@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
+import { LINK } from '../src/judge/link-flags.js';
 
 const pkgJson = path.resolve('node_modules/@yowasp/clang/package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgJson, 'utf8'));
@@ -19,7 +20,8 @@ const stdcpp = fs.readFileSync('src/judge/sysroot/stdcpp.h', 'utf8');
 const excStub = fs.readFileSync('src/judge/sysroot/exc_stub.cpp', 'utf8');
 const benchIn = fs.readFileSync('src/judge/sysroot/iobench_in.cpp', 'utf8');
 const benchOut = fs.readFileSync('src/judge/sysroot/iobench_out.cpp', 'utf8');
-const extrasHash = crypto.createHash('sha256').update(pkg.version + stdcpp + excStub + benchIn + benchOut).digest('hex').slice(0, 16);
+const linkSrc = fs.readFileSync('src/judge/link-flags.js', 'utf8');
+const extrasHash = crypto.createHash('sha256').update(pkg.version + stdcpp + excStub + benchIn + benchOut + linkSrc).digest('hex').slice(0, 16);
 
 let manifest = null;
 if (fs.existsSync(manifestPath)) {
@@ -105,7 +107,6 @@ if (manifest.extras !== extrasHash) {
   };
   // Cờ phải GIỐNG HỆT cờ dùng khi dịch bài của học sinh (clang-worker.js), nếu không PCH bị từ chối.
   const COMMON = ['-O2', '-std=c++17', '-I', '/inc'];
-  const LINK = ['-Wl,-z,stack-size=67108864', '-Wl,--max-memory=1073741824'];
 
   let t0 = Date.now();
   const pch = (await run([...COMMON, '-x', 'c++-header', '/inc/bits/stdc++.h', '-o', '/stdcpp.pch'], {}))['stdcpp.pch'];

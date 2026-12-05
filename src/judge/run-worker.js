@@ -88,6 +88,9 @@ self.onmessage = async ({ data }) => {
     } else {
       message = 'Lỗi chạy: ' + (e?.message || e);
     }
+    // stdout được đệm toàn phần (exc_stub.cpp): chương trình dừng giữa chừng thì phần đã in còn nằm trong bộ đệm.
+    // Bộ nhớ vẫn nguyên sau lỗi, nên gọi fflush để học sinh vẫn thấy output trước lúc lỗi.
+    try { inst.exports.fflush?.(0); } catch { /* bỏ qua */ }
   }
   const timeMs = performance.now() - t0;
   const memBytes = inst.exports.memory?.buffer?.byteLength ?? 0;

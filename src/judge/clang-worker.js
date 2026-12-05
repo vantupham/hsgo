@@ -1,6 +1,7 @@
 // Web Worker: tải Clang (WebAssembly) một lần, rồi biên dịch mã C++ của học sinh thành .wasm.
 import stdcpp from './sysroot/stdcpp.h?raw';
 import excStub from './sysroot/exc_stub.cpp?raw';
+import { linkFlags } from './link-flags.js';
 
 let clangPromise = null;
 let stubObject = null;
@@ -100,7 +101,6 @@ async function runClang(commands, args, files) {
 }
 
 const COMMON = ['-O2', '-std=c++17', '-I', '/inc'];
-const LINK = ['-Wl,-z,stack-size=67108864', '-Wl,--max-memory=1073741824'];
 
 self.onmessage = async ({ data }) => {
   const { id, type } = data;
@@ -120,7 +120,7 @@ self.onmessage = async ({ data }) => {
       const { commands } = await clangPromise;
       const t0 = performance.now();
       const files = { 'main.cpp': data.code, 'hsgo_exc.o': stubObject, inc: { bits: { 'stdc++.h': stdcpp } } };
-      const args = [...COMMON, ...(data.flags || []), 'main.cpp', 'hsgo_exc.o', '-o', 'main.wasm', ...LINK];
+      const args = [...COMMON, ...(data.flags || []), 'main.cpp', 'hsgo_exc.o', '-o', 'main.wasm', ...linkFlags(data.code)];
       // Bài có #include <bits/stdc++.h>: dùng bản dịch sẵn của header (nhanh hơn khoảng 5 lần).
       const usePch = pch && /#\s*include\s*<bits\/stdc\+\+\.h>/.test(data.code);
       let r = usePch

@@ -6,10 +6,11 @@ import { getJudge, loadWasm, compareOutput } from './judge.js';
 const SHOW_LIMIT = 3000; // chỉ hiện nội dung test khi đủ ngắn
 
 // ---------- Bù thời gian cho cin/cout ----------
-// Trên trình duyệt, iostream (libc++ WebAssembly) chậm hơn scanf/printf khoảng 10 lần, trong khi khi thi thật
-// với g++ chênh lệch rất nhỏ. Để học sinh dùng cin/cout không bị "quá thời gian" oan, mỗi test được cộng
+// Trên trình duyệt, iostream (libc++ WebAssembly) vẫn chậm hơn scanf/printf (đã tăng tốc phần đọc/ghi số
+// trong sysroot/exc_stub.cpp, nhưng cin >> string, endl… vẫn chậm hơn g++), trong khi khi thi thật chênh lệch
+// rất nhỏ. Để học sinh dùng cin/cout không bị "quá thời gian" oan, mỗi test được cộng
 // thêm thời gian = 1,5 × (thời gian cin đọc hết input + thời gian cout ghi hết output) đo trên CHÍNH máy này.
-const IO_KEY = 'hsgo-io-rates-v1';
+const IO_KEY = 'hsgo-io-rates-v2';
 let ioRatesPromise = null;
 
 function measureIoRates() {

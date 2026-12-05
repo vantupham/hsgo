@@ -13,6 +13,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import YAML from 'yaml';
+import { linkFlags } from '../src/judge/link-flags.js';
 
 const ROOT = path.resolve('.');
 const CONTENT = path.join(ROOT, 'content/problems');
@@ -25,6 +26,7 @@ const only = args.filter((a) => !a.startsWith('--'));
 
 const stdcpp = fs.readFileSync(path.join(SYSROOT, 'stdcpp.h'), 'utf8');
 const excStub = fs.readFileSync(path.join(SYSROOT, 'exc_stub.cpp'), 'utf8');
+const linkSrc = fs.readFileSync(path.join(ROOT, 'src/judge/link-flags.js'), 'utf8');
 const clangVersion = JSON.parse(fs.readFileSync('node_modules/@yowasp/clang/package.json', 'utf8')).version;
 
 let clang = null;
@@ -34,8 +36,7 @@ async function wasmCompile(code) {
   const dec = new TextDecoder();
   try {
     const out = await clang['clang++'](
-      ['-O2', '-std=c++17', '-I', '/inc', 'main.cpp', 'hsgo_exc.cpp', '-o', 'main.wasm',
-        '-Wl,-z,stack-size=67108864', '-Wl,--max-memory=1073741824'],
+      ['-O2', '-std=c++17', '-I', '/inc', 'main.cpp', 'hsgo_exc.cpp', '-o', 'main.wasm', ...linkFlags(code)],
       { 'main.cpp': code, 'hsgo_exc.cpp': excStub, inc: { bits: { 'stdc++.h': stdcpp } } },
       { stderr: (b) => { if (b) stderr += dec.decode(b); }, fetchProgress: () => {} });
     return out['main.wasm'];
@@ -192,7 +193,7 @@ for (const slug of slugs) {
   const parts = { gen: 'gen.cpp', validator: 'validator.cpp', ref: 'solutions/full.cpp' };
   for (const [name, rel] of Object.entries(parts)) {
     const code = fs.readFileSync(path.join(dir, rel), 'utf8');
-    const hash = crypto.createHash('sha256').update(clangVersion + stdcpp + excStub + code).digest('hex').slice(0, 16);
+    const hash = crypto.createHash('sha256').update(clangVersion + stdcpp + excStub + linkSrc + code).digest('hex').slice(0, 16);
     const target = path.join(outDir, `${name}.wasm`);
     const hashFile = target + '.hash';
     if (fs.existsSync(target) && fs.existsSync(hashFile) && fs.readFileSync(hashFile, 'utf8') === hash) continue;
