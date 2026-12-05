@@ -1,0 +1,99 @@
+id: doanhthu
+title: Doanh thu chi nhánh
+summary: "Cây Fenwick: cộng điểm đi lên i += i & −i, tổng tiền tố đi xuống i −= i & −i; tổng đoạn = pre(r) − pre(l − 1). Mỗi thao tác O(log N). Tổng tiền tố cố định không dùng được vì mảng thay đổi giữa các câu hỏi."
+topics: [ctdl-nang-cao, tien-to]
+level: Nền tảng
+files: { input: DOANHTHU.INP, output: DOANHTHU.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4
+      3 1 4 1 5
+      2 2 4
+      1 3 10
+      2 1 5
+      2 3 3
+    out: |
+      6
+      24
+      14
+  - in: |
+      3 3
+      7 7 7
+      1 2 -5
+      2 1 3
+      2 2 2
+    out: |
+      16
+      2
+    note: "Chi nhánh 2 giảm 5: còn 2."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lech.cpp: { fail: [sub1, sub2] }
+  loi-gan.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, doanh thu 2 0 6 1; các yêu cầu: `1 4 3`, `2 3 4`, `1 1 -2`, `2 1 2`, `2 1 4`. Câu trả lời cho yêu cầu loại 2 THỨ BA là bao nhiêu?
+    answer: "10"
+    verify: { input: "4 5\n2 0 6 1\n1 4 3\n2 3 4\n1 1 -2\n2 1 2\n2 1 4\n", line: 3 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng long long a; yêu cầu 1: a[i] += v; yêu cầu 2: cộng a[l..r] bằng vòng lặp. O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng trực tiếp: O(N · Q).
+
+  - id: fenwick
+    type: choice
+    title: Vì sao cần cấu trúc mới?
+    prompt: |
+      Mảng tổng tiền tố p trả lời tổng đoạn trong O(1). Điều gì xảy ra với p khi chi nhánh i tăng thêm v?
+    choices:
+      - "Không đổi gì"
+      - "Chỉ p[i] đổi"
+      - "Mọi p[j] với j ≥ i đều đổi — sửa mất O(N); cây Fenwick chia tổng thành O(log N) khối nên cả sửa và hỏi đều O(log N)"
+      - "Phải tính lại p từ đầu mỗi lần hỏi"
+    answer: 2
+    explain: "Tiền tố p[j] chứa a[i] với mọi j ≥ i. Cây Fenwick lưu t[i] = tổng đoạn (i − lowbit(i), i] với lowbit(i) = i & −i: một phần tử thuộc O(log N) khối (đi lên bằng i += lowbit), một tiền tố ghép từ O(log N) khối (đi xuống bằng i −= lowbit). Tổng đoạn [l, r] = pre(r) − pre(l − 1), không phải pre(r) − pre(l)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "void cong(int i, ll v) { for (; i <= n; i += i & -i) t[i] += v; }  ll pre(int i) { ll s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }"
+      - "Khởi tạo bằng cách gọi cong(i, aᵢ) cho mọi i. Tổng có thể vượt 2³¹: long long."
+    solution:
+      file: full.cpp
+      text: |
+        Cây Fenwick: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu yêu cầu loại 1 là "ĐẶT doanh thu chi nhánh i bằng v" thì bạn sửa lời giải thế nào (vẫn dùng Fenwick)?

@@ -1,0 +1,99 @@
+id: nhietthap
+title: Nhiệt độ thấp nhất
+summary: "Cây phân đoạn min dạng mảng: lá ở size + i, t[x] = min(t[2x], t[2x+1]). Sửa: đổi lá rồi cập nhật MỌI tổ tiên; hỏi [l, r]: hai con trỏ đi lên từ hai lá. Mỗi thao tác O(log N). Bảng thưa (sparse table) không sửa được."
+topics: [ctdl-nang-cao]
+level: Chuẩn HSG
+files: { input: NHIETTHAP.INP, output: NHIETTHAP.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4
+      4 -2 7 1 3
+      2 1 5
+      1 2 9
+      2 1 5
+      2 3 4
+    out: |
+      -2
+      1
+      1
+    note: "Sau khi trạm 2 đổi thành 9, thấp nhất là trạm 4 (1 độ)."
+  - in: |
+      1 3
+      5
+      2 1 1
+      1 1 -3
+      2 1 1
+    out: |
+      5
+      -3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thuatinh.cpp: { fail: [sub1, sub2] }
+  loi-capnhat.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, nhiệt độ 3 8 −1 6 2 5; thông báo: `2 2 5`, `1 3 10`, `2 2 5`, `2 4 6`. Câu trả lời cho thông báo loại 2 THỨ HAI là bao nhiêu?
+    answer: "2"
+    verify: { input: "6 4\n3 8 -1 6 2 5\n2 2 5\n1 3 10\n2 2 5\n2 4 6\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng thường: cập nhật a[i] = v; hỏi bằng vòng lặp tìm min. O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quét trực tiếp: O(N · Q).
+
+  - id: cay-phan-doan
+    type: choice
+    title: Cập nhật cây phân đoạn
+    prompt: |
+      Mỗi nút của cây phân đoạn giữ min của một đoạn; lá giữ từng trạm. Khi trạm i đổi giá trị, những nút nào phải tính lại?
+    choices:
+      - "Chỉ lá của trạm i"
+      - "Lá của trạm i và mọi nút trên đường từ lá đó lên gốc — O(log N) nút"
+      - "Toàn bộ cây"
+      - "Không nút nào, vì min chỉ có thể giảm"
+    answer: 1
+    explain: "Một trạm nằm trong đúng các đoạn của tổ tiên lá của nó: log N đoạn. Quên cập nhật tổ tiên thì câu hỏi lấy min ở nút cha cũ (ví dụ 1 vẫn ra −2). Min cũng có thể TĂNG khi giá trị nhỏ nhất bị sửa lớn lên — vì vậy bảng thưa dựng một lần không dùng được."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "size = lũy thừa 2 nhỏ nhất ≥ N; mảng t có 2·size phần tử, lá thừa đặt INT_MAX; dựng t[x] = min(t[2x], t[2x+1]) với x từ size − 1 về 1."
+      - "Hỏi nửa mở [l, r): l += size, r += size; trong khi l < r: nếu l lẻ lấy t[l++]; nếu r lẻ lấy t[−−r]; rồi l /= 2, r /= 2."
+    solution:
+      file: full.cpp
+      text: |
+        Cây phân đoạn min: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thông báo loại 2 hỏi thêm "trạm nào" đạt nhiệt độ thấp nhất (số thứ tự nhỏ nhất nếu có nhiều trạm), mỗi nút cần lưu thêm gì?

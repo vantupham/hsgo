@@ -1,0 +1,106 @@
+id: phongtrong
+title: Phòng trống số nhỏ nhất
+summary: "Các phòng chưa từng dùng là cnt + 1, cnt + 2, …; các phòng đã trả (đều ≤ cnt) giữ trong set<int>. Phòng trống nhỏ nhất là *set.begin() nếu set khác rỗng, ngược lại ++cnt. Mỗi sự kiện O(log Q)."
+topics: [ctdl-nang-cao]
+level: Chuẩn HSG
+files: { input: PHONGTRONG.INP, output: PHONGTRONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      +
+      +
+      +
+      - 2
+      - 1
+      +
+      +
+    out: |
+      1
+      2
+      3
+      1
+      2
+    note: "Phòng 2 trả trước phòng 1, nhưng sinh viên tiếp theo vẫn được xếp phòng 1 (số nhỏ hơn)."
+  - in: |
+      5
+      +
+      - 1
+      +
+      +
+      +
+    out: |
+      1
+      1
+      2
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-moi.cpp: { fail: [sub1, sub2] }
+  loi-fifo.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Sự kiện: `+`, `+`, `+`, `+`, `- 3`, `- 1`, `+`, `+`. Sinh viên CUỐI CÙNG được xếp phòng số mấy?
+    answer: "3"
+    verify: { input: "8\n+\n+\n+\n+\n- 3\n- 1\n+\n+\n", line: 6 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxQ", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng đánh dấu phòng có người (đủ Q + 1 phòng). Mỗi sinh viên đến: quét từ phòng 1 tới phòng trống đầu tiên. O(Q²)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quét từ phòng 1: O(Q²).
+
+  - id: hai-loai-phong
+    type: choice
+    title: Phòng trống nằm ở đâu?
+    prompt: |
+      Gọi cnt là số phòng lớn nhất từng được dùng. Phòng trống gồm những phòng nào, và phòng trống nhỏ nhất là phòng nào?
+    choices:
+      - "Chỉ các phòng cnt + 1, cnt + 2, …; luôn chọn cnt + 1"
+      - "Các phòng đã bị trả (đều ≤ cnt) và các phòng > cnt; nếu có phòng đã trả thì phòng đã trả nhỏ nhất, không thì cnt + 1"
+      - "Phòng được trả gần đây nhất"
+      - "Phòng được trả sớm nhất"
+    answer: 1
+    explain: "Phòng đã trả luôn có số ≤ cnt, nên nhỏ hơn mọi phòng chưa từng dùng. Giữ chúng trong set<int> (tự sắp tăng dần): phòng nhỏ nhất là *begin(). Dùng hàng đợi (trả trước dùng trước) hay luôn mở phòng mới đều sai ở ví dụ 1."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 10⁶.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc ký tự đầu bằng scanf(\" %c\", &c); nếu là '-' thì đọc thêm r."
+      - "set<int> tra; '+': nếu tra khác rỗng lấy và xoá *tra.begin(), ngược lại ++cnt. '-': tra.insert(r). Gom kết quả vào một string rồi in một lần."
+    solution:
+      file: full.cpp
+      text: |
+        set các phòng đã trả + bộ đếm: O(Q log Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu sinh viên mới được xếp vào phòng trống GẦN phòng k nhất (k cho trước theo từng sinh viên), bạn dùng set như thế nào?

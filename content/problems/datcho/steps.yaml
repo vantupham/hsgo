@@ -1,0 +1,106 @@
+id: datcho
+title: Đặt chỗ xe khách
+summary: "Cây phân đoạn lười trên các chặng 1..N − 1: hỏi max trên chặng l..r − 1, nếu max + c ≤ K thì cộng c cho cả đoạn đó. Lưu lz[x] = phần cộng chung của đoạn nút x, mx[x] = max(con) + lz[x] — không cần đẩy xuống. Mỗi yêu cầu O(log N)."
+topics: [ctdl-nang-cao]
+level: Nâng cao
+files: { input: DATCHO.INP, output: DATCHO.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 4 10
+      1 5 6
+      2 4 3
+      3 5 5
+      1 2 4
+    out: |
+      1
+      1
+      0
+      1
+    note: "Yêu cầu 3 bị từ chối vì chặng 3 đã có 9 khách. Yêu cầu 4 chỉ đi chặng 1 (6 khách) nên nhận được."
+  - in: |
+      3 2 5
+      1 2 5
+      2 3 5
+    out: |
+      1
+      1
+    note: "Nhóm đầu xuống ở bến 2 nên không chiếm chặng 2."
+  - in: |
+      4 2 5
+      2 3 5
+      1 4 1
+    out: |
+      1
+      0
+    note: "Chặng 2 đã đầy dù chặng 1 và chặng 3 còn trống."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-haidau.cpp: { fail: [sub1, sub2] }
+  loi-cuoi.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, K = 8; yêu cầu: (1, 6, 3), (2, 5, 4), (1, 3, 2), (4, 6, 2), (3, 4, 1). Yêu cầu THỨ TƯ được nhận (1) hay bị từ chối (0)?
+    answer: "0"
+    verify: { input: "6 5 8\n1 6 3\n2 5 4\n1 3 2\n4 6 2\n3 4 1\n", line: 4 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng a[j] = số khách trên chặng j. Mỗi yêu cầu: tìm max a[l..r−1]; nếu max + c ≤ K thì cộng c vào a[l..r−1]. O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quét từng chặng: O(N · Q).
+
+  - id: cay-luoi
+    type: choice
+    title: Cộng cả đoạn trên cây phân đoạn
+    prompt: |
+      Cần hai thao tác trên các chặng: max đoạn và cộng một số vào cả đoạn. Cộng vào từng lá rồi cập nhật lên tốn O(N). Làm sao cộng đoạn trong O(log N)?
+    choices:
+      - "Không làm được, phải cộng từng lá"
+      - "Chỉ cộng vào hai lá ở hai đầu đoạn"
+      - "Đoạn [l, r] được ghép từ O(log N) nút; cộng v vào max của các nút đó và ghi nhớ 'cả đoạn của nút này đã được cộng v' (giá trị lười) thay vì cộng xuống từng lá"
+      - "Dùng hai cây Fenwick"
+    answer: 2
+    explain: "Mỗi nút giữ mx = max của đoạn và lz = lượng đã cộng chung cho cả đoạn. Cộng đoạn: nút nằm trọn trong [l, r] thì mx += v, lz += v rồi dừng; nút cha tính lại mx = max(con trái, con phải) + lz. Hỏi max: cộng dồn lz trên đường đi xuống. Chỉ kiểm tra hai chặng đầu cuối là sai (ví dụ 3); chặng cuối của nhóm là r − 1, không phải r (ví dụ 2)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3·10⁵.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Cây trên các chặng 1..N − 1, mảng mx, lz kích thước 4N. cong(x, lo, hi, l, r, v): ra ngoài thì về; nằm trọn thì mx += v, lz += v; còn lại gọi hai con rồi mx[x] = max(mx con) + lz[x]."
+      - "hoi(x, lo, hi, l, r): nằm trọn thì trả mx[x]; còn lại max của hai con (ra ngoài trả rất nhỏ) cộng lz[x]. Đệ quy chỉ sâu log N tầng."
+    solution:
+      file: full.cpp
+      text: |
+        Cây phân đoạn lười (cộng đoạn, max đoạn): O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu nhà xe nhận MỘT PHẦN nhóm khi không đủ chỗ (nhận nhiều khách nhất có thể, tối đa c), bạn trả lời được số khách nhận bằng thao tác nào trên cây?

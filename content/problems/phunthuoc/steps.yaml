@@ -1,0 +1,100 @@
+id: phunthuoc
+title: Phun thuốc theo đợt
+summary: "Mảng hiệu d: đợt phun (l, r, v) là d[l] += v, d[r + 1] −= v; luống i có aᵢ + (d[1] + … + d[i]). Câu hỏi xen giữa các đợt phun nên giữ d trong cây Fenwick: cộng đoạn, hỏi điểm đều O(log N). Tính mảng hiệu một lần ở cuối là sai."
+topics: [ctdl-nang-cao, tien-to]
+level: Chuẩn HSG
+files: { input: PHUNTHUOC.INP, output: PHUNTHUOC.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 5
+      1 2 3 4 5
+      1 2 4 10
+      2 4
+      2 5
+      1 1 5 -1
+      2 2
+    out: |
+      14
+      5
+      11
+  - in: |
+      3 3
+      0 0 0
+      2 1
+      1 1 3 7
+      2 1
+    out: |
+      0
+      7
+    note: "Câu hỏi đầu xảy ra trước đợt phun nên luống 1 vẫn là 0."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-r.cpp: { fail: [sub1, sub2] }
+  loi-cuoi.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, ban đầu 5 5 5 5; sự kiện: `1 1 2 3`, `2 2`, `1 2 4 1`, `2 3`, `2 2`. Câu trả lời CUỐI CÙNG là bao nhiêu?
+    answer: "9"
+    verify: { input: "4 5\n5 5 5 5\n1 1 2 3\n2 2\n1 2 4 1\n2 3\n2 2\n", line: 3 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "3000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi đợt phun cộng v vào từng luống l..r bằng vòng lặp; câu hỏi in thẳng a[i]. O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Cộng từng luống: O(N · Q).
+
+  - id: hieu-truc-tuyen
+    type: choice
+    title: Mảng hiệu khi có câu hỏi xen giữa
+    prompt: |
+      Bài "Tưới cây" (chủ đề Tổng tiền tố) cũng cộng v cho cả đoạn, nhưng chỉ hỏi sau khi mọi đợt tưới đã xong. Ở bài này câu hỏi xen giữa. Cách nào đúng?
+    choices:
+      - "Ghi d[l] += v, d[r] −= v rồi tính tổng tiền tố khi được hỏi"
+      - "Ghi hết các đợt phun, tính tổng tiền tố một lần ở cuối, rồi trả lời mọi câu hỏi"
+      - "Ghi d[l] += v, d[r + 1] −= v trong một cây Fenwick; câu hỏi luống i = aᵢ + tổng tiền tố d[1..i] tính bằng Fenwick"
+      - "Tính lại tổng tiền tố của d sau mỗi đợt phun"
+    answer: 2
+    explain: "Giá trị luống i là tổng tiền tố của mảng hiệu — mà tổng tiền tố trên mảng thay đổi chính là việc của cây Fenwick: sửa một ô O(log N), lấy tổng tiền tố O(log N). Đặt −v ở r (thay vì r + 1) làm luống r không nhận thuốc; tính một lần ở cuối thì câu hỏi sớm thấy cả các đợt phun sau nó (ví dụ 2); tính lại sau mỗi đợt mất O(N)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đợt phun: cong(l, v); nếu r + 1 ≤ N thì cong(r + 1, −v). Câu hỏi: a[i] + pre(i)."
+      - "Giữ mảng a ban đầu riêng (hoặc cộng aᵢ − aᵢ₋₁ vào Fenwick lúc đầu). Dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Fenwick trên mảng hiệu: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu câu hỏi đổi thành "tổng lượng thuốc của các luống từ l đến r" (cộng đoạn, hỏi tổng đoạn), một cây Fenwick còn đủ không? Bạn nghĩ cần thêm gì?

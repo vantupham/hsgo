@@ -1,0 +1,105 @@
+id: khocan
+title: Kho hàng theo cân
+summary: "multiset<long long>: nhập bằng insert; xuất MỘT kiện bằng erase(find(w)) — erase(w) xoá mọi kiện nặng w; hỏi bằng lower_bound(w) (≥ w), hết thì −1. Mỗi thao tác O(log Q)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: KHOCAN.INP, output: KHOCAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      + 5
+      + 9
+      + 5
+      ? 6
+      - 5
+      ? 5
+      ? 10
+    out: |
+      9
+      5
+      -1
+    note: "Sau khi xuất một kiện 5 kg, kho vẫn còn một kiện 5 kg."
+  - in: |
+      6
+      + 3
+      + 3
+      - 3
+      ? 1
+      ? 3
+      ? 4
+    out: |
+      3
+      3
+      -1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-xoahet.cpp: { fail: [sub1, sub2] }
+  loi-upper.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các thao tác: `+ 4`, `+ 8`, `? 4`, `- 4`, `? 4`, `+ 6`, `? 5`, `? 9`. Kết quả của câu hỏi `?` THỨ HAI là gì?
+    answer: "8"
+    verify: { input: "8\n+ 4\n+ 8\n? 4\n- 4\n? 4\n+ 6\n? 5\n? 9\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ các kiện trong một vector. Xuất: tìm một phần tử bằng w, đổi chỗ với phần tử cuối rồi pop_back."
+      - "Hỏi: quét cả vector, lấy giá trị nhỏ nhất trong các giá trị ≥ w. O(Q²)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Vector + quét: O(Q²).
+
+  - id: multiset
+    type: choice
+    title: Dùng multiset cho đúng
+    prompt: |
+      Dùng multiset<long long> kho. Cách nào ĐÚNG cho cả thao tác xuất và thao tác hỏi?
+    choices:
+      - "Xuất: kho.erase(w); hỏi: kho.lower_bound(w)"
+      - "Xuất: kho.erase(kho.find(w)); hỏi: kho.lower_bound(w)"
+      - "Xuất: kho.erase(kho.find(w)); hỏi: kho.upper_bound(w)"
+      - "Xuất: kho.erase(w); hỏi: kho.upper_bound(w)"
+    answer: 1
+    explain: "Với multiset, erase(giá trị) xoá TẤT CẢ phần tử bằng giá trị đó; erase(iterator) chỉ xoá một — ví dụ 2 cho thấy sự khác biệt. lower_bound(w) trả về phần tử đầu tiên ≥ w; upper_bound(w) trả về phần tử đầu tiên > w, bỏ sót kiện nặng đúng w."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 3·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc thao tác bằng scanf(\" %c %lld\", &c, &w) (dấu cách trước %c để bỏ ký tự xuống dòng)."
+      - "it = kho.lower_bound(w); it == kho.end() thì in −1, ngược lại in *it. Gom kết quả vào một string rồi in một lần cho nhanh."
+    solution:
+      file: full.cpp
+      text: |
+        multiset: O(Q log Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thao tác `?` còn yêu cầu LẤY LUÔN kiện tìm được ra khỏi kho, bạn sửa thế nào? Nếu khách cần kiện nặng NHIỀU NHẤT w kg (kiện nặng nhất ≤ w) thì sao?
