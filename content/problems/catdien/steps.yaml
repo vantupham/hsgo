@@ -1,0 +1,102 @@
+id: catdien
+title: Cắt điện từng đường dây
+summary: "DSU không cắt được, nên xử lý ngược thời gian: bắt đầu với các đường dây không bao giờ bị cắt; đi k = Q về 1, ghi đáp án lần cắt k = số cụm hiện tại rồi nối lại đường dây eₖ. Số cụm giảm 1 chỉ khi nối hai gốc khác nhau. O((N + M) α(N))."
+topics: [ctdl-nang-cao, do-thi]
+level: Nâng cao
+files: { input: CATDIEN.INP, output: CATDIEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5 6 4
+      1 2
+      2 3
+      3 1
+      3 4
+      4 5
+      1 5
+      3 6 4 1
+    out: |
+      1
+      1
+      2
+      3
+    note: "Cắt dây 3 (nhà 3 – nhà 1) và dây 6 (nhà 1 – nhà 5) chưa làm mất liên thông vì còn đường vòng. Cắt tiếp dây 4 (3 – 4) thì tách thành {1, 2, 3} và {4, 5}."
+  - in: |
+      2 2 2
+      1 2
+      1 2
+      1 2
+    out: |
+      1
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-lechmot.cpp: { fail: [sub1, sub2] }
+  loi-demsai.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn nhà nối thành hàng: dây 1 nối 1–2, dây 2 nối 2–3, dây 3 nối 3–4. Cắt lần lượt dây 2 rồi dây 1. Sau lần cắt thứ hai có mấy cụm?
+    answer: "3"
+    verify: { input: "4 3 2\n1 2\n2 3\n3 4\n2 1\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, M ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Đánh dấu đường dây đã cắt. Sau mỗi lần cắt, dựng lại DSU (hoặc BFS) từ đầu với các đường dây còn lại."
+      - "Số cụm = N − số lần nối hai gốc khác nhau."
+    solution:
+      file: sub1.cpp
+      text: |
+        Dựng lại sau mỗi lần cắt: O(Q · (N + M)).
+
+  - id: nguoc
+    type: choice
+    title: Đi ngược thời gian
+    prompt: |
+      DSU nối nhanh nhưng không tách được. Vì đã biết trước mọi lần cắt, ta xử lý từ lần cắt cuối ngược về đầu. Thứ tự nào đúng?
+    choices:
+      - "Bắt đầu với mọi đường dây; đi k = 1..Q: cắt eₖ rồi ghi số cụm"
+      - "Bắt đầu với các đường dây không bao giờ bị cắt; đi k = Q về 1: ghi số cụm làm đáp án lần cắt k, rồi nối lại eₖ"
+      - "Bắt đầu với các đường dây không bao giờ bị cắt; đi k = Q về 1: nối lại eₖ, rồi ghi số cụm làm đáp án lần cắt k"
+      - "Bắt đầu với đồ thị rỗng; đi k = 1..Q: nối eₖ rồi ghi số cụm"
+    answer: 1
+    explain: "Sau lần cắt thứ k, các đường dây còn lại gồm những dây không bao giờ bị cắt và e_(k+1), …, e_Q. Bắt đầu từ trạng thái sau lần cắt cuối và đi ngược, ngay trước khi nối lại eₖ, DSU đúng là trạng thái sau lần cắt k. Nối eₖ trước khi ghi sẽ cho trạng thái TRƯỚC lần cắt k (lệch một bước). Chú ý chỉ giảm số cụm khi hai đầu dây có gốc khác nhau."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, M ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc hết, đánh dấu biCat[eₖ] = 1. Khởi tạo DSU, cum = N, nối mọi dây chưa đánh dấu."
+      - "for k = Q..1: kq[k] = cum; nối dây eₖ. In kq[1..Q] theo thứ tự xuôi."
+    solution:
+      file: full.cpp
+      text: |
+        DSU ngoại tuyến theo chiều ngược: O((N + M) α(N)).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu các lần cắt xen lẫn với những lần nối thêm dây mới, và câu hỏi phải trả lời ngay khi đến, kỹ thuật đi ngược còn dùng được không? Vì sao việc "biết trước mọi thao tác" lại quan trọng như vậy?

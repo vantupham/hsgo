@@ -1,0 +1,104 @@
+id: diemthuk
+title: Điểm nhỏ thứ k
+summary: "Ngoại tuyến nén mọi giá trị x; cây Fenwick đếm số bài theo giá trị nén. Điểm thứ k là giá trị p nhỏ nhất có (số bài ≤ p) ≥ k, tìm bằng cách đi xuống trên Fenwick với các bước 2^j giảm dần: nhảy khi tổng khối còn nhỏ hơn k. O(log Q) mỗi thao tác."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Nâng cao
+files: { input: DIEMTHUK.INP, output: DIEMTHUK.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      9
+      1 50
+      1 20
+      1 50
+      3 2
+      3 1
+      1 35
+      3 3
+      2 50
+      3 3
+    out: |
+      50
+      20
+      50
+      50
+    note: "Lúc hỏi lần thứ ba, danh sách là 20 35 50 50, điểm thứ 3 là 50. Huỷ một bài 50 điểm thì còn 20 35 50, điểm thứ 3 vẫn là 50."
+  - in: |
+      4
+      1 7
+      1 7
+      2 7
+      3 1
+    out: |
+      7
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-dixuong.cpp: { fail: [sub1, sub2] }
+  loi-trung.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Thêm lần lượt các bài 9, 4, 9, 6 điểm, rồi huỷ bài 4 điểm. Thao tác `3 2` cho kết quả bao nhiêu?
+    answer: "9"
+    verify: { input: "6\n1 9\n1 4\n1 9\n1 6\n2 4\n3 2\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "multiset<int> s: thêm bằng insert, huỷ MỘT bài bằng s.erase(s.find(x)) (s.erase(x) xoá mọi bài x điểm)."
+      - "Điểm thứ k: *next(s.begin(), k − 1) — đi k − 1 bước nên tốn O(k)."
+    solution:
+      file: sub1.cpp
+      text: |
+        multiset và đi tuần tự: O(Q) mỗi câu hỏi.
+
+  - id: dem-gia-tri
+    type: choice
+    title: Đếm theo giá trị
+    prompt: |
+      Nén các giá trị x về 1..K và dùng cây Fenwick, trong đó cong(p, ±1) khi thêm/huỷ một bài có giá trị nén p. Điểm thứ k ứng với giá trị nén p nào?
+    choices:
+      - "p lớn nhất có (số bài có giá trị ≤ p) ≤ k"
+      - "p nhỏ nhất có (số bài có giá trị ≤ p) ≥ k"
+      - "p = k"
+      - "p nhỏ nhất có (số bài có giá trị ≤ p) > k"
+    answer: 1
+    explain: "Số bài có giá trị ≤ p tăng dần theo p, nên có thể chặt nhị phân O(log² Q) hoặc đi xuống trên Fenwick O(log Q): pos = 0, thử j giảm dần, nếu b[pos + 2^j] < k thì pos += 2^j và k −= b[pos]; đáp án là pos + 1. Nếu nhảy cả khi b[pos + 2^j] = k thì sẽ vượt qua đúng giá trị cần tìm. Đếm mỗi giá trị một lần (như set) thì sai khi có điểm trùng."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Đọc hết thao tác trước. Cho các x của thao tác 1, 2 vào một vector, sort + unique, nén bằng lower_bound."
+      - "Thao tác 3: pos = 0; for (j = LOG; j >= 0; j--) if (pos + (1 << j) <= K && b[pos + (1 << j)] < k) { pos += 1 << j; k -= b[pos]; } — in gt[pos] (giá trị gốc của chỉ số nén pos + 1)."
+    solution:
+      file: full.cpp
+      text: |
+        Nén giá trị + Fenwick đi xuống: O(Q log Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải trên cần đọc hết thao tác trước để nén giá trị. Nếu phải trả lời ngay từng thao tác (trực tuyến) mà x tới 10⁹, em có thể dùng cấu trúc nào khác (gợi ý: cây phân đoạn động, hoặc cây cân bằng có đếm kích thước)?

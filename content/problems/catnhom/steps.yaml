@@ -1,0 +1,100 @@
+id: catnhom
+title: Cắt thanh nhôm
+summary: "Đáp án là ƯCLN của a_l..a_r. Bảng thưa st[k][i] = ƯCLN của 2^k số từ i; một câu hỏi ghép hai khối 2^k phủ kín đoạn (được phép chồng nhau vì ƯCLN không đổi khi tính một số hai lần). Dựng O(N log N), mỗi câu hỏi O(log A)."
+topics: [ctdl-nang-cao, so-hoc]
+level: Chuẩn HSG
+files: { input: CATNHOM.INP, output: CATNHOM.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 4
+      12 18 24 30 9 27
+      1 4
+      2 3
+      5 6
+      1 6
+    out: |
+      6
+      6
+      9
+      3
+    note: "Bốn thanh đầu 12, 18, 24, 30 cắt được thành các khúc dài 6 cm; khúc dài hơn thì có thanh bị thừa mẩu."
+  - in: |
+      3 2
+      7 7 7
+      1 3
+      2 2
+    out: |
+      7
+      7
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-haidau.cpp: { fail: [sub1, sub2] }
+  loi-lechphai.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các thanh dài 20 30 50 15 45. Đơn hàng gồm các thanh 2..5 cắt được khúc dài nhất bao nhiêu cm?
+    answer: "5"
+    verify: { input: "5 1\n20 30 50 15 45\n2 5\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "d phải là ước của mọi aᵢ trong đoạn, nên d lớn nhất là ƯCLN của cả đoạn."
+      - "Mỗi đơn hàng: g = 0; với i từ l đến r, g = __gcd(g, a[i]) (gcd(0, x) = x)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tính ƯCLN dần qua từng thanh: O(N log A) mỗi đơn hàng.
+
+  - id: chong-nhau
+    type: choice
+    title: Hai khối chồng nhau
+    prompt: |
+      Bảng thưa lưu st[k][i] = ƯCLN của 2^k số bắt đầu từ i. Với đoạn [l, r] dài len, lấy k lớn nhất có 2^k ≤ len. Ghép hai khối nào cho đúng đáp án?
+    choices:
+      - "st[k][l] và st[k][r − 2^k]"
+      - "st[k][l] và st[k][r − 2^k + 1] — hai khối có thể chồng lên nhau, điều đó không sao với ƯCLN"
+      - "Chỉ st[k][l]"
+      - "Không được để chồng nhau; phải tách đoạn thành các khối lũy thừa 2 rời nhau"
+    answer: 1
+    explain: "Khối [l, l + 2^k − 1] và khối [r − 2^k + 1, r] phủ kín đoạn vì 2·2^k > len. Một số nằm trong cả hai khối được tính hai lần, nhưng gcd(x, x) = x nên kết quả không đổi (giống min, max; khác với tổng). Bắt đầu khối phải từ r − 2^k thì khối kết thúc ở r − 1 và có thể bỏ sót thanh r. Tách thành các khối rời nhau cũng đúng nhưng tốn O(log N) bước."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "st[0][i] = a[i]; st[k][i] = __gcd(st[k−1][i], st[k−1][i + 2^(k−1)]) với i + 2^k − 1 ≤ N. Mảng lg[x] = ⌊log₂ x⌋ tính bằng lg[x] = lg[x/2] + 1."
+      - "Câu hỏi: k = lg[r − l + 1]; đáp án __gcd(st[k][l], st[k][r − (1 << k) + 1])."
+    solution:
+      file: full.cpp
+      text: |
+        Bảng thưa ƯCLN: dựng O(N log N), mỗi câu hỏi O(log A).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu xưởng có thêm thao tác "thay thanh i bằng thanh dài x", bảng thưa còn dùng được không? Em sẽ dùng cấu trúc nào, và mỗi thao tác tốn bao lâu?

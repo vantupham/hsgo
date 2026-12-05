@@ -1,0 +1,117 @@
+id: nhomban
+title: Nhóm bạn
+summary: "Hợp nhất các tập rời nhau (DSU): mỗi nhóm là một cây, gốc là đại diện. Tìm gốc có nén đường đi, hợp nhất gắn cây nhỏ vào cây lớn và cộng kích thước chỉ khi hai gốc khác nhau. Gần như O(1) mỗi thao tác."
+topics: [ctdl-nang-cao, do-thi]
+level: Nền tảng
+files: { input: NHOMBAN.INP, output: NHOMBAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 9
+      1 1 2
+      1 3 4
+      2 1 3
+      1 2 4
+      2 1 3
+      3 4
+      1 1 3
+      3 2
+      3 6
+    out: |
+      0
+      1
+      4
+      4
+      1
+    note: "Sau khi 2 kết bạn với 4, hai nhóm {1, 2} và {3, 4} hợp thành một nhóm 4 người. Sự kiện '1 1 3' không làm nhóm lớn thêm vì 1 và 3 đã cùng nhóm."
+  - in: |
+      3 3
+      1 1 2
+      1 2 1
+      3 1
+    out: |
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-noitructiep.cpp: { fail: [sub1, sub2] }
+  loi-congkichthuoc.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 5. Các sự kiện: `1 1 2`, `1 3 4`, `1 2 3`, rồi `3 4`. Câu trả lời của `3 4` là bao nhiêu?
+    answer: "4"
+    verify: { input: "5 4\n1 1 2\n1 3 4\n1 2 3\n3 4\n", line: 1 }
+
+  - id: noi-goc
+    type: choice
+    title: Hợp nhất hai nhóm
+    prompt: |
+      Mỗi nhóm được lưu thành một cây: cha[x] là cha của x, gốc là đỉnh có cha[x] = x. Khi u kết bạn với v (khác nhóm), cần làm gì?
+    choices:
+      - "cha[u] = v"
+      - "cha[goc(u)] = goc(v)"
+      - "cha[v] = u"
+      - "Gán cha[x] = v cho mọi x cùng nhóm với u"
+    answer: 1
+    explain: "Phải nối GỐC của cây chứa u vào gốc của cây chứa v. Gán cha[u] = v sẽ ghi đè liên kết cũ của u, làm những người đang nằm trên đường từ u lên gốc cũ bị tách khỏi u. Gán lại cho mọi người cùng nhóm thì đúng nhưng chậm. Khi cập nhật kích thước, chỉ cộng nếu hai gốc khác nhau."
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "goc(u): đi theo cha[] cho tới khi cha[u] = u. Kết bạn: a = goc(u), b = goc(v); nếu a ≠ b thì cha[a] = b và sz[b] += sz[a]."
+      - "Cùng nhóm ⇔ cùng gốc. Kích thước nhóm của u là sz[goc(u)]."
+    solution:
+      file: sub1.cpp
+      text: |
+        DSU đơn giản: cây có thể thành chuỗi dài, O(N) mỗi lần tìm gốc.
+
+  - id: chuoi-dai
+    type: choice
+    title: Cây thành chuỗi
+    prompt: |
+      Với cách gắn "cha[goc(u)] = goc(v)", dãy sự kiện `1 1 2`, `1 1 3`, `1 1 4`, … làm cây có dạng gì, và cách nào giữ cây thấp?
+    choices:
+      - "Cây hình sao, không cần sửa"
+      - "Một chuỗi 1 → 2 → 3 → …; sửa bằng nén đường đi và gắn cây nhỏ vào cây lớn"
+      - "Cây nhị phân cân bằng"
+      - "Một chuỗi; chỉ có thể sửa bằng cách duyệt lại cả nhóm"
+    answer: 1
+    explain: "Mỗi lần gốc của 1 lại bị gắn dưới đỉnh mới, nên goc(1) phải đi qua cả chuỗi: O(N) mỗi lần, O(N²) cả bài. Nén đường đi (sau khi tìm được gốc, gán thẳng cha của mọi đỉnh đã đi qua thành gốc) và gắn gốc cây nhỏ vào gốc cây lớn giữ cây rất thấp: mỗi thao tác gần như O(1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Nén đường đi: int goc(int u) { return cha[u] == u ? u : cha[u] = goc(cha[u]); } — có thể viết bằng vòng lặp để tránh đệ quy sâu."
+      - "Hợp nhất: nếu sz[a] < sz[b] thì đổi chỗ a, b; cha[b] = a; sz[a] += sz[b]."
+    solution:
+      file: full.cpp
+      text: |
+        DSU với nén đường đi và hợp theo kích thước.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      DSU chỉ hợp nhất được, không tách được. Nếu có thêm sự kiện "u và v nghỉ chơi với nhau", vì sao cách này không dùng được nữa? Nếu biết trước mọi sự kiện, em có thể xử lý ngược thời gian không?

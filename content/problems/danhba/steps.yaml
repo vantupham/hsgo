@@ -1,0 +1,105 @@
+id: danhba
+title: Danh bạ tìm theo đầu tên
+summary: "map<string,string> giữ tên theo thứ tự từ điển. Các tên bắt đầu bằng p đều ≥ p và đứng liền nhau, nên đáp án là lower_bound(p) nếu tên đó thật sự bắt đầu bằng p. O(log Q · độ dài) mỗi thao tác."
+topics: [ctdl-nang-cao, xu-ly-xau]
+level: Nền tảng
+files: { input: DANHBA.INP, output: DANHBA.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8
+      THEM lan 912345678
+      THEM lananh 988777666
+      TIM la
+      THEM lan 900000001
+      TIM lan
+      XOA lan
+      TIM lan
+      TIM minh
+    out: |
+      lan 912345678
+      lan 900000001
+      lananh 988777666
+      -1
+    note: "Tên lan đúng bằng xâu cần tìm nên vẫn được tính. Sau khi xoá lan, tên đầu tiên bắt đầu bằng lan là lananh."
+  - in: |
+      4
+      THEM bao 123456
+      TIM ba
+      TIM bo
+      TIM bao
+    out: |
+      bao 123456
+      -1
+      bao 123456
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-upperbound.cpp: { fail: [sub1, sub2] }
+  loi-khongkiem.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các thao tác: `THEM an 111111`, `THEM anh 222222`, `THEM binh 333333`, `XOA an`, `TIM a`. Thao tác cuối in ra dòng nào?
+    answer: "anh 222222"
+    verify: { input: "5\nTHEM an 111111\nTHEM anh 222222\nTHEM binh 333333\nXOA an\nTIM a\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lưu các cặp (tên, số) trong vector. THEM: tìm tên, có thì sửa số, không thì thêm. XOA: tìm và xoá."
+      - "TIM: duyệt hết, giữ tên nhỏ nhất trong các tên bắt đầu bằng p. Kiểm tra tiền tố bằng ten.compare(0, p.size(), p) == 0."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt tuần tự cả danh bạ: O(Q) mỗi thao tác.
+
+  - id: tien-to
+    type: choice
+    title: Tên đầu tiên có tiền tố p
+    prompt: |
+      Danh bạ được lưu trong `map<string,string> m` (sắp theo thứ tự từ điển). Cách nào tìm đúng tên nhỏ nhất bắt đầu bằng p?
+    choices:
+      - "it = m.upper_bound(p); in it nếu nó bắt đầu bằng p"
+      - "it = m.lower_bound(p); in it nếu nó bắt đầu bằng p, ngược lại in −1"
+      - "it = m.lower_bound(p); luôn in it nếu it ≠ m.end()"
+      - "it = m.find(p); in it nếu tìm thấy"
+    answer: 1
+    explain: "Mọi tên bắt đầu bằng p đều ≥ p, và trong thứ tự từ điển chúng đứng liền nhau ngay từ vị trí lower_bound(p). Vì vậy nếu có đáp án thì nó chính là lower_bound(p); nhưng tên ở đó có thể không bắt đầu bằng p (ví dụ p = bo, tên kế tiếp là cuong) nên phải kiểm tra. upper_bound(p) bỏ qua tên đúng bằng p; find(p) chỉ tìm tên đúng bằng p."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "THEM: m[ten] = so (ghi đè). XOA: m.erase(ten) — xoá theo khoá, không có thì không làm gì."
+      - "TIM: auto it = m.lower_bound(p); kiểm tra it != m.end() và it->first.compare(0, p.size(), p) == 0. Đọc ghi nhanh với ios::sync_with_stdio(false)."
+    solution:
+      file: full.cpp
+      text: |
+        map và lower_bound: O(log Q) phép so sánh xâu mỗi thao tác.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề hỏi thêm "có BAO NHIÊU tên bắt đầu bằng p", map còn trả lời nhanh được không? Em có thể dùng cấu trúc nào khác (gợi ý: cây tiền tố — trie)?
