@@ -1,0 +1,102 @@
+id: lichhen
+title: Lịch hẹn không trùng
+summary: "map<s, e> các khoảng đã nhận (rời nhau). Khoảng mới [s, e) chỉ có thể chồng lên khoảng đầu tiên có điểm bắt đầu ≥ s (lower_bound: chồng nếu bắt đầu < e) hoặc khoảng ngay trước đó (chồng nếu kết thúc > s). Mỗi yêu cầu O(log Q)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: LICHHEN.INP, output: LICHHEN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      10 20
+      15 25
+      20 30
+      5 12
+      0 10
+    out: |
+      1
+      0
+      1
+      0
+      1
+    note: "[20, 30) và [0, 10) chỉ chạm [10, 20) ở đầu mút nên được nhận; [5, 12) chồng lên [10, 20)."
+  - in: |
+      3
+      0 100
+      40 50
+      100 101
+    out: |
+      1
+      0
+      1
+    note: "[40, 50) nằm gọn trong khoảng đã nhận bắt đầu TRƯỚC nó."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-sau.cpp: { fail: [sub1, sub2] }
+  loi-cham.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Yêu cầu lần lượt: [3, 8), [8, 10), [1, 4), [10, 12), [2, 3), [6, 9). Yêu cầu THỨ NĂM ([2, 3)) được nhận (1) hay từ chối (0)?
+    answer: "1"
+    verify: { input: "6\n3 8\n8 10\n1 4\n10 12\n2 3\n6 9\n", line: 5 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxQ", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Hai khoảng [a, b) và [s, e) chồng nhau khi a < e và s < b. So khoảng mới với mọi khoảng đã nhận. O(Q²)."
+    solution:
+      file: sub1.cpp
+      text: |
+        So với mọi khoảng đã nhận: O(Q²).
+
+  - id: hai-hang-xom
+    type: choice
+    title: Chỉ cần kiểm tra hai khoảng
+    prompt: |
+      Các khoảng đã nhận rời nhau, lưu trong map theo điểm bắt đầu. Khoảng mới [s, e) cần so với những khoảng nào?
+    choices:
+      - "Chỉ khoảng đầu tiên có điểm bắt đầu ≥ s"
+      - "Khoảng đầu tiên có điểm bắt đầu ≥ s (chồng nếu nó bắt đầu < e) và khoảng ngay trước nó (chồng nếu nó kết thúc > s)"
+      - "Mọi khoảng có điểm bắt đầu trong [s, e)"
+      - "Khoảng dài nhất đã nhận"
+    answer: 1
+    explain: "Khoảng bắt đầu sau khoảng 'đầu tiên ≥ s' thì bắt đầu còn muộn hơn, nên nếu khoảng đầu tiên không chồng thì chúng cũng không. Các khoảng bắt đầu trước s rời nhau, chỉ khoảng sát s nhất có thể kéo dài qua s. Bỏ quên khoảng trước sai ở ví dụ 2; dùng ≤ thay < thì từ chối nhầm các khoảng chỉ chạm nhau (ví dụ 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "it = da.lower_bound(s). Chồng nếu (it != end và it->first < e) hoặc (it != begin và prev(it)->second > s)."
+      - "Không chồng thì da[s] = e và in 1; ngược lại in 0."
+    solution:
+      file: full.cpp
+      text: |
+        map các khoảng đã nhận: O(Q log Q).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có thêm thao tác HUỶ một lịch đã nhận (cho biết điểm bắt đầu), lời giải cần sửa gì?

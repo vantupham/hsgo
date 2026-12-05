@@ -1,0 +1,99 @@
+id: doanlai
+title: Đoạn lãi nhất có cập nhật
+summary: "Cây phân đoạn, mỗi nút lưu (tổng, tiền tố lớn nhất, hậu tố lớn nhất, đoạn con lớn nhất). Gộp trái T với phải P: tot = max(T.tot, P.tot, T.hau + P.tien), tien = max(T.tien, T.tong + P.tien), hau = max(P.hau, P.tong + T.hau). Câu hỏi gộp các nút theo đúng thứ tự trái → phải. O(log N) mỗi yêu cầu."
+topics: [ctdl-nang-cao, quy-hoach-dong]
+level: Nâng cao
+files: { input: DOANLAI.INP, output: DOANLAI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 4
+      2 -5 3 4 -1 2
+      2 1 6
+      2 1 2
+      1 3 -10
+      2 1 6
+    out: |
+      8
+      2
+      5
+    note: "Ban đầu đoạn tốt nhất là 3 4 −1 2 = 8; sau khi ngày 3 thành −10 là 4 −1 2 = 5."
+  - in: |
+      3 2
+      -4 -2 -7
+      2 1 3
+      2 3 3
+    out: |
+      -2
+      -7
+    note: "Đoạn phải khác rỗng: khi mọi ngày đều lỗ, chọn ngày lỗ ít nhất."
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-gop.cpp: { fail: [sub1, sub2] }
+  loi-rong.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Lãi 5 ngày: 1 −2 3 −1 4; yêu cầu: `2 1 5`, `1 2 5`, `2 1 3`. Câu trả lời CUỐI CÙNG là bao nhiêu?
+    answer: "9"
+    verify: { input: "5 3\n1 -2 3 -1 4\n2 1 5\n1 2 5\n2 1 3\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi câu hỏi chạy Kadane trên a[l..r]: cur = max(cur, 0) + a[i], kết quả là max các cur. O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Kadane cho từng câu hỏi: O(N · Q).
+
+  - id: gop-hai-nua
+    type: choice
+    title: Gộp hai nửa
+    prompt: |
+      Biết đoạn con tốt nhất của nửa trái và của nửa phải. Đoạn con tốt nhất của cả đoạn có thể nằm ở đâu, và cần thêm thông tin gì?
+    choices:
+      - "Chỉ trong nửa trái hoặc nửa phải; không cần thêm gì"
+      - "Trong nửa trái, trong nửa phải, hoặc vắt qua chỗ nối = hậu tố tốt nhất của nửa trái + tiền tố tốt nhất của nửa phải; nên mỗi nút lưu thêm tổng, tiền tố tốt nhất, hậu tố tốt nhất"
+      - "Luôn vắt qua chỗ nối"
+      - "Là tổng của hai đoạn tốt nhất"
+    answer: 1
+    explain: "Đoạn vắt qua chỗ nối gồm một hậu tố của nửa trái và một tiền tố của nửa phải; chọn tốt nhất cho từng phía. Để tính tiền tố/hậu tố của nút cha cần thêm tổng: tien = max(T.tien, T.tong + P.tien). Quên đoạn vắt qua sai ở ví dụ 1. Các giá trị khởi đầu cho 'chưa có gì' phải rất nhỏ (đoạn khác rỗng) — dùng 0 sai ở ví dụ 2."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lá của ngày i: (a, a, a, a). Sửa: đổi lá, cập nhật các tổ tiên bằng hàm gop."
+      - "Câu hỏi bằng hai con trỏ từ dưới lên: gộp nút bên trái vào L = gop(L, t[l]), nút bên phải vào R = gop(t[r], R) — thứ tự gộp quan trọng; cuối cùng gop(L, R).tot."
+    solution:
+      file: full.cpp
+      text: |
+        Cây phân đoạn 4 giá trị: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Vì sao khi gộp các nút trong câu hỏi phải giữ đúng thứ tự trái – phải, trong khi cây min ở bài "Nhiệt độ thấp nhất" thì không cần?

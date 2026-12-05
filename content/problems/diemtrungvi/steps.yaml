@@ -1,0 +1,96 @@
+id: diemtrungvi
+title: Điểm trung vị
+summary: "Hai heap: thap (max-heap) giữ ⌈k/2⌉ điểm nhỏ nhất, cao (min-heap) giữ phần còn lại; trung vị là thap.top(). Điểm mới vào thap nếu ≤ thap.top(), ngược lại vào cao; rồi chuyển một phần tử để |thap| = |cao| hoặc |cao| + 1. Mỗi điểm O(log N)."
+topics: [ctdl-nang-cao]
+level: Chuẩn HSG
+files: { input: DIEMTRUNGVI.INP, output: DIEMTRUNGVI.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      5
+      5 2 8 1 9
+    out: |
+      5
+      2
+      5
+      2
+      5
+    note: "Sau 4 điểm {1, 2, 5, 8}: trung vị là điểm thứ 2, tức 2."
+  - in: |
+      4
+      7 7 3 3
+    out: |
+      7
+      7
+      7
+      3
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tren.cpp: { fail: [sub1, sub2] }
+  loi-canbang.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Điểm công bố lần lượt: 10 20 30 1 2 3. Trung vị hiện ra sau điểm CUỐI CÙNG là bao nhiêu?
+    answer: "3"
+    verify: { input: "6\n10 20 30 1 2 3\n", line: 6 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ một vector đã sắp; chèn điểm mới vào đúng chỗ (upper_bound + insert). Trung vị là v[(k + 1)/2 − 1]. O(N²)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Chèn vào vector đã sắp: mỗi lần dời O(N) phần tử.
+
+  - id: hai-heap
+    type: choice
+    title: Hai nửa
+    prompt: |
+      Chia các điểm đã có thành nửa dưới (max-heap) và nửa trên (min-heap), nửa dưới có ⌈k/2⌉ phần tử. Điểm mới x nên xử lý thế nào?
+    choices:
+      - "Luân phiên đưa vào nửa dưới, nửa trên để hai nửa đều nhau"
+      - "Đưa vào nửa dưới nếu x ≤ đỉnh nửa dưới, ngược lại vào nửa trên; rồi chuyển một phần tử giữa hai đỉnh nếu kích thước lệch quá"
+      - "Luôn đưa vào nửa trên"
+      - "Đưa vào nửa nào có đỉnh gần x hơn"
+    answer: 1
+    explain: "Mọi phần tử nửa dưới phải ≤ mọi phần tử nửa trên — nên so x với đỉnh nửa dưới. Sau đó nếu nửa dưới nhiều hơn nửa trên quá 1 thì chuyển đỉnh nửa dưới sang, nếu nửa trên nhiều hơn thì chuyển đỉnh nửa trên xuống. Trung vị (thứ ⌈k/2⌉) chính là đỉnh nửa dưới. Đưa luân phiên không giữ được thứ tự giữa hai nửa (ví dụ 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "priority_queue<int> thap; priority_queue<int, vector<int>, greater<int>> cao."
+      - "Sau khi chèn: nếu thap.size() > cao.size() + 1 thì chuyển thap.top() sang cao; nếu cao.size() > thap.size() thì chuyển cao.top() sang thap. In thap.top()."
+    solution:
+      file: full.cpp
+      text: |
+        Hai heap: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu có thêm thao tác XOÁ một điểm đã công bố (bạn đó bị huỷ bài), hai heap còn dùng được không? Bạn sẽ thay bằng cấu trúc nào?

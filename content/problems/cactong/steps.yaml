@@ -1,0 +1,114 @@
+id: cactong
+title: Các tổng đạt được
+summary: "Tổng tập con trên bitset: bit s bật ⇔ tổng s đạt được; b[0] = 1, mỗi món a: b |= b << a. Đáp án b.count() − 1 (bỏ tổng 0). Một phép dịch xử lý 64 tổng một lúc: O(N · S / 64) với S ≤ 4·10⁶."
+topics: [ctdl-nang-cao, quy-hoach-dong]
+level: Chuẩn HSG
+files: { input: CACTONG.INP, output: CACTONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3
+      1 2 4
+    out: |
+      7
+    note: "Mọi tổng từ 1 tới 7."
+  - in: |
+      3
+      2 2 3
+    out: |
+      5
+    note: "2, 3, 4, 5, 7."
+  - in: |
+      4
+      5 5 5 5
+    out: |
+      4
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  sub2.cpp: { pass: [sub1, sub2] }
+  loi-dichphai.cpp: { fail: [sub1, sub2, sub3] }
+  loi-dem0.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Bốn món giá 3 5 6 10. Có bao nhiêu tổng tiền khác nhau?
+    answer: "15"
+    verify: { input: "4\n3 5 6 10\n" }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 20%
+    weight: 20
+    prompt: |
+      **Giới hạn:** N ≤ 20, aᵢ ≤ 1000.
+    samples: [1, 2, 3]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "20", "--maxA", "1000"]
+    time_limit_ms: 1000
+    hints:
+      - "Duyệt mọi mặt nạ khác 0, tính tổng và cho vào set; đáp án là kích thước set."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt mọi tập con: lời giải trâu.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 300, aᵢ ≤ 300.
+    samples: [1, 2, 3]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxN", "300", "--maxA", "300"]
+    time_limit_ms: 1000
+    hints:
+      - "QHĐ tổng tập con (như bài Chia quà hai bên): co[0] = 1; với mỗi món a, s từ S giảm về a: nếu co[s − a] thì co[s] = 1."
+      - "Đếm các s ≥ 1 có co[s] = 1. O(N · S) với S = tổng mọi giá."
+    solution:
+      file: sub2.cpp
+      text: |
+        QHĐ tổng tập con từng ô: O(N · S).
+
+  - id: bitset
+    type: choice
+    title: Một món, cả dãy tổng
+    prompt: |
+      Coi các ô co[0..S] là một dãy bit b. Thêm món giá a, mọi tổng cũ s sinh thêm tổng s + a. Viết bằng một phép trên bitset thế nào?
+    choices:
+      - "b |= b >> a"
+      - "b |= b << a"
+      - "b ^= b << a"
+      - "b = b << a"
+    answer: 1
+    explain: "Dịch trái a vị trí đưa bit s lên vị trí s + a; OR với b cũ để giữ cả các tổng không dùng món này. Dịch phải là trừ a (sai chiều); XOR làm mất tổng đạt được theo hai cách; gán thẳng làm mất các tổng cũ. Mỗi phép xử lý 64 bit một lúc nên nhanh gấp khoảng 64 lần vòng lặp từng ô. Cuối cùng nhớ bỏ tổng 0."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 50%
+    weight: 50
+    prompt: |
+      **Giới hạn:** N ≤ 2000, aᵢ ≤ 2000.
+    samples: [1, 2, 3]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Khai báo toàn cục bitset<4000001> b; (kích thước phải là hằng số lúc dịch). b[0] = 1."
+      - "Với mỗi a: b |= b << a. In b.count() − 1."
+    solution:
+      file: full.cpp
+      text: |
+        Tổng tập con trên bitset: O(N · S / 64).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu mỗi món được chọn nhiều lần (không giới hạn), phép b |= b << a dùng một lần cho mỗi món còn đủ không? Bạn sẽ làm thế nào?

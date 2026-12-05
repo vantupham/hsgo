@@ -1,0 +1,99 @@
+id: bangvang
+title: Bảng vàng thi đua
+summary: "set<pair<long long, int>> chứa (−điểm, số thứ tự): phần tử đầu là chi đội đứng đầu (điểm cao nhất, bằng điểm thì số nhỏ hơn). Cộng điểm = erase cặp cũ, insert cặp mới. Mỗi sự kiện O(log N)."
+topics: [ctdl-nang-cao]
+level: Nền tảng
+files: { input: BANGVANG.INP, output: BANGVANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      3 6
+      1 2 5
+      2
+      1 3 5
+      2
+      1 2 -1
+      2
+    out: |
+      2
+      2
+      3
+    note: "Chi đội 2 và 3 cùng 5 điểm thì chọn chi đội 2; sau khi chi đội 2 bị trừ 1 điểm, chi đội 3 lên đầu."
+  - in: |
+      2 3
+      2
+      1 1 -4
+      2
+    out: |
+      1
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-quenxoa.cpp: { fail: [sub1, sub2] }
+  loi-mallon.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4; sự kiện: `1 3 7`, `1 1 7`, `2`, `1 1 -1`, `2`, `1 4 6`. Câu trả lời cho sự kiện loại 2 THỨ HAI là gì?
+    answer: "3"
+    verify: { input: "4 6\n1 3 7\n1 1 7\n2\n1 1 -1\n2\n1 4 6\n", line: 2 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng điểm; mỗi câu hỏi quét i = 1..N, đổi kỷ lục khi điểm LỚN HƠN HẲN (giữ số thứ tự nhỏ khi bằng điểm). O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Quét mọi chi đội: O(N · Q).
+
+  - id: cap-trong-set
+    type: choice
+    title: Lưu gì trong set?
+    prompt: |
+      Muốn lấy ngay chi đội đứng đầu từ một set (tự sắp tăng dần), nên lưu phần tử dạng gì và cộng điểm thế nào?
+    choices:
+      - "Lưu (điểm, số thứ tự), lấy phần tử cuối; cộng điểm thì chèn cặp mới"
+      - "Lưu (−điểm, số thứ tự), lấy phần tử đầu; cộng điểm thì xoá cặp cũ rồi chèn cặp mới"
+      - "Lưu (−điểm, −số thứ tự), lấy phần tử đầu"
+      - "Lưu số thứ tự, so sánh theo điểm"
+    answer: 1
+    explain: "Cặp (−điểm, số thứ tự) sắp tăng dần nghĩa là điểm giảm dần, bằng điểm thì số thứ tự tăng dần — đúng thứ tự bảng vàng. Lấy phần tử cuối của (điểm, số thứ tự) sẽ chọn số thứ tự LỚN khi bằng điểm; −số thứ tự cũng vậy. Không xoá cặp cũ thì điểm cũ vẫn nằm trên bảng (ví dụ 1). Set sắp theo một hàm so sánh dùng mảng điểm sẽ hỏng khi điểm thay đổi."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Ban đầu chèn (0, i) cho mọi i. Sự kiện 1: bang.erase({−d[i], i}); d[i] += v; bang.insert({−d[i], i})."
+      - "Sự kiện 2: in bang.begin()->second."
+    solution:
+      file: full.cpp
+      text: |
+        set các cặp (−điểm, số thứ tự): O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu thay set bằng priority_queue (không xoá được phần tử ở giữa), bạn xử lý các cặp đã cũ như thế nào?

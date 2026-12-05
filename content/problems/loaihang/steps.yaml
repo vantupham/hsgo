@@ -1,0 +1,97 @@
+id: loaihang
+title: Số loại hàng trong đoạn
+summary: "Ngoại tuyến: sắp câu hỏi theo r; quét i từ trái, cây Fenwick chỉ đặt dấu 1 ở LẦN XUẤT HIỆN CUỐI (tới i) của mỗi mã — gặp aᵢ thì bỏ dấu ở lần trước của nó. Khi i = r, đáp án [l, r] là tổng dấu trên [l, r]. O((N + Q) log N)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Nâng cao
+files: { input: LOAIHANG.INP, output: LOAIHANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 3
+      3 1 3 2 1 3
+      1 6
+      2 4
+      3 3
+    out: |
+      3
+      3
+      1
+    note: "Đoạn 2..4 là 1 3 2: mã 3 đã xuất hiện ở vị trí 1 nhưng vẫn được đếm trong đoạn này."
+  - in: |
+      5 2
+      7 7 5 7 5
+      2 5
+      4 5
+    out: |
+      2
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-tiento.cpp: { fail: [sub1, sub2] }
+  loi-ke.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy mã 4 2 4 4 9 2 1. Đoạn từ vị trí 2 đến vị trí 7 có bao nhiêu loại hàng?
+    answer: "4"
+    verify: { input: "7 3\n4 2 4 4 9 2 1\n1 3\n3 6\n2 7\n", line: 3 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Nén mã về 0..K−1. Mỗi câu hỏi duyệt a[l..r], dùng mảng gap[mã] = số thứ tự câu hỏi gần nhất đã gặp mã đó để khỏi xoá mảng giữa các câu hỏi. O(N · Q)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt từng câu hỏi: O(N · Q).
+
+  - id: lan-cuoi
+    type: choice
+    title: Đếm mỗi loại đúng một lần
+    prompt: |
+      Cố định đầu phải r. Muốn đếm số loại trong [l, r] bằng một tổng đoạn, mỗi loại phải được "đại diện" bởi đúng một vị trí. Chọn vị trí nào?
+    choices:
+      - "Lần xuất hiện ĐẦU TIÊN của loại đó trong cả dãy"
+      - "Lần xuất hiện CUỐI CÙNG của loại đó trong a[1..r]: loại có mặt trong [l, r] khi và chỉ khi vị trí này ≥ l"
+      - "Mọi vị trí của loại đó"
+      - "Vị trí giữa của loại đó"
+    answer: 1
+    explain: "Với r cố định, một loại có mặt trong [l, r] ⇔ lần xuất hiện cuối của nó (tính tới r) nằm trong [l, r]. Đặt dấu 1 ở những vị trí đó trong cây Fenwick, đáp án là tổng dấu trên [l, r]. Khi r tăng, chỉ cần dời dấu của mã a_r từ lần trước sang r — nên xử lý câu hỏi theo r tăng dần (ngoại tuyến). Lấy lần đầu tiên trong cả dãy chính là lỗi 'hiệu tiền tố' (ví dụ 1)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Lưu câu hỏi kèm chỉ số rồi sắp theo r. Map (hoặc nén giá trị) cuoi[mã] = vị trí xuất hiện gần nhất."
+      - "Quét i: nếu mã a_i đã có lần trước p thì cong(p, −1); cong(i, +1); cuoi = i. Khi i chạm r của câu hỏi: kq = pre(r) − pre(l − 1). In theo thứ tự ban đầu."
+    solution:
+      file: full.cpp
+      text: |
+        Ngoại tuyến + Fenwick lần xuất hiện cuối: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Lời giải này phải biết hết câu hỏi trước (ngoại tuyến). Nếu câu hỏi đến lần lượt và phải trả lời ngay, cách làm trên còn dùng được không?
