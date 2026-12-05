@@ -1,0 +1,96 @@
+id: giagannhat
+title: Hai mức giá gần nhau nhất
+summary: "Khi thêm x, cặp mới gần nhất là x với số liền trước hoặc liền sau x trong tập đã sắp: set::lower_bound cho số nhỏ nhất ≥ x, lùi một bước được số lớn nhất < x. Đáp án chỉ giảm dần. O(N log N)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Nền tảng
+files: { input: GIAGANNHAT.INP, output: GIAGANNHAT.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6
+      50 20 44 90 47 10
+    out: |
+      -1
+      30
+      6
+      6
+      3
+      3
+    note: "Sau mức giá 44, cặp gần nhất là 44 và 50. Mức giá 47 đứng giữa 44 và 50 trong thứ tự giá, gần 44 hơn (cách 3)."
+  - in: |
+      3
+      7 7 1
+    out: |
+      -1
+      0
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-motphia.cpp: { fail: [sub1, sub2] }
+  loi-ketiep.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các mức giá lần lượt là 100, 10, 60, 95. Hệ thống hiện số nào sau mức giá thứ tư?
+    answer: "5"
+    verify: { input: "4\n100 10 60 95\n", line: 4 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi cặp chỉ cần xét một lần: khi mức giá thứ i đến, so nó với mọi mức giá trước đó và cập nhật biến best (giữ từ các lần trước)."
+    solution:
+      file: sub1.cpp
+      text: |
+        So với mọi mức giá trước: O(N²).
+
+  - id: hang-xom
+    type: choice
+    title: Chỉ cần so với ai?
+    prompt: |
+      Các mức giá đã có được giữ trong một tập đã sắp. Khi thêm x, để biết cặp mới gần nhất có chứa x, cần so x với những số nào?
+    choices:
+      - "Chỉ với mức giá vừa đến ngay trước x"
+      - "Với số lớn nhất < x và số nhỏ nhất ≥ x trong tập"
+      - "Chỉ với số lớn nhất < x"
+      - "Với số nhỏ nhất và số lớn nhất của cả tập"
+    answer: 1
+    explain: "Trên trục số, số gần x nhất nằm ngay bên trái hoặc ngay bên phải x trong thứ tự sắp xếp. set::lower_bound(x) trả về số nhỏ nhất ≥ x (bên phải, có thể bằng x), lùi một bước được số bên trái. Các cặp không chứa x đã được tính từ trước nên đáp án = min(đáp án cũ, hai khoảng cách mới)."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 3·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "auto it = s.lower_bound(x); nếu it != s.end() thì best = min(best, *it − x); nếu it != s.begin() thì best = min(best, x − *prev(it)). Sau đó s.insert(x)."
+      - "Dùng set (hoặc multiset): hai giá bằng nhau cho khoảng cách 0 ngay khi lower_bound tìm thấy chính giá đó."
+    solution:
+      file: full.cpp
+      text: |
+        set và hai hàng xóm: O(N log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu sàn đấu giá cho phép HUỶ một mức giá đã đặt, đáp án có thể tăng trở lại. Em sẽ giữ thêm cấu trúc dữ liệu gì để vẫn trả lời nhanh (gợi ý: một multiset các khoảng cách giữa hai số liền kề)?

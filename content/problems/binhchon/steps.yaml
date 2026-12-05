@@ -1,0 +1,98 @@
+id: binhchon
+title: Bình chọn bài hát
+summary: "Bảng băm đếm phiếu theo mã. Số phiếu chỉ tăng, nên sau phiếu cho x chỉ x có thể vượt bài đang dẫn đầu: so dem[x] với số phiếu của bài dẫn đầu, bằng nhau thì so mã. O(N) kỳ vọng."
+topics: [ctdl-nang-cao, mo-phong]
+level: Nền tảng
+files: { input: BINHCHON.INP, output: BINHCHON.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7
+      5 3 5 3 8 8 8
+    out: |
+      5
+      3
+      5
+      3
+      3
+      3
+      8
+    note: "Sau phiếu thứ hai, bài 5 và bài 3 cùng 1 phiếu nên bài 3 (mã nhỏ hơn) dẫn đầu. Sau phiếu thứ sáu, bài 3 và bài 8 cùng 2 phiếu, bài 3 vẫn dẫn đầu."
+  - in: |
+      3
+      100 100 7
+    out: |
+      100
+      100
+      100
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-bangphieu.cpp: { fail: [sub1, sub2] }
+  loi-moinhat.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Các phiếu lần lượt bầu cho 9, 4, 9, 4, 2. Sau phiếu thứ tư, bài nào dẫn đầu?
+    answer: "4"
+    verify: { input: "5\n9 4 9 4 2\n", line: 4 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mã tới 10⁹ nên không dùng mảng đếm theo mã được. Lưu danh sách các cặp (mã, số phiếu)."
+      - "Sau mỗi phiếu, duyệt cả danh sách tìm bài có nhiều phiếu nhất, bằng nhau thì lấy mã nhỏ hơn."
+    solution:
+      file: sub1.cpp
+      text: |
+        Danh sách cặp (mã, số phiếu), duyệt lại sau mỗi phiếu: O(N²).
+
+  - id: chi-x
+    type: choice
+    title: Ai có thể vượt lên?
+    prompt: |
+      Ngay trước phiếu thứ i, bài D đang dẫn đầu. Phiếu thứ i bầu cho x. Sau phiếu này, bài dẫn đầu chỉ có thể là bài nào?
+    choices:
+      - "Bất kỳ bài nào, nên phải duyệt lại tất cả"
+      - "D hoặc x: x dẫn đầu nếu dem[x] > dem[D], hoặc dem[x] = dem[D] và x < D"
+      - "Luôn là x, vì x vừa được bầu"
+      - "D hoặc x: x dẫn đầu chỉ khi dem[x] > dem[D]"
+    answer: 1
+    explain: "Chỉ số phiếu của x thay đổi (tăng 1), các bài khác giữ nguyên nên không bài nào khác vượt được D. Vì vậy chỉ cần so x với D, nhớ cả trường hợp bằng phiếu: khi đó bài mã nhỏ hơn dẫn đầu. Bỏ quên trường hợp bằng phiếu, hoặc luôn chọn bài mới nhất khi bằng phiếu, đều sai."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 60%
+    weight: 60
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "unordered_map<int,int> dem (hoặc map). Giữ hai biến: dau (mã đang dẫn đầu) và demDau (số phiếu của nó)."
+      - "c = ++dem[x]; nếu c > demDau hoặc (c == demDau và x < dau) thì dau = x, demDau = c."
+    solution:
+      file: full.cpp
+      text: |
+        Bảng băm + chỉ so phiếu mới với bài dẫn đầu: O(N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu cổng bình chọn cho phép RÚT phiếu (số phiếu của một bài có thể giảm), cách "chỉ so với bài đang dẫn đầu" còn đúng không? Em sẽ dùng cấu trúc dữ liệu nào?

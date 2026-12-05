@@ -1,0 +1,94 @@
+id: trungvikhung
+title: Trung vị trong khung K ngày
+summary: "Hai multiset: duoi giữ ⌈K/2⌉ số nhỏ nhất của khung, tren giữ phần còn lại; trung vị là số lớn nhất của duoi. Trượt khung: thêm số mới vào nửa phù hợp, xoá MỘT bản của số cũ bằng erase(find(y)), rồi cân bằng lại kích thước. O(N log K)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Chuẩn HSG
+files: { input: TRUNGVIKHUNG.INP, output: TRUNGVIKHUNG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      7 3
+      5 1 4 7 9 2 6
+    out: |
+      4
+      4
+      7
+      7
+      6
+    note: "Khung thứ ba gồm 4 7 9, trung vị là 7. Khung cuối gồm 9 2 6, sắp lại là 2 6 9, trung vị là 6."
+  - in: |
+      5 4
+      3 8 1 6 2
+    out: |
+      3
+      2
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-xoahet.cpp: { fail: [sub1, sub2] }
+  loi-trungvitren.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6, K = 4, chỉ số các ngày là 10 30 25 20 50 40. Trung vị của khung thứ ba (ngày 3 đến ngày 6) là bao nhiêu?
+    answer: "25"
+    verify: { input: "6 4\n10 30 25 20 50 40\n", line: 3 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi khung: chép K số ra mảng phụ, sắp xếp (hoặc nth_element) và lấy phần tử chỉ số (K + 1)/2 − 1 (đánh số từ 0)."
+    solution:
+      file: sub1.cpp
+      text: |
+        Tìm trung vị riêng từng khung: O(N · K).
+
+  - id: hai-nua
+    type: choice
+    title: Xoá số đã ra khỏi khung
+    prompt: |
+      Hai multiset duoi, tren giữ các số của khung. Khi khung trượt, số y của ngày cũ phải bị xoá. Viết thế nào cho đúng khi khung có nhiều số bằng y?
+    choices:
+      - "duoi.erase(y) (hoặc tren.erase(y))"
+      - "duoi.erase(duoi.find(y)) nếu y có trong duoi, ngược lại tren.erase(tren.find(y))"
+      - "Không cần xoá, chỉ cần thêm số mới"
+      - "duoi.erase(duoi.begin())"
+    answer: 1
+    explain: "multiset::erase(giá trị) xoá MỌI phần tử bằng giá trị đó, nên khung có hai ngày cùng chỉ số y sẽ mất cả hai. erase(find(y)) chỉ xoá đúng một phần tử. Sau khi thêm và xoá, chuyển phần tử lớn nhất của duoi sang tren (hoặc nhỏ nhất của tren sang duoi) cho tới khi duoi có đúng ⌈K/2⌉ phần tử; trung vị là *duoi.rbegin()."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Thêm x: nếu duoi khác rỗng và x ≤ *duoi.rbegin() thì vào duoi, ngược lại vào tren. Như vậy mọi số trong duoi luôn ≤ mọi số trong tren."
+      - "Với mỗi i: thêm a[i]; nếu i ≥ K thì xoá a[i − K]; cân bằng; nếu i ≥ K − 1 thì in *duoi.rbegin()."
+    solution:
+      file: full.cpp
+      text: |
+        Hai multiset và trượt khung: O(N log K).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Bài "Điểm trung vị" dùng hai heap vì chỉ thêm mà không xoá. Ở đây vì sao heap (priority_queue) không đủ? Có cách nào vẫn dùng heap được không (gợi ý: xoá trễ — đánh dấu số cần xoá, chỉ bỏ đi khi nó lên đỉnh)?

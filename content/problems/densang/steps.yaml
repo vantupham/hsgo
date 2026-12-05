@@ -1,0 +1,99 @@
+id: densang
+title: Đèn phủ sáng
+summary: "c[i] = số đèn chiếu đoạn i, luôn ≥ 0, nên đoạn tối là đoạn đạt giá trị nhỏ nhất 0. Cây phân đoạn lười (cộng đoạn) lưu (min, số vị trí đạt min); câu hỏi trả cnt nếu min = 0, ngược lại 0. O(log N) mỗi thao tác."
+topics: [ctdl-nang-cao, tien-to]
+level: Nâng cao
+files: { input: DENSANG.INP, output: DENSANG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      10 6
+      1 2 5
+      1 4 8
+      3 1 10
+      2 2 5
+      3 1 10
+      3 4 8
+    out: |
+      3
+      5
+      0
+    note: "Lúc hỏi lần đầu, các đoạn 1, 9, 10 còn tối. Tắt đèn chiếu 2..5 thì đoạn 4 và 5 vẫn sáng nhờ đèn chiếu 4..8."
+  - in: |
+      3 4
+      1 1 3
+      1 1 3
+      2 1 3
+      3 1 3
+    out: |
+      0
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-demmin.cpp: { fail: [sub1, sub2] }
+  loi-gopdem.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 6. Bật đèn chiếu 1..3, bật đèn chiếu 3..6, rồi tắt đèn chiếu 1..3. Thao tác `3 1 6` cho kết quả bao nhiêu?
+    answer: "2"
+    verify: { input: "6 4\n1 1 3\n1 3 6\n2 1 3\n3 1 6\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Mảng c[i] = số đèn đang chiếu đoạn i. Bật: c[l..r] += 1; tắt: c[l..r] −= 1 (không được gán 0, vì có thể còn đèn khác chiếu). Hỏi: đếm c[i] = 0 trên [l, r]."
+    solution:
+      file: sub1.cpp
+      text: |
+        Mô phỏng trên mảng: O(N) mỗi thao tác.
+
+  - id: min-dem
+    type: choice
+    title: Đếm số 0 bằng cây phân đoạn
+    prompt: |
+      Cây phân đoạn cộng đoạn khó đếm trực tiếp "số phần tử bằng 0". Nhận xét nào giúp làm được?
+    choices:
+      - "Số 0 bằng độ dài đoạn trừ tổng các c[i]"
+      - "c[i] ≥ 0 nên các đoạn tối chính là các vị trí đạt giá trị nhỏ nhất, khi giá trị nhỏ nhất bằng 0: lưu (min, số vị trí đạt min) cho mỗi nút"
+      - "Lưu số vị trí đạt min, luôn in số đó"
+      - "Lưu riêng một cây đếm số 0, cập nhật từng lá mỗi khi bật/tắt"
+    answer: 1
+    explain: "Cộng x lên cả nút chỉ làm min tăng x, còn số vị trí đạt min không đổi, nên (min, cnt) cập nhật lười được. Gộp hai con: min chung là min của hai con, cnt cộng cnt của những con có min bằng min chung (cả hai nếu bằng nhau). Khi trả lời phải kiểm tra min = 0: nếu min > 0 thì mọi đoạn đều sáng, đáp án 0."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 3·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Mỗi nút: mn, cnt, lz (phần đã cộng lên cả nút). Ban đầu mn = 0, cnt = độ dài nút. Cộng phủ hết nút: mn += x, lz += x. Sau khi đệ quy xuống hai con: mn = min hai con + lz, cnt như bước trước."
+      - "Câu hỏi đệ quy trả về cặp (min, cnt) của phần giao, cộng lz của nút trên đường đi lên (hoặc đẩy lz xuống trước khi đi tiếp). In cnt nếu min = 0, ngược lại 0."
+    solution:
+      file: full.cpp
+      text: |
+        Cây phân đoạn lười lưu (min, số vị trí đạt min): O(log N) mỗi thao tác.
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Cùng kỹ thuật (min, số vị trí đạt min) giải được bài "tính tổng diện tích phủ bởi nhiều hình chữ nhật" bằng đường quét. Em hãy thử mô tả cách làm: quét theo trục nào, mỗi cạnh hình chữ nhật ứng với thao tác gì trên cây?

@@ -1,0 +1,121 @@
+id: thuongphong
+title: Thưởng theo phòng ban
+summary: "Đánh số lại theo thứ tự duyệt cây để mỗi phòng ban là một đoạn liên tiếp [tin[u], tin[u] + sz[u] − 1] (vì pᵢ < i nên tính được bằng hai vòng lặp, không cần DFS). Thưởng là cộng điểm, câu hỏi là tổng đoạn trên cây Fenwick. O((N + Q) log N)."
+topics: [ctdl-nang-cao, do-thi]
+level: Nâng cao
+files: { input: THUONGPHONG.INP, output: THUONGPHONG.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      6 6
+      1 1 2 2 3
+      1 4 10
+      1 2 5
+      1 6 7
+      2 2
+      2 1
+      2 3
+    out: |
+      15
+      22
+      7
+    note: "Phòng ban của nhân viên 2 gồm 2, 4, 5: được 5 + 10 = 15 đồng. Phòng ban của giám đốc là cả công ty."
+  - in: |
+      3 4
+      1 2
+      1 3 5
+      2 1
+      1 1 4
+      2 2
+    out: |
+      5
+      5
+
+solutions:
+  full.cpp: { pass: [sub1, sub2, sub3] }
+  sub2.cpp: { pass: [sub1, sub2], fail: [sub3] }
+  sub1.cpp: { pass: [sub1], fail: [sub2, sub3] }
+  loi-quenminh.cpp: { fail: [sub1, sub2, sub3] }
+  loi-tructiep.cpp: { fail: [sub1, sub2, sub3] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      N = 4, cấp trên p₂ = 1, p₃ = 2, p₄ = 2. Thưởng 6 đồng cho nhân viên 4 và 1 đồng cho nhân viên 3. Thao tác `2 2` cho kết quả bao nhiêu?
+    answer: "7"
+    verify: { input: "4 3\n1 2 2\n1 4 6\n1 3 1\n2 2\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Lập danh sách cấp dưới trực tiếp con[v]. Câu hỏi: duyệt cả phòng ban của u bằng một ngăn xếp (tránh đệ quy sâu khi công ty là một chuỗi dài) và cộng tiền thưởng."
+    solution:
+      file: sub1.cpp
+      text: |
+        Duyệt cả phòng ban cho mỗi câu hỏi: O(N) mỗi câu hỏi.
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵, độ cao không quá 100.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: ["--maxDepth", "100"]
+    time_limit_ms: 1000
+    hints:
+      - "Giữ tong[v] = tổng thưởng của cả phòng ban v. Khi thưởng x cho u, những phòng ban chứa u là phòng ban của u và của mọi cấp trên của u."
+      - "Thưởng: for (v = u; v != 0; v = p[v]) tong[v] += x (đặt p[1] = 0). Câu hỏi: in tong[u]. Mỗi lần thưởng tốn O(độ cao)."
+    solution:
+      file: sub2.cpp
+      text: |
+        Cộng ngược lên các cấp trên: O(độ cao) mỗi lần thưởng, O(1) mỗi câu hỏi.
+
+  - id: doan-lien-tiep
+    type: choice
+    title: Biến phòng ban thành một đoạn
+    prompt: |
+      Khi công ty là một chuỗi dài, cách cộng ngược lên cấp trên tốn O(N) mỗi lần thưởng. Ý tưởng nào biến câu hỏi về phòng ban thành câu hỏi trên một đoạn liên tiếp?
+    choices:
+      - "Sắp nhân viên theo số thứ tự; phòng ban của u là đoạn [u, N]"
+      - "Đánh số lại theo thứ tự duyệt cây (đi vào u rồi lần lượt đi hết từng nhánh con): phòng ban của u là đoạn [tin[u], tin[u] + sz[u] − 1]"
+      - "Sắp nhân viên theo độ sâu; phòng ban của u là các nhân viên sâu hơn u"
+      - "Phòng ban của u là đoạn [p[u], u]"
+    answer: 1
+    explain: "Khi duyệt cây theo chiều sâu, mọi người trong phòng ban của u được thăm liền nhau ngay sau u, đúng sz[u] người (sz là số người của phòng ban). Sau khi đánh số lại, thưởng là cộng một điểm, câu hỏi là tổng một đoạn: dùng cây Fenwick. Vì pᵢ < i, có thể tính sz bằng vòng lặp i = N..2 (sz[p[i]] += sz[i]) và tin bằng vòng lặp i = 2..N (con được xếp ngay sau cha, nối tiếp các nhánh con đã xếp trước nó). Đoạn phải bắt đầu từ chính tin[u] để tính cả tiền thưởng của u."
+
+  - id: sub3
+    type: code
+    title: Subtask 3 · 40%
+    weight: 40
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2·10⁵.
+    samples: [1, 2]
+    tests: { group: 3, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "sz[i] = 1 với mọi i; for (i = N; i >= 2; i--) sz[p[i]] += sz[i]. tin[1] = 1; dung[v] = tổng sz các con của v đã được xếp; for (i = 2; i <= N; i++) { tin[i] = tin[p[i]] + 1 + dung[p[i]]; dung[p[i]] += sz[i]; }"
+      - "Thưởng: cong(tin[u], x). Câu hỏi: pre(tin[u] + sz[u] − 1) − pre(tin[u] − 1). Dùng long long."
+    solution:
+      file: full.cpp
+      text: |
+        Thứ tự duyệt cây + Fenwick: O((N + Q) log N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Nếu đề đổi thành "thưởng x cho mọi người trong phòng ban của u" và "hỏi tiền thưởng của riêng nhân viên v", em sẽ dùng lại cách đánh số này thế nào (gợi ý: cộng đoạn, hỏi một điểm)?

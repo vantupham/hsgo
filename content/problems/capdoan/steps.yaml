@@ -1,0 +1,98 @@
+id: capdoan
+title: Cặp trùng mã trong đoạn
+summary: "Thuật toán Mo: sắp câu hỏi theo (khối √ của l, rồi r), dời hai con trỏ của đoạn hiện tại, giữ dem[giá trị] và số cặp — thêm x: cặp += dem[x], dem[x]++; bỏ x: dem[x]−−, cặp −= dem[x]. O((N + Q)·√N)."
+topics: [ctdl-nang-cao, sap-xep-tim-kiem]
+level: Nâng cao
+files: { input: CAPDOAN.INP, output: CAPDOAN.OUT }
+memory_limit_mb: 256
+
+samples:
+  - in: |
+      8 3
+      2 1 2 2 1 3 1 2
+      1 8
+      2 5
+      6 6
+    out: |
+      9
+      2
+      0
+    note: "Cả dãy có bốn kiện mã 2 (6 cặp) và ba kiện mã 1 (3 cặp). Đoạn 2..5 là 1 2 2 1: một cặp mã 1 và một cặp mã 2."
+  - in: |
+      4 2
+      5 5 5 5
+      1 4
+      2 3
+    out: |
+      6
+      1
+
+solutions:
+  full.cpp: { pass: [sub1, sub2] }
+  sub1.cpp: { pass: [sub1], fail: [sub2] }
+  loi-khongchiakhoi.cpp: { pass: [sub1], fail: [sub2] }
+  loi-thutu.cpp: { fail: [sub1, sub2] }
+
+steps:
+  - id: doc-hieu
+    type: quiz
+    title: Đọc hiểu đề
+    prompt: |
+      Dãy mã 7 3 7 7 3. Cả dãy (l = 1, r = 5) có bao nhiêu cặp kiện trùng mã?
+    answer: "4"
+    verify: { input: "5 1\n7 3 7 7 3\n1 5\n", line: 1 }
+
+  - id: sub1
+    type: code
+    title: Subtask 1 · 30%
+    weight: 30
+    prompt: |
+      **Giới hạn:** N, Q ≤ 2000.
+    samples: [1, 2]
+    tests: { group: 1, count: 8 }
+    validator_args: ["--maxN", "2000"]
+    time_limit_ms: 1000
+    hints:
+      - "Nén mã về 0..K−1 để dùng mảng đếm. Với mỗi câu hỏi, duyệt i từ l tới r: số cặp mới mà aᵢ tạo với các kiện trước nó trong đoạn bằng dem[aᵢ], rồi tăng dem[aᵢ]."
+      - "Sau mỗi câu hỏi, duyệt lại đoạn để đặt dem về 0 (đừng xoá cả mảng nếu nó lớn). Đáp án tới ~10¹⁰: dùng long long."
+    solution:
+      file: sub1.cpp
+      text: |
+        Đếm lại cho từng câu hỏi: O(N) mỗi câu hỏi.
+
+  - id: mo
+    type: choice
+    title: Thứ tự xử lý câu hỏi
+    prompt: |
+      Nếu đã có đáp án và mảng đếm cho đoạn [L, R], ta đổi sang đoạn của câu hỏi kế tiếp bằng cách thêm/bỏ từng phần tử ở hai đầu. Nên xử lý các câu hỏi theo thứ tự nào để tổng số bước dời ít?
+    choices:
+      - "Theo thứ tự trong file"
+      - "Sắp theo l tăng dần, cùng l thì r tăng dần"
+      - "Chia chỉ số thành các khối độ dài B ≈ N/√Q; sắp theo khối của l, cùng khối thì theo r"
+      - "Sắp theo độ dài đoạn r − l"
+    answer: 2
+    explain: "Trong một khối, r chỉ đi một chiều (tổng O(N) mỗi khối, có N/B khối) còn l chỉ dao động trong khối (O(B) mỗi câu hỏi). Tổng O(N²/B + Q·B), tốt nhất khi B ≈ N/√Q. Sắp chỉ theo l thì r có thể nhảy qua lại gần hết dãy giữa hai câu hỏi liên tiếp: O(N · Q). Khi bỏ phần tử x phải giảm dem[x] trước rồi mới trừ: cặp −= dem[x] mới."
+
+  - id: sub2
+    type: code
+    title: Subtask 2 · 70%
+    weight: 70
+    prompt: |
+      **Giới hạn:** N, Q ≤ 1,5·10⁵.
+    samples: [1, 2]
+    tests: { group: 2, count: 8 }
+    validator_args: []
+    time_limit_ms: 1000
+    hints:
+      - "Sắp chỉ số câu hỏi: khối bx = L/B; khác khối thì theo khối, cùng khối thì theo R (khối lẻ sắp R giảm dần để r đỡ quay đầu)."
+      - "Bắt đầu l = 1, r = 0, cap = 0. Mỗi câu hỏi: while (r < R) them(++r); while (l > L) them(--l); while (r > R) bo(r--); while (l < L) bo(l++); ghi cap vào kq theo chỉ số gốc."
+    solution:
+      file: full.cpp
+      text: |
+        Thuật toán Mo: O((N + Q)·√N).
+
+  - id: phan-tu
+    type: reflect
+    title: Phản tư
+    prompt: |
+      Thuật toán Mo cần biết trước mọi câu hỏi và không cho phép sửa dãy. Bài "Số loại hàng trong đoạn" cũng ngoại tuyến nhưng dùng Fenwick. Vì sao bài này khó làm theo cách Fenwick hơn (gợi ý: đếm số cặp không "tách" được thành tổng các vị trí đơn lẻ)?
