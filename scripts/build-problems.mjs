@@ -4,8 +4,8 @@
 //   2. Với cờ --validate: dịch bằng trình dịch C++ của máy và kiểm tra chéo:
 //      dữ liệu hợp lệ, lời giải chuẩn khớp ví dụ, mỗi lời giải subtask qua/trượt đúng như khai báo.
 //      Các bài được kiểm tra song song (theo số nhân CPU). Bài đã kiểm tra đạt được "đóng dấu" trong
-//      .cache/hsgo-validate/: dấu là mã băm của mọi file trong bài, bits/stdc++.h, script này và phiên bản
-//      trình dịch. Lần sau dấu còn khớp thì bỏ qua. Cờ --force kiểm tra lại tất cả.
+//      .cache/hsgo-validate/: dấu là mã băm của mọi file trong bài, bits/stdc++.h (trừ phần chỉ dành cho wasm), mã kiểm tra
+//      và phiên bản trình dịch. Lần sau dấu còn khớp thì bỏ qua. Cờ --force kiểm tra lại tất cả.
 // Cách dùng: node scripts/build-problems.mjs [--validate] [--force] [slug...]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,6 +51,7 @@ const incDir = path.join(tmpRoot, 'inc');
 fs.mkdirSync(path.join(incDir, 'bits'), { recursive: true });
 fs.writeFileSync(path.join(incDir, 'bits', 'stdc++.h'), stdcpp);
 const CXX = process.env.CXX || 'c++';
+const LIMIT_KB = 2 * 1024 * 1024;   // 2 GB bộ nhớ ảo cho mỗi lần chạy native
 
 // Chạy một chương trình, không chặn: nhiều bài được kiểm tra cùng lúc.
 function run(cmd, argv, { cwd, input = '', timeoutMs }) {
@@ -78,15 +79,16 @@ async function nativeCompile(src, name) {
   if (r.status !== 0) throw new Error(`Không dịch được ${src}:\n${r.stderr}`);
   // Chạy nháp một lần: lần chạy đầu của file mới dịch có thể chậm (macOS quét bảo mật),
   // không để độ trễ đó bị tính là "quá thời gian".
-  const warm = fs.mkdtempSync(path.join(tmpRoot, 'warm-'));
-  await run(exe, ['1', '1'], { cwd: warm, timeoutMs: 5000 });
+  await runNative(exe, { argv: ['1', '1'] });
   return exe;
 }
 
 async function runNative(exe, { argv = [], stdin = '', files = {}, outFile = null, timeoutMs = 5000 }) {
   const dir = fs.mkdtempSync(path.join(tmpRoot, 'run-'));
   for (const [n, t] of Object.entries(files)) fs.writeFileSync(path.join(dir, n), t);
-  const r = await run(exe, argv, { cwd: dir, input: stdin, timeoutMs });
+  // Giới hạn bộ nhớ ảo cho chương trình được kiểm tra: một lời giải ngốn RAM không được làm sập cả máy chạy CI
+  // (Linux giết tiến trình ngẫu nhiên khi hết bộ nhớ). macOS không hỗ trợ ulimit -v: bỏ qua lỗi, chạy như cũ.
+  const r = await run('/bin/sh', ['-c', `ulimit -v ${LIMIT_KB} 2>/dev/null; exec "$0" "$@"`, exe, ...argv], { cwd: dir, input: stdin, timeoutMs });
   const out = outFile ? (fs.existsSync(path.join(dir, outFile)) ? fs.readFileSync(path.join(dir, outFile), 'utf8') : null) : r.stdout;
   fs.rmSync(dir, { recursive: true, force: true });
   return { ...r, out };
@@ -165,12 +167,15 @@ let totalProblems = 0;
 const slugs = fs.readdirSync(CONTENT).filter((d) => fs.existsSync(path.join(CONTENT, d, 'steps.yaml')))
   .filter((d) => only.length === 0 || only.includes(d));
 
-// Dấu "đã kiểm tra đạt": đổi bất kỳ file nào của bài, header, script này hay trình dịch thì dấu đổi theo.
+// Dấu "đã kiểm tra đạt": đổi bất kỳ file nào của bài, header, mã kiểm tra hay trình dịch thì dấu đổi theo.
 const STAMPS = path.join(ROOT, '.cache/hsgo-validate');
-const scriptSrc = fs.readFileSync(new URL(import.meta.url), 'utf8');
+// Chỉ băm những gì ảnh hưởng tới kết quả kiểm tra native: các khối `#if defined(__wasm__) …` của header chỉ dùng
+// trên trình duyệt, và phần in log/song song của script này, đổi không cần kiểm tra lại cả kho bài.
+const stdcppNative = stdcpp.replace(/^#if defined\(__wasm__\)[\s\S]*?^#endif[^\n]*$/gm, '');
+const validatorSrc = [run, nativeCompile, runNative, norm, validateProblem].map(String).join('\n') + LIMIT_KB;
 const cxxVersion = VALIDATE ? spawnSync(CXX, ['--version'], { encoding: 'utf8' }).stdout : '';
 function problemHash(dir) {
-  const h = crypto.createHash('sha256').update(stdcpp + scriptSrc + cxxVersion);
+  const h = crypto.createHash('sha256').update(stdcppNative + validatorSrc + cxxVersion);
   const walk = (d) => {
     for (const name of fs.readdirSync(d).sort()) {
       const p = path.join(d, name);
